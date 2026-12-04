@@ -3,7 +3,7 @@ import { createFileRoute } from '@tanstack/react-router'
 
 import { CoursesTable } from '#/components/dashboard/data-table/courses/index.tsx'
 import { courseQueries } from '#/queries/courses.ts'
-import { Button } from '#/components/ui/button.tsx'
+import AddCourse from '#/components/dashboard/dialogs/add-course.tsx'
 
 export const Route = createFileRoute('/_authenticated/app/courses/')({
   component: RouteComponent,
@@ -22,7 +22,7 @@ function RouteComponent() {
         className="flex items-center justify-between pt-2 pb-4"
       >
         <h1 className="font-semibold text-2xl">Academy Courses</h1>
-        <Button>Add Course</Button>
+        <AddCourse />
       </header>
       <CoursesTable data={CourseListData.data} />
     </section>

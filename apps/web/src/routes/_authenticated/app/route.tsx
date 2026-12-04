@@ -36,11 +36,17 @@ const Navigation = [
 function RouteComponent() {
   const { me } = Route.useRouteContext()
 
+  const user = {
+    name: me.user.name,
+    email: me.user.email,
+    role: me.roles[0]['name'],
+  }
+
   return (
     <div>
       <Sidebar nav={Navigation} tenant={me.tenant}>
         <header>
-          <Topbar />
+          <Topbar user={user} />
         </header>
 
         <div className="p-4">

@@ -91,7 +91,6 @@ export class CoursesService {
   list(v: Viewer, filter: CourseListFilter) {
     return this.repo.list(v.tenantId, {
       ...filter,
-      taughtBy: isAdmin(v) ? undefined : v.membershipId,
     });
   }
 

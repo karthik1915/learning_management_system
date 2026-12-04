@@ -22,177 +22,228 @@ import {
   tCourseLessonProgress,
 } from "@/db/schemas";
 
-const c = tCourse;
-const e = tCourseEnrollment;
-const i = tCourseInstructor;
-const l = tCourseLesson;
-const b = tCourseLessonBlock;
-
-/** Card fields shared by every course listing. */
-const courseCard = {
-  id: c.id,
-  slug: c.slug,
-  title: c.title,
-  summary: c.summary,
-  thumbnailUrl: c.thumbnailUrl,
-  level: c.level,
-  status: c.status,
-  deliveryMode: c.deliveryMode,
-  estimatedMinutes: c.estimatedMinutes,
-  metadata: c.metadata,
-};
+const courseTable = tCourse;
+const enrollmentTable = tCourseEnrollment;
+const instructorTable = tCourseInstructor;
+const lessonTable = tCourseLesson;
+const blockTable = tCourseLessonBlock;
+const lessonProgressTable = tCourseLessonProgress;
+const blockProgressTable = tCourseBlockProgress;
 
 /**
- * Drizzle drops table qualifiers in single-table selects, which turns `${c.id}` into a bare "id"
- * inside correlated subqueries (ambiguous, or silently the wrong table). Subqueries therefore use
- * aliases plus this literal, fully-qualified reference to the outer course row.
+ * Drizzle drops table qualifiers in single-table selects, turning `${courseTable.id}`
+ * into an unqualified column inside correlated subqueries. Use this explicit outer reference.
  */
 const OUTER_COURSE_ID = sql.raw('"learning"."t_course"."id"');
 
-const SORTABLE = {
-  title: c.title,
-  status: c.status,
-  createdAt: c.createdAt,
-  updatedAt: c.updatedAt,
-  publishedAt: c.publishedAt,
+/** Shared summary fields for course cards and list rows. */
+export const courseCardFields = {
+  id: courseTable.id,
+  slug: courseTable.slug,
+  title: courseTable.title,
+  summary: courseTable.summary,
+  description: courseTable.description,
+  thumbnailUrl: courseTable.thumbnailUrl,
+  level: courseTable.level,
+  status: courseTable.status,
+  deliveryMode: courseTable.deliveryMode,
+  estimatedMinutes: courseTable.estimatedMinutes,
+  metadata: courseTable.metadata,
+};
+
+export const COURSE_SORT_COLUMNS = {
+  title: courseTable.title,
+  status: courseTable.status,
+  createdAt: courseTable.createdAt,
+  updatedAt: courseTable.updatedAt,
+  publishedAt: courseTable.publishedAt,
 } as const;
-export type CourseSort = keyof typeof SORTABLE;
+
+export type CourseSortField = keyof typeof COURSE_SORT_COLUMNS;
 
 export type CourseListFilter = {
   q?: string;
   status?: string;
-  sortBy?: CourseSort;
+  sortBy?: CourseSortField;
   order?: "asc" | "desc";
   page?: number;
   limit?: number;
-  /** When set, only courses this membership teaches (instructor scope). Admin passes nothing. */
-  taughtBy?: string;
+  /** Restricts results to courses taught by this membership (instructor scope). */
+  taughtByMembershipId?: string;
 };
 
-export class CoursesRepository {
-  constructor(private tx: Tx) {}
+export type CreateDraftCourseInput = {
+  title: string;
+  slug: string;
+};
 
-  /** Courses the member is enrolled in. Students only ever see PUBLISHED courses. */
+export function buildLessonCountSql() {
+  return sql<number>`(
+    select count(*)::int
+    from learning.t_course_lesson lesson_row
+    where lesson_row.course_id = ${OUTER_COURSE_ID}
+      and lesson_row.effective_end_date is null
+  )`;
+}
+
+export function buildEnrolledCountSql() {
+  return sql<number>`(
+    select count(*)::int
+    from learning.t_course_enrollment enrollment_row
+    where enrollment_row.course_id = ${OUTER_COURSE_ID}
+      and enrollment_row.effective_end_date is null
+  )`;
+}
+
+export function buildInstructorsSql() {
+  return sql<
+    {
+      membershipId: string;
+      displayName: string | null;
+      isPrimary: boolean;
+      canEdit: boolean;
+    }[]
+  >`coalesce((
+    select json_agg(
+      json_build_object(
+        'membershipId', course_instructor.membership_id,
+        'displayName', member_profile.display_name,
+        'isPrimary', course_instructor.is_primary,
+        'canEdit', course_instructor.can_edit
+      )
+      order by course_instructor.is_primary desc, member_profile.display_name
+    )
+    from learning.t_course_instructor course_instructor
+    left join tenant.t_tenant_member_profile member_profile
+      on member_profile.membership_id = course_instructor.membership_id
+    where course_instructor.course_id = ${OUTER_COURSE_ID}
+      and course_instructor.effective_end_date is null
+  ), '[]'::json)`;
+}
+
+export class CoursesRepository {
+  constructor(private readonly tx: Tx) {}
+
+  /** Courses the member is enrolled in; students only see PUBLISHED courses. */
   enrolledCourses(tenantId: string, membershipId: string) {
     return this.tx
       .select({
-        ...courseCard,
-        enrollmentId: e.id,
-        enrollmentStatus: e.status,
-        enrolledAt: e.enrolledAt,
-        dueDate: e.dueDate,
-        lastAccessedAt: e.lastAccessedAt,
-        completedAt: e.completedAt,
-        progressPercent: e.progressPercent,
-        completedLessons: e.completedLessons,
-        totalLessons: e.totalLessons,
+        ...courseCardFields,
+        enrollmentId: enrollmentTable.id,
+        enrollmentStatus: enrollmentTable.status,
+        enrolledAt: enrollmentTable.enrolledAt,
+        dueDate: enrollmentTable.dueDate,
+        lastAccessedAt: enrollmentTable.lastAccessedAt,
+        completedAt: enrollmentTable.completedAt,
+        progressPercent: enrollmentTable.progressPercent,
+        completedLessons: enrollmentTable.completedLessons,
+        totalLessons: enrollmentTable.totalLessons,
       })
-      .from(e)
-      .innerJoin(c, and(eq(c.tenantId, e.tenantId), eq(c.id, e.courseId)))
-      .where(
+      .from(enrollmentTable)
+      .innerJoin(
+        courseTable,
         and(
-          eq(e.tenantId, tenantId),
-          eq(e.membershipId, membershipId),
-          isNull(e.effectiveEndDate),
-          isNull(c.effectiveEndDate),
-          eq(c.status, "PUBLISHED"),
+          eq(courseTable.tenantId, enrollmentTable.tenantId),
+          eq(courseTable.id, enrollmentTable.courseId),
         ),
       )
-      .orderBy(sql`${e.lastAccessedAt} desc nulls last`, desc(e.enrolledAt));
+      .where(
+        and(
+          eq(enrollmentTable.tenantId, tenantId),
+          eq(enrollmentTable.membershipId, membershipId),
+          isNull(enrollmentTable.effectiveEndDate),
+          isNull(courseTable.effectiveEndDate),
+          eq(courseTable.status, "PUBLISHED"),
+        ),
+      )
+      .orderBy(
+        sql`${enrollmentTable.lastAccessedAt} desc nulls last`,
+        desc(enrollmentTable.enrolledAt),
+      );
   }
 
-  /** Courses the member teaches (any status except deleted). */
+  /** Courses the member teaches across non-deleted statuses. */
   taughtCourses(tenantId: string, membershipId: string) {
     return this.tx
       .select({
-        ...courseCard,
-        isPrimary: i.isPrimary,
-        canEdit: i.canEdit,
-        lessonCount: this.lessonCount,
-        enrolledCount: this.enrolledCount,
+        ...courseCardFields,
+        isPrimary: instructorTable.isPrimary,
+        canEdit: instructorTable.canEdit,
+        lessonCount: buildLessonCountSql(),
+        enrolledCount: buildEnrolledCountSql(),
       })
-      .from(i)
-      .innerJoin(c, and(eq(c.tenantId, i.tenantId), eq(c.id, i.courseId)))
-      .where(
+      .from(instructorTable)
+      .innerJoin(
+        courseTable,
         and(
-          eq(i.tenantId, tenantId),
-          eq(i.membershipId, membershipId),
-          isNull(i.effectiveEndDate),
-          isNull(c.effectiveEndDate),
+          eq(courseTable.tenantId, instructorTable.tenantId),
+          eq(courseTable.id, instructorTable.courseId),
         ),
       )
-      .orderBy(asc(c.title));
+      .where(
+        and(
+          eq(instructorTable.tenantId, tenantId),
+          eq(instructorTable.membershipId, membershipId),
+          isNull(instructorTable.effectiveEndDate),
+          isNull(courseTable.effectiveEndDate),
+        ),
+      )
+      .orderBy(asc(courseTable.title));
   }
 
-  // ───────── /courses (datatable) ─────────
+  /** Paginated course datatable for admins and scoped instructors. */
+  async list(tenantId: string, filter: CourseListFilter) {
+    const page = filter.page ?? 1;
+    const limit = filter.limit ?? 20;
+    const searchPattern = filter.q ? `%${filter.q}%` : undefined;
 
-  private get lessonCount() {
-    return sql<number>`(select count(*)::int from learning.t_course_lesson ls
-      where ls.course_id = ${OUTER_COURSE_ID} and ls.effective_end_date is null)`;
-  }
-
-  private get enrolledCount() {
-    return sql<number>`(select count(*)::int from learning.t_course_enrollment en
-      where en.course_id = ${OUTER_COURSE_ID} and en.effective_end_date is null)`;
-  }
-
-  private get instructors() {
-    return sql<
-      {
-        membershipId: string;
-        displayName: string | null;
-        isPrimary: boolean;
-        canEdit: boolean;
-      }[]
-    >`coalesce((
-      select json_agg(json_build_object(
-               'membershipId', ci.membership_id, 'displayName', mp.display_name,
-               'isPrimary', ci.is_primary, 'canEdit', ci.can_edit)
-             order by ci.is_primary desc, mp.display_name)
-      from learning.t_course_instructor ci
-      left join tenant.t_tenant_member_profile mp on mp.membership_id = ci.membership_id
-      where ci.course_id = ${OUTER_COURSE_ID} and ci.effective_end_date is null), '[]'::json)`;
-  }
-
-  async list(tenantId: string, f: CourseListFilter) {
-    const page = f.page ?? 1;
-    const limit = f.limit ?? 20;
-    const where: SQL | undefined = and(
-      eq(c.tenantId, tenantId),
-      isNull(c.effectiveEndDate),
-      f.status ? eq(c.status, f.status) : undefined,
-      f.q
-        ? or(ilike(c.title, `%${f.q}%`), ilike(c.slug, `%${f.q}%`))
+    const whereCondition: SQL | undefined = and(
+      eq(courseTable.tenantId, tenantId),
+      isNull(courseTable.effectiveEndDate),
+      filter.status ? eq(courseTable.status, filter.status) : undefined,
+      searchPattern
+        ? or(
+            ilike(courseTable.title, searchPattern),
+            ilike(courseTable.slug, searchPattern),
+          )
         : undefined,
-      f.taughtBy
-        ? sql`exists (select 1 from learning.t_course_instructor ti
-                      where ti.course_id = ${OUTER_COURSE_ID} and ti.membership_id = ${f.taughtBy}
-                        and ti.effective_end_date is null)`
+      filter.taughtByMembershipId
+        ? sql`exists (
+            select 1
+            from learning.t_course_instructor taught_instructor
+            where taught_instructor.course_id = ${OUTER_COURSE_ID}
+              and taught_instructor.membership_id = ${filter.taughtByMembershipId}
+              and taught_instructor.effective_end_date is null
+          )`
         : undefined,
     );
-    const sortCol = SORTABLE[f.sortBy ?? "updatedAt"];
 
-    const [rows, [{ total }]] = await Promise.all([
+    const sortColumn = COURSE_SORT_COLUMNS[filter.sortBy ?? "updatedAt"];
+    const orderDirection =
+      filter.order === "asc" ? asc(sortColumn) : desc(sortColumn);
+
+    const [rows, [{ totalCount }]] = await Promise.all([
       this.tx
         .select({
-          ...courseCard,
-          publishedAt: c.publishedAt,
-          isSequentialUnlock: c.isSequentialUnlock,
-          createdAt: c.createdAt,
-          updatedAt: c.updatedAt,
-          lessonCount: this.lessonCount,
-          enrolledCount: this.enrolledCount,
-          instructors: this.instructors,
+          id: courseTable.id,
+          title: courseTable.title,
+          slug: courseTable.slug,
+          publishedAt: courseTable.publishedAt,
+          createdAt: courseTable.createdAt,
+          updatedAt: courseTable.updatedAt,
+          lessonCount: buildLessonCountSql(),
+          enrolledCount: buildEnrolledCountSql(),
+          instructors: buildInstructorsSql(),
         })
-        .from(c)
-        .where(where)
-        .orderBy(f.order === "asc" ? asc(sortCol) : desc(sortCol), asc(c.id))
+        .from(courseTable)
+        .where(whereCondition)
+        .orderBy(orderDirection, asc(courseTable.id))
         .limit(limit)
         .offset((page - 1) * limit),
       this.tx
-        .select({ total: sql<number>`count(*)::int` })
-        .from(c)
-        .where(where),
+        .select({ totalCount: sql<number>`count(*)::int` })
+        .from(courseTable)
+        .where(whereCondition),
     ]);
 
     return {
@@ -200,31 +251,34 @@ export class CoursesRepository {
       meta: {
         page,
         limit,
-        total,
-        totalPages: Math.max(1, Math.ceil(total / limit)),
+        total: totalCount,
+        totalPages: Math.max(1, Math.ceil(totalCount / limit)),
       },
     };
   }
 
-  // ───────── /courses/:courseId ─────────
-
-  async findById(tenantId: string, id: string) {
-    const [row] = await this.tx
+  async findById(tenantId: string, courseId: string) {
+    const [courseRow] = await this.tx
       .select({
-        ...courseCard,
-        description: c.description,
-        isSequentialUnlock: c.isSequentialUnlock,
-        publishedAt: c.publishedAt,
-        settings: c.settings,
-        createdAt: c.createdAt,
-        updatedAt: c.updatedAt,
-        instructors: this.instructors,
+        ...courseCardFields,
+        description: courseTable.description,
+        isSequentialUnlock: courseTable.isSequentialUnlock,
+        publishedAt: courseTable.publishedAt,
+        settings: courseTable.settings,
+        createdAt: courseTable.createdAt,
+        updatedAt: courseTable.updatedAt,
+        instructors: buildInstructorsSql(),
       })
-      .from(c)
+      .from(courseTable)
       .where(
-        and(eq(c.tenantId, tenantId), eq(c.id, id), isNull(c.effectiveEndDate)),
+        and(
+          eq(courseTable.tenantId, tenantId),
+          eq(courseTable.id, courseId),
+          isNull(courseTable.effectiveEndDate),
+        ),
       );
-    return row ?? null;
+
+    return courseRow ?? null;
   }
 
   async instructorLink(
@@ -232,18 +286,22 @@ export class CoursesRepository {
     courseId: string,
     membershipId: string,
   ) {
-    const [row] = await this.tx
-      .select({ isPrimary: i.isPrimary, canEdit: i.canEdit })
-      .from(i)
+    const [linkRow] = await this.tx
+      .select({
+        isPrimary: instructorTable.isPrimary,
+        canEdit: instructorTable.canEdit,
+      })
+      .from(instructorTable)
       .where(
         and(
-          eq(i.tenantId, tenantId),
-          eq(i.courseId, courseId),
-          eq(i.membershipId, membershipId),
-          isNull(i.effectiveEndDate),
+          eq(instructorTable.tenantId, tenantId),
+          eq(instructorTable.courseId, courseId),
+          eq(instructorTable.membershipId, membershipId),
+          isNull(instructorTable.effectiveEndDate),
         ),
       );
-    return row ?? null;
+
+    return linkRow ?? null;
   }
 
   async activeEnrollment(
@@ -251,154 +309,225 @@ export class CoursesRepository {
     courseId: string,
     membershipId: string,
   ) {
-    const [row] = await this.tx
+    const [enrollmentRow] = await this.tx
       .select({
-        id: e.id,
-        status: e.status,
-        enrolledAt: e.enrolledAt,
-        dueDate: e.dueDate,
-        startedAt: e.startedAt,
-        lastAccessedAt: e.lastAccessedAt,
-        completedAt: e.completedAt,
-        progressPercent: e.progressPercent,
-        completedLessons: e.completedLessons,
-        totalLessons: e.totalLessons,
+        id: enrollmentTable.id,
+        status: enrollmentTable.status,
+        enrolledAt: enrollmentTable.enrolledAt,
+        dueDate: enrollmentTable.dueDate,
+        startedAt: enrollmentTable.startedAt,
+        lastAccessedAt: enrollmentTable.lastAccessedAt,
+        completedAt: enrollmentTable.completedAt,
+        progressPercent: enrollmentTable.progressPercent,
+        completedLessons: enrollmentTable.completedLessons,
+        totalLessons: enrollmentTable.totalLessons,
       })
-      .from(e)
+      .from(enrollmentTable)
       .where(
         and(
-          eq(e.tenantId, tenantId),
-          eq(e.courseId, courseId),
-          eq(e.membershipId, membershipId),
-          isNull(e.effectiveEndDate),
+          eq(enrollmentTable.tenantId, tenantId),
+          eq(enrollmentTable.courseId, courseId),
+          eq(enrollmentTable.membershipId, membershipId),
+          isNull(enrollmentTable.effectiveEndDate),
         ),
       );
-    return row ?? null;
+
+    return enrollmentRow ?? null;
   }
 
-  /** Lessons in order. Students pass publishedOnly so drafts never leave the database. */
+  /** Ordered lessons for a course; pass `publishedOnly = true` to hide drafts from students. */
   lessons(tenantId: string, courseId: string, publishedOnly: boolean) {
     return this.tx
       .select({
-        id: l.id,
-        title: l.title,
-        description: l.description,
-        sortOrder: l.sortOrder,
-        status: l.status,
-        isPreview: l.isPreview,
-        estimatedMinutes: l.estimatedMinutes,
+        id: lessonTable.id,
+        title: lessonTable.title,
+        description: lessonTable.description,
+        sortOrder: lessonTable.sortOrder,
+        status: lessonTable.status,
+        isPreview: lessonTable.isPreview,
+        estimatedMinutes: lessonTable.estimatedMinutes,
       })
-      .from(l)
+      .from(lessonTable)
       .where(
         and(
-          eq(l.tenantId, tenantId),
-          eq(l.courseId, courseId),
-          isNull(l.effectiveEndDate),
-          publishedOnly ? eq(l.status, "PUBLISHED") : undefined,
+          eq(lessonTable.tenantId, tenantId),
+          eq(lessonTable.courseId, courseId),
+          isNull(lessonTable.effectiveEndDate),
+          publishedOnly ? eq(lessonTable.status, "PUBLISHED") : undefined,
         ),
       )
-      .orderBy(asc(l.sortOrder), asc(l.createdAt), asc(l.id));
+      .orderBy(
+        asc(lessonTable.sortOrder),
+        asc(lessonTable.createdAt),
+        asc(lessonTable.id),
+      );
   }
 
-  // ───────── /courses/:courseId/:lessonId ─────────
-
-  /** Single lesson within a course. Students pass publishedOnly so drafts never leak. */
+  /** Single lesson within a course; pass `publishedOnly = true` to hide drafts from students. */
   async lessonById(
     tenantId: string,
     courseId: string,
     lessonId: string,
     publishedOnly: boolean,
   ) {
-    const [row] = await this.tx
+    const [lessonRow] = await this.tx
       .select({
-        id: l.id,
-        courseId: l.courseId,
-        title: l.title,
-        description: l.description,
-        sortOrder: l.sortOrder,
-        status: l.status,
-        isPreview: l.isPreview,
-        estimatedMinutes: l.estimatedMinutes,
-        createdAt: l.createdAt,
-        updatedAt: l.updatedAt,
+        id: lessonTable.id,
+        courseId: lessonTable.courseId,
+        title: lessonTable.title,
+        description: lessonTable.description,
+        sortOrder: lessonTable.sortOrder,
+        status: lessonTable.status,
+        isPreview: lessonTable.isPreview,
+        estimatedMinutes: lessonTable.estimatedMinutes,
+        createdAt: lessonTable.createdAt,
+        updatedAt: lessonTable.updatedAt,
       })
-      .from(l)
+      .from(lessonTable)
       .where(
         and(
-          eq(l.tenantId, tenantId),
-          eq(l.courseId, courseId),
-          eq(l.id, lessonId),
-          isNull(l.effectiveEndDate),
-          publishedOnly ? eq(l.status, "PUBLISHED") : undefined,
+          eq(lessonTable.tenantId, tenantId),
+          eq(lessonTable.courseId, courseId),
+          eq(lessonTable.id, lessonId),
+          isNull(lessonTable.effectiveEndDate),
+          publishedOnly ? eq(lessonTable.status, "PUBLISHED") : undefined,
         ),
       );
-    return row ?? null;
+
+    return lessonRow ?? null;
   }
 
-  /** Full block details (content, URLs, config, etc.) for a single lesson. */
+  /** Full block payloads (content, URLs, config) for a single lesson. */
   lessonBlocks(tenantId: string, lessonId: string) {
     return this.tx
       .select()
-      .from(b)
+      .from(blockTable)
       .where(
         and(
-          eq(b.tenantId, tenantId),
-          eq(b.lessonId, lessonId),
-          isNull(b.effectiveEndDate),
+          eq(blockTable.tenantId, tenantId),
+          eq(blockTable.lessonId, lessonId),
+          isNull(blockTable.effectiveEndDate),
         ),
       )
-      .orderBy(asc(b.sortOrder), asc(b.createdAt), asc(b.id));
+      .orderBy(
+        asc(blockTable.sortOrder),
+        asc(blockTable.createdAt),
+        asc(blockTable.id),
+      );
   }
 
-  /** Block OUTLINE only: no markdown body and no resource URL, those come from the lesson endpoint. */
+  /** Lightweight block outline metadata without content bodies or asset URLs. */
   blockOutlines(tenantId: string, lessonIds: string[]) {
     if (lessonIds.length === 0) return Promise.resolve([]);
+
     return this.tx
       .select({
-        id: b.id,
-        lessonId: b.lessonId,
-        blockType: b.blockType,
-        title: b.title,
-        sortOrder: b.sortOrder,
-        isRequired: b.isRequired,
-        durationSeconds: b.durationSeconds,
+        id: blockTable.id,
+        lessonId: blockTable.lessonId,
+        blockType: blockTable.blockType,
+        title: blockTable.title,
+        sortOrder: blockTable.sortOrder,
+        isRequired: blockTable.isRequired,
+        durationSeconds: blockTable.durationSeconds,
       })
-      .from(b)
+      .from(blockTable)
       .where(
         and(
-          eq(b.tenantId, tenantId),
-          inArray(b.lessonId, lessonIds),
-          isNull(b.effectiveEndDate),
+          eq(blockTable.tenantId, tenantId),
+          inArray(blockTable.lessonId, lessonIds),
+          isNull(blockTable.effectiveEndDate),
         ),
       )
-      .orderBy(asc(b.sortOrder), asc(b.createdAt), asc(b.id));
+      .orderBy(
+        asc(blockTable.sortOrder),
+        asc(blockTable.createdAt),
+        asc(blockTable.id),
+      );
   }
 
   lessonProgress(tenantId: string, enrollmentId: string) {
-    const p = tCourseLessonProgress;
     return this.tx
       .select({
-        lessonId: p.lessonId,
-        status: p.status,
-        progressPercent: p.progressPercent,
-        completedBlocks: p.completedBlocks,
-        requiredBlocks: p.requiredBlocks,
-        timeSpentSeconds: p.timeSpentSeconds,
-        completedAt: p.completedAt,
+        lessonId: lessonProgressTable.lessonId,
+        status: lessonProgressTable.status,
+        progressPercent: lessonProgressTable.progressPercent,
+        completedBlocks: lessonProgressTable.completedBlocks,
+        requiredBlocks: lessonProgressTable.requiredBlocks,
+        timeSpentSeconds: lessonProgressTable.timeSpentSeconds,
+        completedAt: lessonProgressTable.completedAt,
       })
-      .from(p)
-      .where(and(eq(p.tenantId, tenantId), eq(p.enrollmentId, enrollmentId)));
+      .from(lessonProgressTable)
+      .where(
+        and(
+          eq(lessonProgressTable.tenantId, tenantId),
+          eq(lessonProgressTable.enrollmentId, enrollmentId),
+        ),
+      );
   }
 
   blockProgress(tenantId: string, enrollmentId: string) {
-    const p = tCourseBlockProgress;
     return this.tx
       .select({
-        blockId: p.blockId,
-        status: p.status,
-        lastPositionSeconds: p.lastPositionSeconds,
+        blockId: blockProgressTable.blockId,
+        status: blockProgressTable.status,
+        lastPositionSeconds: blockProgressTable.lastPositionSeconds,
       })
-      .from(p)
-      .where(and(eq(p.tenantId, tenantId), eq(p.enrollmentId, enrollmentId)));
+      .from(blockProgressTable)
+      .where(
+        and(
+          eq(blockProgressTable.tenantId, tenantId),
+          eq(blockProgressTable.enrollmentId, enrollmentId),
+        ),
+      );
+  }
+
+  async insertCourseTable(input: (typeof courseTable)["$inferInsert"]) {
+    const [createdCourse] = await this.tx
+      .insert(courseTable)
+      .values({
+        tenantId: input.tenantId,
+        title: input.title,
+        slug: input.slug,
+        status: "DRAFT",
+      })
+      .returning({
+        id: courseTable.id,
+        slug: courseTable.slug,
+        title: courseTable.title,
+        status: courseTable.status,
+      });
+
+    return createdCourse;
+  }
+
+  async updateCourseTable(input: (typeof courseTable)["$inferInsert"]) {
+    return await this.tx
+      .update(courseTable)
+      .set({
+        title: input.title,
+        slug: input.slug,
+        summary: input.summary,
+        description: input.description,
+        level: input.level,
+        updatedAt: sql`now()`,
+        updatedBy: input.updatedBy,
+      })
+      .where(
+        and(
+          eq(courseTable.id, input.id!),
+          eq(courseTable.tenantId, input.tenantId),
+          isNull(courseTable.effectiveEndDate),
+        ),
+      )
+      .returning({
+        id: courseTable.id,
+        title: courseTable.title,
+        slug: courseTable.slug,
+        summary: courseTable.summary,
+        description: courseTable.description,
+        level: courseTable.level,
+        updatedAt: courseTable.updatedAt,
+        updatedBy: courseTable.updatedBy,
+      });
   }
 }

@@ -6,7 +6,6 @@ import { session } from "@/plugins/session";
 import { CoursesRepository } from "./courses.repository";
 import { CoursesService } from "./courses.service";
 
-/** One place that wires repository + service onto a tenant-scoped transaction. */
 export const coursesService = (tx: Tx) =>
   new CoursesService(new CoursesRepository(tx));
 
@@ -71,6 +70,7 @@ export const coursesRouter = new Elysia({ prefix: "/courses" })
       params: t.Object({ courseId: t.String({ format: "uuid" }) }),
     },
   )
+
   .get(
     "/:courseId/lessons",
     async ({ scope, tenantId, member, permissions, params }) =>
@@ -90,6 +90,7 @@ export const coursesRouter = new Elysia({ prefix: "/courses" })
       params: t.Object({ courseId: t.String({ format: "uuid" }) }),
     },
   )
+
   .get(
     "/:courseId/:lessonId",
     async ({ scope, tenantId, member, permissions, params }) =>
@@ -112,4 +113,5 @@ export const coursesRouter = new Elysia({ prefix: "/courses" })
         lessonId: t.String({ format: "uuid" }),
       }),
     },
-  );
+  )
+  .post("/create-draft", {}, { beforeHandle: can("courses.manage") });

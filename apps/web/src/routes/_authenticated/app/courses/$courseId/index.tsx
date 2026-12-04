@@ -14,9 +14,8 @@ function RouteComponent() {
   const { courseId } = Route.useParams()
   const { data, status } = useQuery(courseQueries.detail(courseId))
 
-  if (status === 'pending') return <div className="p-6">Loading course...</div>
-  if (status === 'error')
-    return <div className="p-6">Failed to load course.</div>
+  if (status === 'pending') return <div>Loading course...</div>
+  if (status === 'error') return <div>Failed to load course.</div>
 
   const { course, viewer } = data
 
@@ -64,7 +63,11 @@ function RouteComponent() {
 
       {/* image should be here */}
 
-      <div className="bg-accent w-full h-52 sm:h-72 md:h-80 rounded-2xl mb-4" />
+      <img
+        className="bg-accent w-full  rounded-2xl mb-4"
+        src={course.thumbnailUrl || ''}
+        alt={course.title}
+      />
 
       {course.description && (
         <section className="space-y-2">

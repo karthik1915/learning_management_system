@@ -12,6 +12,7 @@ import appCss from '../styles.css?url'
 
 import type { QueryClient } from '@tanstack/react-query'
 import { TooltipProvider } from '#/components/ui/tooltip.tsx'
+import { Toaster } from '#/components/ui/toast.tsx'
 
 interface MyRouterContext {
   queryClient: QueryClient
@@ -48,7 +49,10 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         <HeadContent />
       </head>
       <body>
-        <TooltipProvider>{children}</TooltipProvider>
+        <TooltipProvider>
+          {children}
+          <Toaster />
+        </TooltipProvider>
         <TanStackDevtools
           config={{
             position: 'bottom-right',

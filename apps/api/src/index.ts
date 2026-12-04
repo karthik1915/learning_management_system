@@ -10,7 +10,7 @@ import { openapiPlugin, TAGS } from "@/lib/openapi";
 import { auditRouter } from "@/modules/audit/audit.router";
 
 import { meRouter } from "@/modules/me/me.router";
-import { coursesRouter } from "@/modules/courses/courses.router";
+import { coursesRouter } from "@/modules/courses/routes";
 import { tenantRouter } from "@/modules/tenant/tenant.router";
 import { membersRouter } from "@/modules/members/members.router";
 

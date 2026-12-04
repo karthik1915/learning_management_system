@@ -5,6 +5,7 @@ import { createFileRoute } from '@tanstack/react-router'
 
 import { MembersTable } from '#/components/dashboard/data-table/members/index.tsx'
 import { CourseAnalyticsOverview } from '#/components/dashboard/status-card/card-1.tsx'
+import InviteMembers from '#/components/dashboard/dialogs/invite-members.tsx'
 
 export const Route = createFileRoute('/_authenticated/app/members/')({
   component: RouteComponent,
@@ -23,7 +24,7 @@ function RouteComponent() {
         className="flex items-center justify-between pt-2 pb-4"
       >
         <h1 className="font-semibold text-2xl">Academy Members</h1>
-        <Button>Invite Members</Button>
+        <InviteMembers />
       </header>
 
       <main id="members-main">

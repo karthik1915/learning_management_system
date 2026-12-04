@@ -1,11 +1,17 @@
-import { queryOptions } from '@tanstack/react-query'
+import {
+  mutationOptions,
+  queryOptions,
+  type QueryClient,
+} from '@tanstack/react-query'
 import { clientFetch, type QueryParamValue } from '@/lib/api.client'
+
 import type {
   CourseDetailResponse,
   CourseLessonDetailResponse,
   CourseLessonsResponse,
   CourseListResponse,
 } from '@lms/types/courses'
+import { toast } from '#/components/ui/toast.tsx'
 
 export type CourseListParams = Record<string, string | undefined>
 
@@ -17,6 +23,14 @@ const ALLOWED_KEYS = new Set([
   'page',
   'limit',
 ])
+
+export type CreateDraftCourseInput = {
+  title: string
+  slug: string
+}
+export type CreateDraftCourseResponse = {
+  id: string
+}
 
 export function toCourseQueryParams(
   params: CourseListParams = {},
@@ -92,5 +106,72 @@ export const courseQueries = {
         ),
       enabled: Boolean(courseId) && Boolean(lessonId),
       staleTime: 30_000,
+    }),
+}
+
+export const courseMutations = {
+  createDraft: (queryClient?: QueryClient) =>
+    mutationOptions({
+      mutationKey: [...courseKeys.all, 'create-draft'] as const,
+      mutationFn: async (payload: CreateDraftCourseInput) => {
+        const data = await clientFetch<CreateDraftCourseResponse>(
+          '/api/v1/courses/create-draft',
+          {
+            method: 'POST',
+            body: payload,
+          },
+        )
+        return data
+      },
+      onSuccess: async (data) => {
+        if (data?.id) {
+          await queryClient?.invalidateQueries({
+            queryKey: courseKeys.detail(data.id),
+          })
+        }
+        await queryClient?.invalidateQueries({
+          queryKey: courseKeys.lists(),
+        })
+      },
+    }),
+
+  updateCourseData: (queryClient?: QueryClient) =>
+    mutationOptions({
+      mutationKey: [...courseKeys.all, 'update-course'] as const,
+      mutationFn: async ({
+        courseId,
+        payload,
+      }: {
+        courseId: string
+        payload: any
+      }) => {
+        const data = await clientFetch<any>(`/api/v1/courses/${courseId}`, {
+          method: 'PATCH',
+          body: payload,
+        })
+        console.log(data, 'data')
+        return data
+      },
+      onSuccess: async (data, variables) => {
+        toast.add({
+          title: 'Course Updated',
+          description: 'The course data has been updated successfully.',
+          type: 'success',
+        })
+
+        if (!queryClient) return
+
+        await Promise.all([
+          queryClient.invalidateQueries({
+            queryKey: courseKeys.detail(data.id),
+          }),
+          queryClient.invalidateQueries({
+            queryKey: courseKeys.detail(variables.courseId),
+          }),
+          queryClient.invalidateQueries({
+            queryKey: courseKeys.lists(),
+          }),
+        ])
+      },
     }),
 }
