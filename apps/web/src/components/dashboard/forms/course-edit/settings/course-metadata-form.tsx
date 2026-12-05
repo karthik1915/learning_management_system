@@ -29,7 +29,7 @@ export const CourseMetaDataCard = () => {
 
   return (
     <Card className="p-0">
-      <img className="w-full h-64" src={thumbnailUrl || ''} alt={title} />
+      <img className="w-full" src={thumbnailUrl || ''} alt={title} />
       <CardHeader>
         <CardTitle>Course MetaData</CardTitle>
       </CardHeader>

@@ -12,7 +12,7 @@ import {
 } from '@/components/ui/table'
 
 import { features, type DataTableFeatures } from './data-table-features'
-import { Card } from '#/components/ui/card.tsx'
+import { Card, CardFooter } from '#/components/ui/card.tsx'
 import { Button } from '#/components/ui/button.tsx'
 
 interface DataTableProps<TData extends RowData> {
@@ -31,7 +31,7 @@ export function DataTable<TData extends RowData>({
   })
 
   return (
-    <Card className="py-0 shadow-xs">
+    <Card className="py-0 shadow-xs gap-0">
       <Table>
         <TableHeader>
           {table.getHeaderGroups().map((headerGroup) => (
@@ -71,7 +71,7 @@ export function DataTable<TData extends RowData>({
           )}
         </TableBody>
       </Table>
-      <div className="flex items-center justify-end space-x-2 py-4 px-4">
+      <CardFooter className="flex items-center justify-end space-x-2 py-4 px-4">
         <Button
           variant="outline"
           size="sm"
@@ -88,7 +88,7 @@ export function DataTable<TData extends RowData>({
         >
           Next
         </Button>
-      </div>
+      </CardFooter>
     </Card>
   )
 }

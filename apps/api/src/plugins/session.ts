@@ -1,8 +1,8 @@
-import { setAttributes } from "@elysiajs/opentelemetry";
+import { auth } from "@/lib/auth";
 import { sql } from "drizzle-orm";
 import { Elysia, status } from "elysia";
 import { db, withTenant, type Tx } from "@/db/client";
-import { auth } from "@/lib/auth";
+import { setAttributes } from "@elysiajs/opentelemetry";
 import { MembersRepository } from "@/modules/members/members.repository";
 
 /**

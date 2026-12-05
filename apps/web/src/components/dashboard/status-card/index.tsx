@@ -8,6 +8,7 @@ import {
   CardHeader,
   CardTitle,
 } from '#/components/ui/card'
+import { Tabs, TabsList, TabsTrigger } from '#/components/ui/tabs'
 import {
   Tooltip,
   TooltipContent,
@@ -131,7 +132,7 @@ export function KpiStripCard<
     <TooltipProvider>
       <Card
         className={cn(
-          'border-border overflow-hidden py-0 gap-0 shadow-xs mb-4',
+          'border-border mb-4 gap-0 overflow-hidden py-0 shadow-xs',
           className,
         )}
       >
@@ -142,49 +143,32 @@ export function KpiStripCard<
           )}
         >
           <div className="space-y-1">
-            <CardTitle className="text-base font-semibold tracking-tight">
-              {title}
-            </CardTitle>
+            <CardTitle className="font-semibold">{title}</CardTitle>
             {resolvedDescription ? (
-              <CardDescription className="text-xs sm:text-sm">
-                {resolvedDescription}
-              </CardDescription>
+              <CardDescription>{resolvedDescription}</CardDescription>
             ) : null}
           </div>
 
           {periods.length > 0 ? (
-            <div
-              role="group"
-              aria-label={`${title} time range`}
-              className="border-border bg-muted/40 inline-flex w-fit items-center rounded-lg border p-0.5"
+            <Tabs
+              value={activePeriod}
+              onValueChange={(value) => handleSelectPeriod(value as TPeriod)}
             >
-              {periods.map((option) => {
-                const isActive = option.value === activePeriod
-                return (
-                  <button
-                    key={option.value}
-                    type="button"
-                    onClick={() => handleSelectPeriod(option.value)}
-                    aria-pressed={isActive}
-                    className={cn(
-                      'rounded-md px-3 py-1 text-xs font-medium transition-colors',
-                      isActive
-                        ? 'border-border bg-background text-foreground border shadow-2xs'
-                        : 'text-muted-foreground hover:text-foreground border border-transparent',
-                    )}
-                  >
+              <TabsList aria-label={`${title} time range`}>
+                {periods.map((option) => (
+                  <TabsTrigger key={option.value} value={option.value}>
                     {option.label}
-                  </button>
-                )
-              })}
-            </div>
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+            </Tabs>
           ) : null}
         </CardHeader>
 
         <CardContent className="p-0">
           <div
             className={cn(
-              'divide-border grid divide-y sm:divide-y-0 sm:divide-x',
+              'divide-border grid divide-y sm:divide-x sm:divide-y-0',
               COLUMN_CLASSES[gridCols],
               gridClassName,
             )}
@@ -195,7 +179,7 @@ export function KpiStripCard<
 
               const statBody = (
                 <div className="space-y-1.5">
-                  <p className="text-muted-foreground text-xs font-medium">
+                  <p className="text-muted-foreground font-medium">
                     {item.title}
                   </p>
                   <div className="text-2xl font-semibold tracking-tight tabular-nums">
@@ -204,7 +188,7 @@ export function KpiStripCard<
                   {item.changeText || item.trend ? (
                     <div
                       className={cn(
-                        'inline-flex items-center gap-1 text-xs font-medium',
+                        'inline-flex items-center gap-1 font-medium',
                         SENTIMENT_CLASSES[sentiment],
                       )}
                     >
@@ -225,7 +209,7 @@ export function KpiStripCard<
                         }
                       />
                       <TooltipContent side="bottom">
-                        <p className="text-xs">
+                        <p>
                           {item.previousLabel ?? 'Previous'}:{' '}
                           <span className="font-semibold tabular-nums">
                             {item.previousValue}

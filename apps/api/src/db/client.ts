@@ -1,7 +1,8 @@
-import { record } from "@elysiajs/opentelemetry";
-import { sql } from "drizzle-orm";
-import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
+import { sql } from "drizzle-orm";
+import { record } from "@elysiajs/opentelemetry";
+import { drizzle } from "drizzle-orm/node-postgres";
+
 import * as schema from "./schemas";
 
 // Use Neon's POOLED connection string for the app.

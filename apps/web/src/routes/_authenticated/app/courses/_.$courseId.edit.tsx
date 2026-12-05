@@ -7,7 +7,6 @@ import {
   ArrowLeft,
   BookOpen,
   FileText,
-  Layers,
   ListChecks,
   Settings,
 } from 'lucide-react'
@@ -21,6 +20,7 @@ import {
   CardHeader,
   CardTitle,
 } from '#/components/ui/card.tsx'
+import { Tabs, TabsList, TabsTrigger } from '#/components/ui/tabs.tsx'
 
 import { useAppForm } from '#/components/dashboard/forms/course-edit/form.tsx'
 import { CourseDataCard } from '#/components/dashboard/forms/course-edit/settings/course-data-form.tsx'
@@ -78,6 +78,7 @@ export const Route = createFileRoute(
 function CourseEditPage() {
   const { courseId } = Route.useParams()
   const { tab, lessonId } = Route.useSearch()
+  const navigate = Route.useNavigate()
 
   const activeTab: EditCourseTab = tab ?? (lessonId ? 'content' : 'settings')
 
@@ -119,22 +120,18 @@ function CourseEditPage() {
   }, [course, form])
 
   if (detailQuery.status === 'pending') {
-    return (
-      <div className="p-6 text-sm text-muted-foreground">Loading editor...</div>
-    )
+    return <div>Loading editor...</div>
   }
 
   if (detailQuery.status === 'error' || !course) {
-    return (
-      <div className="p-6 text-sm text-destructive">Failed to load course.</div>
-    )
+    return <div>Failed to load course.</div>
   }
 
   return (
     <div>
       {/* Top Bar + Workflow Tabs */}
-      <header className="sticky top-3 z-20 ">
-        <div className="mx-auto flex flex-wrap items-center justify-between gap-4">
+      <header className="mt-2">
+        <div className="mx-auto flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-3">
             <Link
               to="/app/courses/$courseId"
@@ -152,39 +149,36 @@ function CourseEditPage() {
           </div>
 
           {/* Step Tabs */}
-          <nav
-            aria-label="Course editor steps"
-            className="flex flex-wrap items-center gap-1"
+          <Tabs
+            value={activeTab}
+            onValueChange={(value) => {
+              const nextTab = value as EditCourseTab
+              void navigate({
+                search: (prev) => ({
+                  ...prev,
+                  tab: nextTab,
+                  lessonId: nextTab === 'content' ? prev.lessonId : undefined,
+                }),
+              })
+            }}
           >
-            {EDITOR_TABS.map(({ id, label, icon: Icon }) => {
-              const isCurrent = activeTab === id
-              return (
-                <Link
-                  key={id}
-                  to="/app/courses/$courseId/edit"
-                  params={{ courseId }}
-                  search={(prev) => ({
-                    ...prev,
-                    tab: id,
-                    lessonId: id === 'content' ? prev.lessonId : undefined,
-                  })}
-                  className={cn(
-                    buttonVariants({
-                      variant: isCurrent ? 'default' : 'ghost',
-                    }),
-                  )}
-                >
+            <TabsList
+              aria-label="Course editor steps"
+              className="bg-secondary/70 p-1"
+            >
+              {EDITOR_TABS.map(({ id, label, icon: Icon }) => (
+                <TabsTrigger key={id} value={id}>
                   <Icon className="size-3.5" />
                   {label}
-                </Link>
-              )
-            })}
-          </nav>
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </Tabs>
         </div>
       </header>
 
       {/* Main Workspace Grid */}
-      <div className="mx-auto grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_280px] items-start mt-4">
+      <div className="mx-auto grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_280px] items-start pt-4">
         {/* Right Content Grid */}
         <main className="min-w-0">
           {activeTab === 'settings' && (
@@ -193,7 +187,7 @@ function CourseEditPage() {
                 <CourseDataCard />
               </div>
               <div className="w-full md:w-[calc(50%-0.5rem)] space-y-4">
-                <CourseMetaDataCard form={form} />
+                <CourseMetaDataCard />
                 <CourseDeliveryCard form={form} />
               </div>
             </section>

@@ -1,40 +1,59 @@
 import React from 'react'
-import { FileRoutesByPath, Link } from '@tanstack/react-router'
-
+import { useLocation, useRouteContext } from '@tanstack/react-router'
 import { SidebarLink } from './sidebar-button'
 
 interface SidebarProps {
   children: React.ReactNode
-  tenant: {
-    id: string
-    slug: string
-    name: string
-    status: string
-    timezone: string
-    locale: string
-    logoUrl: string | null
-    primaryColor: string
-  }
-  nav: { id: string; href: string; name: string; icon: string }[]
 }
 
-const Sidebar: React.FC<SidebarProps> = (props) => {
+function isSectionMatch(pathname: string, href: string, exact?: boolean) {
+  if (exact) return pathname === href
+  return pathname === href || pathname.startsWith(`${href}/`)
+}
+
+const Sidebar: React.FC<SidebarProps> = ({ children }) => {
+  const { meNav } = useRouteContext({ from: '/_authenticated/app' })
+  const { pathname } = useLocation()
+
+  const sections = meNav?.sections ?? []
+
+  // Match the active topbar section from the current route path
+  const activeSection =
+    sections.find((section: any) =>
+      isSectionMatch(pathname, section.href, section.exact),
+    ) ??
+    sections.find((section: any) =>
+      section.items.some((item: any) =>
+        isSectionMatch(pathname, item.href, item.exact),
+      ),
+    ) ??
+    sections[0]
+
+  const sidebarItems = activeSection?.items ?? []
+
   return (
-    <div className="grid grid-cols-[220px_1fr] h-[100dvh] overflow-hidden">
-      <aside className="bg-sidebar p-4 overflow-y-auto min-h-0">
-        <Link to="/app" className="font-semibold text-xl">
-          {props.tenant.name}
-        </Link>
-        <div className="my-4 space-y-1">
-          {props.nav.map((nav) => (
-            <SidebarLink key={nav.id} to={nav.href} exact={nav.href === '/app'}>
-              {nav.name}
-            </SidebarLink>
-          ))}
-        </div>
+    <div className="grid min-h-0 flex-1 grid-cols-[180px_1fr] overflow-hidden">
+      <aside className="min-h-0 overflow-y-auto border-r border-border p-4">
+        {activeSection ? (
+          <div className="space-y-2">
+            <div className="space-y-1">
+              {sidebarItems.map((item: any) => (
+                <SidebarLink
+                  key={item.id}
+                  to={item.href}
+                  exact={item.exact ?? item.href === '/app'}
+                >
+                  {item.name}
+                </SidebarLink>
+              ))}
+            </div>
+          </div>
+        ) : null}
       </aside>
-      <main className="overflow-y-auto min-h-0">{props.children}</main>
+
+      <main className="min-h-0 overflow-y-auto p-4 pt-2">{children}</main>
     </div>
   )
 }
+
 export default Sidebar

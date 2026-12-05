@@ -172,7 +172,7 @@ export function CourseDataCard() {
           </Field>
         </CardContent>
 
-        <CardFooter className="mt-4 flex justify-end border-t border-border pt-4">
+        <CardFooter className="mt-4 flex justify-end border-t border-border">
           <Button type="submit" disabled={updateCourseData.isPending}>
             <Save className="size-4" />
             {updateCourseData.isPending ? 'Saving...' : 'Save'}
