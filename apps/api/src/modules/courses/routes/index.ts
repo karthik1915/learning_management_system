@@ -1,7 +1,7 @@
-// courses/courses.route.ts
 import { Elysia } from "elysia";
 import { session } from "@/plugins/session";
-import { listCoursesRoute } from "./list-course";
+
+import { listCoursesRoute } from "./get-course-list";
 import { getCourseRoute } from "./get-course";
 import { listCourseLessonsRoute } from "./list-course-lesson";
 import { getLessonRoute } from "./get-lesson";

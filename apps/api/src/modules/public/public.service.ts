@@ -1,4 +1,4 @@
-import type { Tx } from "@/db/client";
+import type { Tx } from "@/db/app-client";
 import { PublicRepository, type NavRouteRow } from "./public.repository";
 
 export interface ResolvedNavLink {

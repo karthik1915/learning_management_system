@@ -7,9 +7,9 @@ import * as schema from "./schemas";
 
 // Use Neon's POOLED connection string for the app.
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
-export const db = drizzle({ client: pool, schema });
+export const appDb = drizzle({ client: pool, schema });
 
-export type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
+export type AppTx = Parameters<Parameters<typeof appDb.transaction>[0]>[0];
 
 /**
  * Runs `fn` in a short transaction scoped to one tenant. Sets the session variables that
@@ -19,13 +19,13 @@ export type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 export const withTenant = <T>(
   tenantId: string,
   userId: string,
-  fn: (tx: Tx) => Promise<T>,
+  fn: (tx: AppTx) => Promise<T>,
 ) =>
   record(
-    "db.tenant_tx",
-    { attributes: { "db.system": "postgresql", "tenant.id": tenantId } },
+    "appDb.tenant_tx",
+    { attributes: { "appDb.system": "postgresql", "tenant.id": tenantId } },
     () =>
-      db.transaction(async (tx) => {
+      appDb.transaction(async (tx) => {
         await tx.execute(
           sql`select set_config('app.tenant_id', ${tenantId}, true), set_config('app.user_id', ${userId}, true)`,
         );

@@ -59,7 +59,7 @@ export const meRouter = new Elysia({ prefix: "/me" })
     ({ tenantId, roles, scope }) =>
       scope(async (tx) => {
         // Get the role codes for the current user and fetch the applied navigation routes for the tenant
-        const roleCodes = roles.map((r) => r.code);
+        const roleCodes = roles.map((r: any) => r.code);
 
         // Get the applied navigation routes for the tenant and roles
         const sections = await publicService(tx).getAppliedNavRoutes({

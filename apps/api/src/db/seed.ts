@@ -11,7 +11,7 @@ import { eq, sql } from "drizzle-orm";
 import { v7 as uuidv7 } from "uuid";
 import { encryptText } from "../lib/crypto";
 import { DEFAULT_ROLE_PERMISSIONS } from "../lib/permissions";
-import { db } from "./client";
+import { appDb } from "./app-client";
 import * as s from "./schemas";
 import { user } from "./schemas/auth";
 
@@ -26,7 +26,7 @@ const SLUG = "aahrbitx-academy";
 const SAMPLE_PASSWORD = "testing@123";
 
 const findUser = async (email: string) =>
-  (await db.select().from(user).where(eq(user.email, email)))[0];
+  (await appDb.select().from(user).where(eq(user.email, email)))[0];
 
 const ensureUser = async (name: string, email: string) => {
   let u = await findUser(email);
@@ -58,7 +58,7 @@ const meena = await ensureUser("Meena Lakshmi", "meena@aahrbitx-academy.test");
 
 const tenantId = uuidv7();
 
-await db.transaction(async (tx) => {
+await appDb.transaction(async (tx) => {
   // t_tenant's RLS policy checks id = app.tenant_id, so set it to the new id before inserting.
   await tx.execute(
     sql`select set_config('app.tenant_id', ${tenantId}, true), set_config('app.user_id', ${admin.id}, true)`,

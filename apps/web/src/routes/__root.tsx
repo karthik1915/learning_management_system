@@ -13,6 +13,7 @@ import appCss from '../styles.css?url'
 import type { QueryClient } from '@tanstack/react-query'
 import { TooltipProvider } from '#/components/ui/tooltip.tsx'
 import { Toaster } from '#/components/ui/toast.tsx'
+import { GlobalRightSheet } from '#/components/shared/global-right-sheet.tsx'
 
 interface MyRouterContext {
   queryClient: QueryClient
@@ -44,13 +45,14 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
 
 function RootDocument({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" className="">
       <head>
         <HeadContent />
       </head>
       <body>
         <TooltipProvider>
           {children}
+          <GlobalRightSheet />
           <Toaster />
         </TooltipProvider>
         <TanStackDevtools

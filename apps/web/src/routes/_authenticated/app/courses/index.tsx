@@ -16,10 +16,10 @@ function RouteComponent() {
   if (status === 'error') return <div>Error</div>
 
   return (
-    <section id="courses-section">
+    <section id="courses-section" className="p-4 bg-muted w-full h-full">
       <header
         id="courses-header"
-        className="flex items-center justify-between pt-2 pb-4"
+        className="flex items-center justify-between pb-4"
       >
         <h1 className="font-semibold text-2xl">Academy Courses</h1>
         <AddCourse />

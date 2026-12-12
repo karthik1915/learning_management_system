@@ -5,7 +5,11 @@ import { session } from "@/plugins/session";
 
 import { coursesService } from "../services";
 
-export const getCourseRoute = new Elysia({ name: "courses.get" })
+/**
+ *  GET - /courses/:courseId
+ *  Used to get the list of courses for datatable.
+ */
+export const getCourseRoute = new Elysia({ name: "courses.courseId" })
   .use(session)
   .get(
     "/:courseId",

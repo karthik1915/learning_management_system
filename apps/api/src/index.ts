@@ -13,6 +13,8 @@ import { meRouter } from "@/modules/me/me.router";
 import { coursesRouter } from "@/modules/courses/routes";
 import { tenantRouter } from "@/modules/tenant/tenant.router";
 import { membersRouter } from "@/modules/members/members.router";
+import { executeRouter } from "./modules/execute/routes";
+import { documentRouter } from "./modules/documents/routes";
 
 import { logger } from "@/observability/logger";
 import { observability } from "@/plugins/observability";
@@ -22,6 +24,8 @@ const api = new Elysia({ prefix: "/api/v1" })
   .use(tenantRouter)
   .use(coursesRouter)
   .use(membersRouter)
+  .use(executeRouter)
+  .use(documentRouter)
   .use(auditRouter);
 
 export const app = new Elysia()

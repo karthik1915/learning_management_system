@@ -4,11 +4,11 @@ import { drizzleAdapter } from "@better-auth/drizzle-adapter";
 import { dash } from "@better-auth/infra";
 import { admin } from "better-auth/plugins";
 
-import { db } from "./database";
+import { appDb } from "@/db/app-client";
 import * as schema from "../db/schemas/auth";
 
 export const auth = betterAuth({
-  database: drizzleAdapter(db, {
+  database: drizzleAdapter(appDb, {
     provider: "pg",
     schemaName: "auth",
     schema,

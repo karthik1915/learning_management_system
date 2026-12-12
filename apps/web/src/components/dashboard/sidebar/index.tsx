@@ -6,9 +6,18 @@ interface SidebarProps {
   children: React.ReactNode
 }
 
+function normalizePath(path: string) {
+  if (path.length > 1 && path.endsWith('/')) {
+    return path.slice(0, -1)
+  }
+  return path
+}
+
 function isSectionMatch(pathname: string, href: string, exact?: boolean) {
-  if (exact) return pathname === href
-  return pathname === href || pathname.startsWith(`${href}/`)
+  const current = normalizePath(pathname)
+  const target = normalizePath(href)
+  if (exact || target === '/app') return current === target
+  return current === target || current.startsWith(`${target}/`)
 }
 
 const Sidebar: React.FC<SidebarProps> = ({ children }) => {
@@ -37,21 +46,20 @@ const Sidebar: React.FC<SidebarProps> = ({ children }) => {
         {activeSection ? (
           <div className="space-y-2">
             <div className="space-y-1">
-              {sidebarItems.map((item: any) => (
-                <SidebarLink
-                  key={item.id}
-                  to={item.href}
-                  exact={item.exact ?? item.href === '/app'}
-                >
-                  {item.name}
-                </SidebarLink>
-              ))}
+              {sidebarItems.map((item: any) => {
+                const isExact = Boolean(item.exact) || item.href === '/app'
+                return (
+                  <SidebarLink key={item.id} to={item.href} exact={isExact}>
+                    {item.name}
+                  </SidebarLink>
+                )
+              })}
             </div>
           </div>
         ) : null}
       </aside>
 
-      <main className="min-h-0 overflow-y-auto p-4 pt-2">{children}</main>
+      <main className="min-h-0 overflow-y-auto">{children}</main>
     </div>
   )
 }

@@ -16,10 +16,15 @@ import { Route as AuthenticatedExecuteRouteRouteImport } from './routes/_authent
 import { Route as AuthLoginRouteImport } from './routes/auth/login'
 import { Route as AuthSignupRouteImport } from './routes/auth/signup'
 import { Route as AuthenticatedAppIndexRouteImport } from './routes/_authenticated/app/index'
+import { Route as AuthenticatedExecutePlaygroundRouteImport } from './routes/_authenticated/execute/playground'
 import { Route as AuthenticatedAppCoursesIndexRouteImport } from './routes/_authenticated/app/courses/index'
 import { Route as AuthenticatedAppCoursesCourseIdRouteRouteImport } from './routes/_authenticated/app/courses/$courseId/route'
+import { Route as AuthenticatedAppCoursesAnalyticsRouteImport } from './routes/_authenticated/app/courses/analytics'
 import { Route as AuthenticatedAppMembersIndexRouteImport } from './routes/_authenticated/app/members/index'
 import { Route as AuthenticatedAppMembersIdRouteImport } from './routes/_authenticated/app/members/$id'
+import { Route as AuthenticatedAppMembersAnalyticsRouteImport } from './routes/_authenticated/app/members/analytics'
+import { Route as AuthenticatedAppMembersInvitesRouteImport } from './routes/_authenticated/app/members/invites'
+import { Route as AuthenticatedAppProfileIndexRouteImport } from './routes/_authenticated/app/profile/index'
 import { Route as AuthenticatedAppSettingsIndexRouteImport } from './routes/_authenticated/app/settings/index'
 import { Route as AuthenticatedAppCoursesCourseIdIndexRouteImport } from './routes/_authenticated/app/courses/$courseId/index'
 import { Route as AuthenticatedAppCoursesCourseIdLessonIdRouteImport } from './routes/_authenticated/app/courses/$courseId/$lessonId'
@@ -60,6 +65,12 @@ const AuthenticatedAppIndexRoute = AuthenticatedAppIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AuthenticatedAppRouteRoute,
 } as any)
+const AuthenticatedExecutePlaygroundRoute =
+  AuthenticatedExecutePlaygroundRouteImport.update({
+    id: '/playground',
+    path: '/playground',
+    getParentRoute: () => AuthenticatedExecuteRouteRoute,
+  } as any)
 const AuthenticatedAppCoursesIndexRoute =
   AuthenticatedAppCoursesIndexRouteImport.update({
     id: '/courses/',
@@ -72,6 +83,12 @@ const AuthenticatedAppCoursesCourseIdRouteRoute =
     path: '/courses/$courseId',
     getParentRoute: () => AuthenticatedAppRouteRoute,
   } as any)
+const AuthenticatedAppCoursesAnalyticsRoute =
+  AuthenticatedAppCoursesAnalyticsRouteImport.update({
+    id: '/courses/analytics',
+    path: '/courses/analytics',
+    getParentRoute: () => AuthenticatedAppRouteRoute,
+  } as any)
 const AuthenticatedAppMembersIndexRoute =
   AuthenticatedAppMembersIndexRouteImport.update({
     id: '/members/',
@@ -82,6 +99,24 @@ const AuthenticatedAppMembersIdRoute =
   AuthenticatedAppMembersIdRouteImport.update({
     id: '/members/$id',
     path: '/members/$id',
+    getParentRoute: () => AuthenticatedAppRouteRoute,
+  } as any)
+const AuthenticatedAppMembersAnalyticsRoute =
+  AuthenticatedAppMembersAnalyticsRouteImport.update({
+    id: '/members/analytics',
+    path: '/members/analytics',
+    getParentRoute: () => AuthenticatedAppRouteRoute,
+  } as any)
+const AuthenticatedAppMembersInvitesRoute =
+  AuthenticatedAppMembersInvitesRouteImport.update({
+    id: '/members/invites',
+    path: '/members/invites',
+    getParentRoute: () => AuthenticatedAppRouteRoute,
+  } as any)
+const AuthenticatedAppProfileIndexRoute =
+  AuthenticatedAppProfileIndexRouteImport.update({
+    id: '/profile/',
+    path: '/profile/',
     getParentRoute: () => AuthenticatedAppRouteRoute,
   } as any)
 const AuthenticatedAppSettingsIndexRoute =
@@ -112,14 +147,19 @@ const AuthenticatedAppCoursesCourseIdEditRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/app': typeof AuthenticatedAppRouteRouteWithChildren
-  '/execute': typeof AuthenticatedExecuteRouteRoute
+  '/execute': typeof AuthenticatedExecuteRouteRouteWithChildren
   '/auth/login': typeof AuthLoginRoute
   '/auth/signup': typeof AuthSignupRoute
+  '/execute/playground': typeof AuthenticatedExecutePlaygroundRoute
   '/app/': typeof AuthenticatedAppIndexRoute
   '/app/courses/$courseId': typeof AuthenticatedAppCoursesCourseIdRouteRouteWithChildren
+  '/app/courses/analytics': typeof AuthenticatedAppCoursesAnalyticsRoute
   '/app/members/$id': typeof AuthenticatedAppMembersIdRoute
+  '/app/members/analytics': typeof AuthenticatedAppMembersAnalyticsRoute
+  '/app/members/invites': typeof AuthenticatedAppMembersInvitesRoute
   '/app/courses/': typeof AuthenticatedAppCoursesIndexRoute
   '/app/members/': typeof AuthenticatedAppMembersIndexRoute
+  '/app/profile/': typeof AuthenticatedAppProfileIndexRoute
   '/app/settings/': typeof AuthenticatedAppSettingsIndexRoute
   '/app/courses/$courseId/$lessonId': typeof AuthenticatedAppCoursesCourseIdLessonIdRoute
   '/app/courses/$courseId/': typeof AuthenticatedAppCoursesCourseIdIndexRoute
@@ -127,13 +167,18 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/execute': typeof AuthenticatedExecuteRouteRoute
+  '/execute': typeof AuthenticatedExecuteRouteRouteWithChildren
   '/auth/login': typeof AuthLoginRoute
   '/auth/signup': typeof AuthSignupRoute
+  '/execute/playground': typeof AuthenticatedExecutePlaygroundRoute
   '/app': typeof AuthenticatedAppIndexRoute
+  '/app/courses/analytics': typeof AuthenticatedAppCoursesAnalyticsRoute
   '/app/members/$id': typeof AuthenticatedAppMembersIdRoute
+  '/app/members/analytics': typeof AuthenticatedAppMembersAnalyticsRoute
+  '/app/members/invites': typeof AuthenticatedAppMembersInvitesRoute
   '/app/courses': typeof AuthenticatedAppCoursesIndexRoute
   '/app/members': typeof AuthenticatedAppMembersIndexRoute
+  '/app/profile': typeof AuthenticatedAppProfileIndexRoute
   '/app/settings': typeof AuthenticatedAppSettingsIndexRoute
   '/app/courses/$courseId/$lessonId': typeof AuthenticatedAppCoursesCourseIdLessonIdRoute
   '/app/courses/$courseId': typeof AuthenticatedAppCoursesCourseIdIndexRoute
@@ -144,14 +189,19 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteWithChildren
   '/_authenticated/app': typeof AuthenticatedAppRouteRouteWithChildren
-  '/_authenticated/execute': typeof AuthenticatedExecuteRouteRoute
+  '/_authenticated/execute': typeof AuthenticatedExecuteRouteRouteWithChildren
   '/auth/login': typeof AuthLoginRoute
   '/auth/signup': typeof AuthSignupRoute
+  '/_authenticated/execute/playground': typeof AuthenticatedExecutePlaygroundRoute
   '/_authenticated/app/': typeof AuthenticatedAppIndexRoute
   '/_authenticated/app/courses/$courseId': typeof AuthenticatedAppCoursesCourseIdRouteRouteWithChildren
+  '/_authenticated/app/courses/analytics': typeof AuthenticatedAppCoursesAnalyticsRoute
   '/_authenticated/app/members/$id': typeof AuthenticatedAppMembersIdRoute
+  '/_authenticated/app/members/analytics': typeof AuthenticatedAppMembersAnalyticsRoute
+  '/_authenticated/app/members/invites': typeof AuthenticatedAppMembersInvitesRoute
   '/_authenticated/app/courses/': typeof AuthenticatedAppCoursesIndexRoute
   '/_authenticated/app/members/': typeof AuthenticatedAppMembersIndexRoute
+  '/_authenticated/app/profile/': typeof AuthenticatedAppProfileIndexRoute
   '/_authenticated/app/settings/': typeof AuthenticatedAppSettingsIndexRoute
   '/_authenticated/app/courses/$courseId/$lessonId': typeof AuthenticatedAppCoursesCourseIdLessonIdRoute
   '/_authenticated/app/courses/$courseId/': typeof AuthenticatedAppCoursesCourseIdIndexRoute
@@ -165,11 +215,16 @@ export interface FileRouteTypes {
     | '/execute'
     | '/auth/login'
     | '/auth/signup'
+    | '/execute/playground'
     | '/app/'
     | '/app/courses/$courseId'
+    | '/app/courses/analytics'
     | '/app/members/$id'
+    | '/app/members/analytics'
+    | '/app/members/invites'
     | '/app/courses/'
     | '/app/members/'
+    | '/app/profile/'
     | '/app/settings/'
     | '/app/courses/$courseId/$lessonId'
     | '/app/courses/$courseId/'
@@ -180,10 +235,15 @@ export interface FileRouteTypes {
     | '/execute'
     | '/auth/login'
     | '/auth/signup'
+    | '/execute/playground'
     | '/app'
+    | '/app/courses/analytics'
     | '/app/members/$id'
+    | '/app/members/analytics'
+    | '/app/members/invites'
     | '/app/courses'
     | '/app/members'
+    | '/app/profile'
     | '/app/settings'
     | '/app/courses/$courseId/$lessonId'
     | '/app/courses/$courseId'
@@ -196,11 +256,16 @@ export interface FileRouteTypes {
     | '/_authenticated/execute'
     | '/auth/login'
     | '/auth/signup'
+    | '/_authenticated/execute/playground'
     | '/_authenticated/app/'
     | '/_authenticated/app/courses/$courseId'
+    | '/_authenticated/app/courses/analytics'
     | '/_authenticated/app/members/$id'
+    | '/_authenticated/app/members/analytics'
+    | '/_authenticated/app/members/invites'
     | '/_authenticated/app/courses/'
     | '/_authenticated/app/members/'
+    | '/_authenticated/app/profile/'
     | '/_authenticated/app/settings/'
     | '/_authenticated/app/courses/$courseId/$lessonId'
     | '/_authenticated/app/courses/$courseId/'
@@ -265,6 +330,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAppIndexRouteImport
       parentRoute: typeof AuthenticatedAppRouteRoute
     }
+    '/_authenticated/execute/playground': {
+      id: '/_authenticated/execute/playground'
+      path: '/playground'
+      fullPath: '/execute/playground'
+      preLoaderRoute: typeof AuthenticatedExecutePlaygroundRouteImport
+      parentRoute: typeof AuthenticatedExecuteRouteRoute
+    }
     '/_authenticated/app/courses/': {
       id: '/_authenticated/app/courses/'
       path: '/courses'
@@ -279,6 +351,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAppCoursesCourseIdRouteRouteImport
       parentRoute: typeof AuthenticatedAppRouteRoute
     }
+    '/_authenticated/app/courses/analytics': {
+      id: '/_authenticated/app/courses/analytics'
+      path: '/courses/analytics'
+      fullPath: '/app/courses/analytics'
+      preLoaderRoute: typeof AuthenticatedAppCoursesAnalyticsRouteImport
+      parentRoute: typeof AuthenticatedAppRouteRoute
+    }
     '/_authenticated/app/members/': {
       id: '/_authenticated/app/members/'
       path: '/members'
@@ -291,6 +370,27 @@ declare module '@tanstack/react-router' {
       path: '/members/$id'
       fullPath: '/app/members/$id'
       preLoaderRoute: typeof AuthenticatedAppMembersIdRouteImport
+      parentRoute: typeof AuthenticatedAppRouteRoute
+    }
+    '/_authenticated/app/members/analytics': {
+      id: '/_authenticated/app/members/analytics'
+      path: '/members/analytics'
+      fullPath: '/app/members/analytics'
+      preLoaderRoute: typeof AuthenticatedAppMembersAnalyticsRouteImport
+      parentRoute: typeof AuthenticatedAppRouteRoute
+    }
+    '/_authenticated/app/members/invites': {
+      id: '/_authenticated/app/members/invites'
+      path: '/members/invites'
+      fullPath: '/app/members/invites'
+      preLoaderRoute: typeof AuthenticatedAppMembersInvitesRouteImport
+      parentRoute: typeof AuthenticatedAppRouteRoute
+    }
+    '/_authenticated/app/profile/': {
+      id: '/_authenticated/app/profile/'
+      path: '/profile'
+      fullPath: '/app/profile/'
+      preLoaderRoute: typeof AuthenticatedAppProfileIndexRouteImport
       parentRoute: typeof AuthenticatedAppRouteRoute
     }
     '/_authenticated/app/settings/': {
@@ -345,9 +445,13 @@ const AuthenticatedAppCoursesCourseIdRouteRouteWithChildren =
 interface AuthenticatedAppRouteRouteChildren {
   AuthenticatedAppIndexRoute: typeof AuthenticatedAppIndexRoute
   AuthenticatedAppCoursesCourseIdRouteRoute: typeof AuthenticatedAppCoursesCourseIdRouteRouteWithChildren
+  AuthenticatedAppCoursesAnalyticsRoute: typeof AuthenticatedAppCoursesAnalyticsRoute
   AuthenticatedAppMembersIdRoute: typeof AuthenticatedAppMembersIdRoute
+  AuthenticatedAppMembersAnalyticsRoute: typeof AuthenticatedAppMembersAnalyticsRoute
+  AuthenticatedAppMembersInvitesRoute: typeof AuthenticatedAppMembersInvitesRoute
   AuthenticatedAppCoursesIndexRoute: typeof AuthenticatedAppCoursesIndexRoute
   AuthenticatedAppMembersIndexRoute: typeof AuthenticatedAppMembersIndexRoute
+  AuthenticatedAppProfileIndexRoute: typeof AuthenticatedAppProfileIndexRoute
   AuthenticatedAppSettingsIndexRoute: typeof AuthenticatedAppSettingsIndexRoute
   AuthenticatedAppCoursesCourseIdEditRoute: typeof AuthenticatedAppCoursesCourseIdEditRoute
 }
@@ -356,9 +460,13 @@ const AuthenticatedAppRouteRouteChildren: AuthenticatedAppRouteRouteChildren = {
   AuthenticatedAppIndexRoute: AuthenticatedAppIndexRoute,
   AuthenticatedAppCoursesCourseIdRouteRoute:
     AuthenticatedAppCoursesCourseIdRouteRouteWithChildren,
+  AuthenticatedAppCoursesAnalyticsRoute: AuthenticatedAppCoursesAnalyticsRoute,
   AuthenticatedAppMembersIdRoute: AuthenticatedAppMembersIdRoute,
+  AuthenticatedAppMembersAnalyticsRoute: AuthenticatedAppMembersAnalyticsRoute,
+  AuthenticatedAppMembersInvitesRoute: AuthenticatedAppMembersInvitesRoute,
   AuthenticatedAppCoursesIndexRoute: AuthenticatedAppCoursesIndexRoute,
   AuthenticatedAppMembersIndexRoute: AuthenticatedAppMembersIndexRoute,
+  AuthenticatedAppProfileIndexRoute: AuthenticatedAppProfileIndexRoute,
   AuthenticatedAppSettingsIndexRoute: AuthenticatedAppSettingsIndexRoute,
   AuthenticatedAppCoursesCourseIdEditRoute:
     AuthenticatedAppCoursesCourseIdEditRoute,
@@ -369,14 +477,28 @@ const AuthenticatedAppRouteRouteWithChildren =
     AuthenticatedAppRouteRouteChildren,
   )
 
+interface AuthenticatedExecuteRouteRouteChildren {
+  AuthenticatedExecutePlaygroundRoute: typeof AuthenticatedExecutePlaygroundRoute
+}
+
+const AuthenticatedExecuteRouteRouteChildren: AuthenticatedExecuteRouteRouteChildren =
+  {
+    AuthenticatedExecutePlaygroundRoute: AuthenticatedExecutePlaygroundRoute,
+  }
+
+const AuthenticatedExecuteRouteRouteWithChildren =
+  AuthenticatedExecuteRouteRoute._addFileChildren(
+    AuthenticatedExecuteRouteRouteChildren,
+  )
+
 interface AuthenticatedRouteChildren {
   AuthenticatedAppRouteRoute: typeof AuthenticatedAppRouteRouteWithChildren
-  AuthenticatedExecuteRouteRoute: typeof AuthenticatedExecuteRouteRoute
+  AuthenticatedExecuteRouteRoute: typeof AuthenticatedExecuteRouteRouteWithChildren
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedAppRouteRoute: AuthenticatedAppRouteRouteWithChildren,
-  AuthenticatedExecuteRouteRoute: AuthenticatedExecuteRouteRoute,
+  AuthenticatedExecuteRouteRoute: AuthenticatedExecuteRouteRouteWithChildren,
 }
 
 const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(

@@ -1,4 +1,4 @@
-import type { Tx } from "@/db/client";
+import type { Tx } from "@/db/app-client";
 import { navRoutesTable } from "@/db/schemas";
 
 import { and, asc, eq, isNull, or } from "drizzle-orm";

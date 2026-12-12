@@ -2,6 +2,7 @@ import {
   boolean,
   index,
   integer,
+  jsonb,
   pgTable,
   text,
   timestamp,
@@ -9,6 +10,9 @@ import {
   uuid,
   type AnyPgColumn,
 } from "drizzle-orm/pg-core";
+
+import { sql } from "drizzle-orm";
+import { auditColumns, pk } from "./common";
 
 export const navRoutesTable = pgTable(
   "nav_routes",
@@ -51,5 +55,40 @@ export const navRoutesTable = pgTable(
     uniqueIndex("nav_routes_tenant_key_uidx").on(table.tenantId, table.key),
     index("nav_routes_parent_sort_idx").on(table.parentId, table.sortOrder),
     index("nav_routes_tenant_active_idx").on(table.tenantId, table.isActive),
+  ],
+);
+
+export interface EmailTemplateVariableMeta {
+  key: string;
+  description?: string;
+  required?: boolean;
+  defaultValue?: string;
+}
+
+export const emailTemplate = pgTable(
+  "email_template",
+  {
+    id: pk(),
+    /** Unique template slug e.g. 'TENANT_MEMBER_INVITATION' */
+    key: text("key").notNull(),
+    name: text("name").notNull(),
+    description: text("description"),
+    /** Subject line supporting {{variable}} placeholders */
+    subjectTemplate: text("subject_template").notNull(),
+    /** HTML body supporting {{variable}} placeholders (nullable until implemented) */
+    htmlTemplate: text("html_template"),
+    /** Plain-text fallback supporting {{variable}} placeholders */
+    textTemplate: text("text_template"),
+    /** Variable definitions & default placeholders for documentation/validation */
+    variablesSchema: jsonb("variables_schema")
+      .$type<EmailTemplateVariableMeta[]>()
+      .notNull()
+      .default(sql`'[]'::jsonb`),
+    isActive: boolean("is_active").notNull().default(true),
+    ...auditColumns(),
+  },
+  (t) => [
+    uniqueIndex("uq_email_template_key").on(t.key),
+    index("ix_email_template_active").on(t.isActive),
   ],
 );

@@ -17,7 +17,7 @@ export function SidebarLink({
   return (
     <Link
       preload="intent"
-      activeOptions={{ exact }}
+      activeOptions={{ exact, includeSearch: false }}
       className={cn(
         baseClass,
         'text-muted-foreground hover:bg-accent hover:text-foreground',

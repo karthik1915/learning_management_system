@@ -1,5 +1,5 @@
 // courses/courses.service.ts
-import type { Tx } from "@/db/client";
+import type { AppTx } from "@/db/app-client";
 import { Viewer } from "@/types/course";
 
 import { CourseService } from "./course";
@@ -20,22 +20,26 @@ export class CoursesService {
     this.lessonsSvc = new CourseLessonService(repo);
   }
 
-  // Course Service functions
-  me(viewer: Viewer) {
-    return this.courseSvc.me(viewer);
-  }
-  list(viewer: Viewer, filter: CourseListFilter) {
-    return this.courseSvc.list(viewer, filter);
-  }
-  getCourseDetail(viewer: Viewer, courseId: string) {
-    return this.courseSvc.detail(viewer, courseId);
+  listStudentCourses(
+    tenantId: string,
+    studentId: string,
+    filters: CourseListFilter,
+  ) {
+    return this.courseSvc.listStudentCourses(tenantId, studentId, filters);
   }
 
-  // Lesson service functions
-  // GET
+  listAllCourses(tenantId: string, filters: CourseListFilter) {
+    return this.courseSvc.listAllCourses(tenantId, filters);
+  }
+
+  getCourseDetail(viewer: Viewer, courseId: string) {
+    return this.courseSvc.courseDetail(viewer, courseId);
+  }
+
   getCourseLessons(viewer: Viewer, courseId: string) {
     return this.lessonsSvc.list(viewer, courseId);
   }
+
   getCourseLessonDetail(viewer: Viewer, courseId: string, lessonId: string) {
     return this.lessonsSvc.detail(viewer, courseId, lessonId);
   }
@@ -59,5 +63,5 @@ export class CoursesService {
   }
 }
 
-export const coursesService = (tx: Tx) =>
+export const coursesService = (tx: AppTx) =>
   new CoursesService(new CoursesRepository(tx));

@@ -1,5 +1,5 @@
 import { and, desc, eq, lt } from "drizzle-orm";
-import type { Tx } from "@/db/client";
+import type { Tx } from "@/db/app-client";
 import { tAuditLog } from "@/db/schemas";
 
 export type AuditFilter = {

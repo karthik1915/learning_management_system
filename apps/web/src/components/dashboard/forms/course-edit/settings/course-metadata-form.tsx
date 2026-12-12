@@ -11,6 +11,7 @@ import { Input } from '#/components/ui/input.tsx'
 import { Label } from '#/components/ui/label.tsx'
 
 import { courseQueries } from '#/queries/courses.ts'
+import { Upload } from '@keyline-icons/react'
 import { useQuery } from '@tanstack/react-query'
 import { useParams } from '@tanstack/react-router'
 
@@ -41,7 +42,10 @@ export const CourseMetaDataCard = () => {
               placeholder="thumbnail URL"
               defaultValue={thumbnailUrl || ''}
             />
-            <Button>Upload</Button>
+            <Button variant={'secondary'}>
+              <Upload />
+              Upload
+            </Button>
           </div>
         </Field>
       </CardContent>

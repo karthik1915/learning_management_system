@@ -1,5 +1,5 @@
 import { Elysia, status, t } from "elysia";
-import type { Tx } from "@/db/client";
+import type { Tx } from "@/db/app-client";
 import { doc } from "@/lib/openapi";
 import { can } from "@/lib/permissions";
 import { session } from "@/plugins/session";

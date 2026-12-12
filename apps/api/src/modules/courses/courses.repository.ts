@@ -10,7 +10,7 @@ import {
   sql,
   type SQL,
 } from "drizzle-orm";
-import type { Tx } from "@/db/client";
+import type { Tx } from "@/db/app-client";
 
 import {
   tCourse,
@@ -192,11 +192,12 @@ export class CoursesRepository {
   }
 
   /** Paginated course datatable for admins and scoped instructors. */
-  async list(tenantId: string, filter: CourseListFilter) {
+  async listTenantCourses(tenantId: string, filter: CourseListFilter) {
     const page = filter.page ?? 1;
     const limit = filter.limit ?? 20;
     const searchPattern = filter.q ? `%${filter.q}%` : undefined;
 
+    // Build the WHERE condition based on the provided filters
     const whereCondition: SQL | undefined = and(
       eq(courseTable.tenantId, tenantId),
       isNull(courseTable.effectiveEndDate),
@@ -206,15 +207,6 @@ export class CoursesRepository {
             ilike(courseTable.title, searchPattern),
             ilike(courseTable.slug, searchPattern),
           )
-        : undefined,
-      filter.taughtByMembershipId
-        ? sql`exists (
-            select 1
-            from learning.t_course_instructor taught_instructor
-            where taught_instructor.course_id = ${OUTER_COURSE_ID}
-              and taught_instructor.membership_id = ${filter.taughtByMembershipId}
-              and taught_instructor.effective_end_date is null
-          )`
         : undefined,
     );
 

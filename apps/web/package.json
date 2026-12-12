@@ -20,6 +20,7 @@
     "@elysiajs/eden": "^1.4.9",
     "@faker-js/faker": "^10.3.0",
     "@fontsource-variable/geist": "^5.3.0",
+    "@keyline-icons/react": "^3.3.0",
     "@lms/api": "workspace:*",
     "@lms/config": "workspace:*",
     "@lms/types": "workspace:*",

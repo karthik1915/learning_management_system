@@ -1,10 +1,13 @@
-'use client'
-
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import { FALLBACK_LANGUAGES, type ExecLanguage } from '@/lib/execute/languages'
+import {
+  executeActions,
+  useExecuteSelector,
+  useExecuteStore,
+} from '#/context/execute.tsx'
 
 import { CodeEditor } from './code-editor'
 import { LanguageSelect } from './language-select'
@@ -17,25 +20,57 @@ const FONT_SIZES = {
 
 type FontSizeKey = keyof typeof FONT_SIZES
 
+function getDefaultCodeForLanguage(
+  language: ExecLanguage,
+  problemStarterCode?: string,
+): string {
+  return problemStarterCode ?? language.starterCode ?? ''
+}
+
 export function EditorPanel({
   languages = FALLBACK_LANGUAGES,
 }: {
-  languages?: ExecLanguage[]
+  languages?: readonly ExecLanguage[]
 }) {
-  const [languageId, setLanguageId] = useState(languages[0].id)
-  // One draft per language, so switching never wipes the student's code.
+  const store = useExecuteStore()
+  const problem = useExecuteSelector((s) => s.problem)
+  const isRunning = useExecuteSelector((s) => s.isRunning)
+
+  const initialLang =
+    languages.find((l) => l.id === problem.language)?.id ?? languages[0].id
+
+  const [languageId, setLanguageId] = useState(initialLang)
+  // One draft per language so switching never wipes the user's code
   const [drafts, setDrafts] = useState<Record<string, string>>({})
   const [fontSize, setFontSize] = useState<FontSizeKey>('medium')
 
   const language = languages.find((l) => l.id === languageId) ?? languages[0]
-  const code = drafts[language.id] ?? language.starterCode ?? ''
+  const defaultCode = getDefaultCodeForLanguage(language, problem.starterCode)
+  const activeCode = drafts[language.id] ?? defaultCode
 
-  // Reset = drop the draft for the current language, so it falls back to starter code.
-  const handleReset = () =>
-    setDrafts((d) => {
-      const { [language.id]: _removed, ...rest } = d
+  // Keep store.code aligned whenever active language or problem starter code changes
+  useEffect(() => {
+    executeActions.setCode(store, activeCode)
+  }, [activeCode, store])
+
+  const handleCodeChange = (nextCode: string) => {
+    setDrafts((prev) => ({ ...prev, [language.id]: nextCode }))
+    executeActions.setCode(store, nextCode)
+  }
+
+  const handleLanguageChange = (nextLangId: string) => {
+    // Save current buffer before switching language
+    setDrafts((prev) => ({ ...prev, [language.id]: activeCode }))
+    setLanguageId(nextLangId)
+  }
+
+  const handleReset = () => {
+    setDrafts((prev) => {
+      const { [language.id]: _removed, ...rest } = prev
       return rest
     })
+    executeActions.setCode(store, defaultCode)
+  }
 
   return (
     <div className="flex h-full flex-col">
@@ -45,7 +80,7 @@ export function EditorPanel({
           <LanguageSelect
             languages={languages}
             value={language.id}
-            onChange={setLanguageId}
+            onChange={handleLanguageChange}
           />
           <NativeSelect
             size="sm"
@@ -61,7 +96,12 @@ export function EditorPanel({
         </div>
 
         {/* Right: reset */}
-        <Button variant="ghost" size="sm" onClick={handleReset}>
+        <Button
+          variant="ghost"
+          size="sm"
+          disabled={isRunning}
+          onClick={handleReset}
+        >
           Reset
         </Button>
       </div>
@@ -69,9 +109,9 @@ export function EditorPanel({
       <div className="min-h-0 flex-1">
         <CodeEditor
           language={language.monaco}
-          value={code}
+          value={activeCode}
           fontSize={FONT_SIZES[fontSize]}
-          onChange={(v) => setDrafts((d) => ({ ...d, [language.id]: v }))}
+          onChange={handleCodeChange}
         />
       </div>
     </div>

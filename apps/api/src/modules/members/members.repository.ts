@@ -1,5 +1,5 @@
 import { and, asc, eq, ilike, isNull, or, sql } from "drizzle-orm";
-import type { Tx } from "@/db/client";
+import type { Tx } from "@/db/app-client";
 import {
   tTenantInvitation,
   tTenantMemberProfile,

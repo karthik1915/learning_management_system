@@ -15,16 +15,23 @@ export class CourseService {
     this.access = new CourseAccessService(this.repo);
   }
 
-  /** /courses datatable. Admin sees every course; an instructor only the courses they teach. */
-  list(viewer: Viewer, filter: CourseListFilter) {
-    return this.repo.list(viewer.tenantId, {
-      ...filter,
-      taughtByMembershipId: isAdmin(viewer) ? undefined : viewer.membershipId,
-    });
+  /** - Path: /courses
+   *  - Returns: All tenant courses and metadata */
+  listAllCourses(tenantId: string, filters: CourseListFilter) {
+    return this.repo.listTenantCourses(tenantId, filters);
   }
 
-  /** /courses/:courseId — Course metadata & viewer state. Returns null (-> 404) if hidden. */
-  async detail(v: Viewer, courseId: string) {
+  /** - Path: /me/courses
+   *  - Returns: Course metadata & viewer state */
+  listStudentCourses(
+    tenantId: string,
+    studentId: string,
+    filters: CourseListFilter,
+  ) {}
+
+  /** - Path: /courses/:courseId
+   *  - Returns: Course metadata & viewer state */
+  async courseDetail(v: Viewer, courseId: string) {
     const resolved = await this.access.resolveAccess(v, courseId);
     if (!resolved) return null;
 
@@ -34,54 +41,8 @@ export class CourseService {
     };
   }
 
-  /** /me/courses — Strictly the caller's own courses, as a student and/or instructor. */
-  async me(v: Viewer) {
-    const [enrolled, taught] = await Promise.all([
-      this.repo.enrolledCourses(v.tenantId, v.membershipId),
-      this.repo.taughtCourses(v.tenantId, v.membershipId),
-    ]);
-
-    return [
-      ...taught.map(
-        ({ isPrimary, canEdit, lessonCount, enrolledCount, ...course }) => ({
-          relation: "INSTRUCTOR" as const,
-          course,
-          teaching: { isPrimary, canEdit, lessonCount, enrolledCount },
-        }),
-      ),
-      ...enrolled.map(
-        ({
-          enrollmentId,
-          enrollmentStatus,
-          enrolledAt,
-          dueDate,
-          lastAccessedAt,
-          completedAt,
-          progressPercent,
-          completedLessons,
-          totalLessons,
-          ...course
-        }) => ({
-          relation: "STUDENT" as const,
-          course,
-          enrollment: {
-            id: enrollmentId,
-            status: enrollmentStatus,
-            enrolledAt,
-            dueDate,
-            lastAccessedAt,
-            completedAt,
-            progressPercent,
-            completedLessons,
-            totalLessons,
-          },
-        }),
-      ),
-    ];
-  }
-
-  // PUT "/courses/create-draft"
-  // Creates a new draft course with the given title and slug, and returns the created course.
+  /** - Path: /courses/create
+   *  - Returns: Course metadata & viewer state */
   async createDraftCourse(viewer: Viewer, input: CreateDraftCourseInput) {
     const { title, slug } = input;
     const insertedCourse = await this.repo.insertCourseTable({

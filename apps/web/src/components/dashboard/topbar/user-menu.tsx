@@ -68,7 +68,7 @@ export function UserMenu({ user }: UserMenuProps) {
         <DropdownMenuSeparator />
 
         <DropdownMenuGroup>
-          <DropdownMenuItem render={<Link to="/app/settings" />}>
+          <DropdownMenuItem render={<Link to="/app/profile" />}>
             <User className="mr-2 size-4" />
             <span>Profile</span>
           </DropdownMenuItem>

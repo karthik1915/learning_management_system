@@ -1,5 +1,5 @@
 import { and, asc, desc, eq, isNull } from "drizzle-orm";
-import type { Tx } from "@/db/client";
+import type { Tx } from "@/db/app-client";
 import {
   tTenant,
   tTenantAddress,

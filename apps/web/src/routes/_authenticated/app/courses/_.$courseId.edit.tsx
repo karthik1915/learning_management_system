@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react'
+import React from 'react'
 
 import { useQuery } from '@tanstack/react-query'
 import { createFileRoute, Link } from '@tanstack/react-router'
@@ -22,10 +22,8 @@ import {
 } from '#/components/ui/card.tsx'
 import { Tabs, TabsList, TabsTrigger } from '#/components/ui/tabs.tsx'
 
-import { useAppForm } from '#/components/dashboard/forms/course-edit/form.tsx'
 import { CourseDataCard } from '#/components/dashboard/forms/course-edit/settings/course-data-form.tsx'
 import { CourseDeliveryCard } from '#/components/dashboard/forms/course-edit/settings/course-delivery-card.tsx'
-import { toast } from '#/components/ui/toast.tsx'
 import { CourseSummaryCard } from '#/components/dashboard/forms/course-edit/summary/course-summary-card.tsx'
 import CourseLessonContent from '#/components/dashboard/forms/course-edit/content/course-lesson-content.tsx'
 import { CourseMetaDataCard } from '#/components/dashboard/forms/course-edit/settings/course-metadata-form.tsx'
@@ -95,30 +93,6 @@ function CourseEditPage() {
   const course = detailQuery.data?.course
   const lessons = lessonsQuery.data?.lessons ?? []
 
-  // Hook stays unconditionally at the top level before any early return
-  const form = useAppForm({
-    defaultValues: {
-      title: course?.title,
-      status: course?.level,
-      summary: course?.summary,
-      isSequentialUnlock: course?.isSequentialUnlock ?? false,
-    },
-
-    onSubmit: (data) => {
-      toast.add({ description: JSON.stringify(data.value) })
-    },
-  })
-
-  useEffect(() => {
-    if (!course) return
-    form.reset({
-      title: course.title,
-      status: course.level,
-      summary: course.summary,
-      isSequentialUnlock: course.isSequentialUnlock,
-    })
-  }, [course, form])
-
   if (detailQuery.status === 'pending') {
     return <div>Loading editor...</div>
   }
@@ -128,7 +102,7 @@ function CourseEditPage() {
   }
 
   return (
-    <div>
+    <section className="p-4 pt-0 h-full w-full">
       {/* Top Bar + Workflow Tabs */}
       <header className="mt-2">
         <div className="mx-auto flex flex-wrap items-center justify-between gap-2">
@@ -188,7 +162,7 @@ function CourseEditPage() {
               </div>
               <div className="w-full md:w-[calc(50%-0.5rem)] space-y-4">
                 <CourseMetaDataCard />
-                <CourseDeliveryCard form={form} />
+                <CourseDeliveryCard />
               </div>
             </section>
           )}
@@ -196,7 +170,7 @@ function CourseEditPage() {
           {activeTab === 'details' && (
             <section className="grid grid-cols-1 gap-4">
               <div className="w-full">
-                <CourseSummaryCard form={form} />
+                <CourseSummaryCard />
               </div>
             </section>
           )}
@@ -256,6 +230,6 @@ function CourseEditPage() {
           </Card>
         </aside>
       </div>
-    </div>
+    </section>
   )
 }

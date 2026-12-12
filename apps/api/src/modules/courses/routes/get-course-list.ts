@@ -5,17 +5,23 @@ import { session } from "@/plugins/session";
 
 import { coursesService } from "../services";
 
+/**
+ *  GET - /courses
+ *  Used to get the list of courses for datatable.
+ */
 export const listCoursesRoute = new Elysia({ name: "courses.list" })
   .use(session)
   .get(
     "",
-    ({ scope, tenantId, member, permissions, query }) =>
-      scope((tx) =>
-        coursesService(tx).list(
-          { tenantId, membershipId: member.id, permissions },
-          query,
-        ),
-      ),
+    ({ scope, set, tenantId, roles, query }) => {
+      const isAdmin = roles.some((role) => role.code === "ADMIN");
+      if (!isAdmin) {
+        set.status = 403;
+        return { message: "Forbidden" };
+      }
+
+      return scope((tx) => coursesService(tx).listAllCourses(tenantId, query));
+    },
     {
       beforeHandle: can("courses.manage"),
       detail: doc("Courses", "List courses (datatable)", {
