@@ -1,82 +1,145 @@
 import { useQuery } from '@tanstack/react-query'
-
-import { ChevronLeft, Edit } from 'lucide-react'
-import { Badge } from '#/components/ui/badge.tsx'
+import { ChevronLeft, Clock, Edit, GraduationCap, Layers } from 'lucide-react'
 import { createFileRoute, Link } from '@tanstack/react-router'
-import { courseQueries } from '#/queries/courses.ts'
+
+import { Badge } from '#/components/ui/badge.tsx'
 import { buttonVariants } from '#/components/ui/button.tsx'
+import { Skeleton } from '#/components/ui/skeleton.tsx'
+import { Empty } from '#/components/ui/empty'
+
+import { courseQueries } from '#/queries/courses.ts'
 
 export const Route = createFileRoute('/_authenticated/app/courses/$courseId/')({
   component: RouteComponent,
 })
 
+function CourseDetailSkeleton() {
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <Skeleton className="h-9 w-36 rounded-lg" />
+        <Skeleton className="h-9 w-28 rounded-lg" />
+      </div>
+      <div className="space-y-3">
+        <Skeleton className="h-10 w-3/4 rounded-lg" />
+        <Skeleton className="h-5 w-full rounded-lg" />
+        <div className="flex gap-2 pt-1">
+          <Skeleton className="h-6 w-20 rounded-full" />
+          <Skeleton className="h-6 w-24 rounded-full" />
+        </div>
+      </div>
+      <Skeleton className="aspect-video w-full rounded-2xl" />
+      <Skeleton className="h-40 w-full rounded-2xl" />
+    </div>
+  )
+}
+
 function RouteComponent() {
   const { courseId } = Route.useParams()
   const { data, status } = useQuery(courseQueries.detail(courseId))
 
-  if (status === 'pending') return <div>Loading course...</div>
-  if (status === 'error') return <div>Failed to load course.</div>
+  if (status === 'pending') return <CourseDetailSkeleton />
+
+  if (status === 'error' || !data) {
+    return (
+      <div className="rounded-2xl border border-destructive/30 bg-card p-6 text-sm text-destructive">
+        Failed to load course details.
+      </div>
+    )
+  }
 
   const { course, viewer } = data
 
   return (
     <section className="min-w-0 space-y-6" id="course-lession-content">
-      <nav className="flex flex-wrap items-center justify-between gap-2">
+      {/* Top Action Bar */}
+      <nav className="flex flex-wrap items-center justify-between gap-3">
         <Link
-          className={buttonVariants({ variant: 'secondary' })}
+          className={buttonVariants({ variant: 'secondary', size: 'sm' })}
           to="/app/courses"
         >
-          <ChevronLeft /> Back to Courses
+          <ChevronLeft className="mr-1 size-4" />
+          Back to Courses
         </Link>
 
         {viewer.canEdit && (
           <Link
-            className={buttonVariants({ variant: 'outline' })}
+            className={buttonVariants({ variant: 'outline', size: 'sm' })}
             to="/app/courses/$courseId/edit"
             params={{ courseId }}
           >
-            <Edit />
+            <Edit className="mr-1.5 size-3.5" />
             Edit Course
           </Link>
         )}
       </nav>
 
-      <header className="space-y-3">
-        <h1 className="text-2xl sm:text-4xl font-semibold tracking-tight leading-tight">
+      {/* Course Title, Summary & Metadata */}
+      <header className="space-y-3.5">
+        <div className="flex flex-wrap items-center gap-2">
+          <Badge variant="default">{course.status}</Badge>
+          {course.level && (
+            <Badge variant="outline" className="gap-1">
+              <GraduationCap className="size-3" />
+              {course.level}
+            </Badge>
+          )}
+          {course.deliveryMode && (
+            <Badge variant="outline" className="gap-1">
+              <Layers className="size-3" />
+              {course.deliveryMode}
+            </Badge>
+          )}
+          {course.estimatedMinutes != null && (
+            <Badge variant="secondary" className="gap-1 font-mono text-xs">
+              <Clock className="size-3" />
+              {course.estimatedMinutes} min
+            </Badge>
+          )}
+        </div>
+
+        <h1 className="text-2xl font-bold tracking-tight sm:text-4xl">
           {course.title}
         </h1>
+
         {course.summary && (
-          <p className="text-muted-foreground text-sm sm:text-base">
+          <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground sm:text-base">
             {course.summary}
           </p>
         )}
-
-        <div className="flex flex-wrap items-center gap-2 pt-1">
-          <Badge>{course.status}</Badge>
-          {course.level && <Badge>{course.level}</Badge>}
-          {course.deliveryMode && <Badge>{course.deliveryMode}</Badge>}
-          {course.estimatedMinutes != null && (
-            <Badge variant="secondary">{course.estimatedMinutes} Minutes</Badge>
-          )}
-        </div>
       </header>
 
-      {/* image should be here */}
+      {/* Hero Thumbnail Frame */}
+      <div className="overflow-hidden rounded-2xl border border-border bg-muted/40 shadow-xs">
+        {course.thumbnailUrl ? (
+          <img
+            src={course.thumbnailUrl}
+            alt={course.title}
+            className="aspect-video w-full object-cover"
+          />
+        ) : (
+          <Empty className="flex aspect-video w-full flex-col items-center justify-center gap-2 text-muted-foreground">
+            <BookOpenIcon />
+            <span className="text-xs font-medium">No course cover image</span>
+          </Empty>
+        )}
+      </div>
 
-      <img
-        className="bg-accent w-full  rounded-2xl mb-4"
-        src={course.thumbnailUrl || ''}
-        alt={course.title}
-      />
-
+      {/* Course Description Card */}
       {course.description && (
-        <section className="space-y-2">
-          <h2 className="text-lg font-semibold">Description</h2>
-          <pre className="whitespace-pre-wrap break-words font-sans text-sm leading-relaxed">
+        <section className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-2xs">
+          <h2 className="mb-3 text-base font-semibold tracking-tight">
+            About This Course
+          </h2>
+          <div className="whitespace-pre-wrap break-words text-sm leading-relaxed text-muted-foreground">
             {course.description}
-          </pre>
+          </div>
         </section>
       )}
     </section>
   )
+}
+
+function BookOpenIcon() {
+  return <GraduationCap className="size-8 opacity-40" />
 }

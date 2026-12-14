@@ -1,6 +1,7 @@
 import React from 'react'
 import { useLocation, useRouteContext } from '@tanstack/react-router'
 import { SidebarLink } from './sidebar-button'
+import { Icon } from '@iconify-icon/react'
 
 interface SidebarProps {
   children: React.ReactNode
@@ -42,19 +43,23 @@ const Sidebar: React.FC<SidebarProps> = ({ children }) => {
 
   return (
     <div className="grid min-h-0 flex-1 grid-cols-[180px_1fr] overflow-hidden">
-      <aside className="min-h-0 overflow-y-auto border-r border-border p-4">
+      <aside className="min-h-0 overflow-y-auto border-r border-border p-2 ">
         {activeSection ? (
           <div className="space-y-2">
-            <div className="space-y-1">
-              {sidebarItems.map((item: any) => {
-                const isExact = Boolean(item.exact) || item.href === '/app'
-                return (
-                  <SidebarLink key={item.id} to={item.href} exact={isExact}>
-                    {item.name}
-                  </SidebarLink>
-                )
-              })}
-            </div>
+            {sidebarItems.map((item: any) => {
+              const isExact = Boolean(item.exact) || item.href === '/app'
+              return (
+                <SidebarLink key={item.id} to={item.href} exact={isExact}>
+                  <Icon
+                    icon={item.icon}
+                    width={20}
+                    height={20}
+                    className="shrink-0"
+                  />
+                  {item.name}
+                </SidebarLink>
+              )
+            })}
           </div>
         ) : null}
       </aside>

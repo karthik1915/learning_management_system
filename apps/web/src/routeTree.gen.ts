@@ -20,6 +20,8 @@ import { Route as AuthenticatedExecutePlaygroundRouteImport } from './routes/_au
 import { Route as AuthenticatedAppCoursesIndexRouteImport } from './routes/_authenticated/app/courses/index'
 import { Route as AuthenticatedAppCoursesCourseIdRouteRouteImport } from './routes/_authenticated/app/courses/$courseId/route'
 import { Route as AuthenticatedAppCoursesAnalyticsRouteImport } from './routes/_authenticated/app/courses/analytics'
+import { Route as AuthenticatedAppFileManagerIndexRouteImport } from './routes/_authenticated/app/file-manager/index'
+import { Route as AuthenticatedAppFileManagerCertificatesRouteImport } from './routes/_authenticated/app/file-manager/certificates'
 import { Route as AuthenticatedAppMembersIndexRouteImport } from './routes/_authenticated/app/members/index'
 import { Route as AuthenticatedAppMembersIdRouteImport } from './routes/_authenticated/app/members/$id'
 import { Route as AuthenticatedAppMembersAnalyticsRouteImport } from './routes/_authenticated/app/members/analytics'
@@ -89,6 +91,18 @@ const AuthenticatedAppCoursesAnalyticsRoute =
     path: '/courses/analytics',
     getParentRoute: () => AuthenticatedAppRouteRoute,
   } as any)
+const AuthenticatedAppFileManagerIndexRoute =
+  AuthenticatedAppFileManagerIndexRouteImport.update({
+    id: '/file-manager/',
+    path: '/file-manager/',
+    getParentRoute: () => AuthenticatedAppRouteRoute,
+  } as any)
+const AuthenticatedAppFileManagerCertificatesRoute =
+  AuthenticatedAppFileManagerCertificatesRouteImport.update({
+    id: '/file-manager/certificates',
+    path: '/file-manager/certificates',
+    getParentRoute: () => AuthenticatedAppRouteRoute,
+  } as any)
 const AuthenticatedAppMembersIndexRoute =
   AuthenticatedAppMembersIndexRouteImport.update({
     id: '/members/',
@@ -154,10 +168,12 @@ export interface FileRoutesByFullPath {
   '/app/': typeof AuthenticatedAppIndexRoute
   '/app/courses/$courseId': typeof AuthenticatedAppCoursesCourseIdRouteRouteWithChildren
   '/app/courses/analytics': typeof AuthenticatedAppCoursesAnalyticsRoute
+  '/app/file-manager/certificates': typeof AuthenticatedAppFileManagerCertificatesRoute
   '/app/members/$id': typeof AuthenticatedAppMembersIdRoute
   '/app/members/analytics': typeof AuthenticatedAppMembersAnalyticsRoute
   '/app/members/invites': typeof AuthenticatedAppMembersInvitesRoute
   '/app/courses/': typeof AuthenticatedAppCoursesIndexRoute
+  '/app/file-manager/': typeof AuthenticatedAppFileManagerIndexRoute
   '/app/members/': typeof AuthenticatedAppMembersIndexRoute
   '/app/profile/': typeof AuthenticatedAppProfileIndexRoute
   '/app/settings/': typeof AuthenticatedAppSettingsIndexRoute
@@ -173,10 +189,12 @@ export interface FileRoutesByTo {
   '/execute/playground': typeof AuthenticatedExecutePlaygroundRoute
   '/app': typeof AuthenticatedAppIndexRoute
   '/app/courses/analytics': typeof AuthenticatedAppCoursesAnalyticsRoute
+  '/app/file-manager/certificates': typeof AuthenticatedAppFileManagerCertificatesRoute
   '/app/members/$id': typeof AuthenticatedAppMembersIdRoute
   '/app/members/analytics': typeof AuthenticatedAppMembersAnalyticsRoute
   '/app/members/invites': typeof AuthenticatedAppMembersInvitesRoute
   '/app/courses': typeof AuthenticatedAppCoursesIndexRoute
+  '/app/file-manager': typeof AuthenticatedAppFileManagerIndexRoute
   '/app/members': typeof AuthenticatedAppMembersIndexRoute
   '/app/profile': typeof AuthenticatedAppProfileIndexRoute
   '/app/settings': typeof AuthenticatedAppSettingsIndexRoute
@@ -196,10 +214,12 @@ export interface FileRoutesById {
   '/_authenticated/app/': typeof AuthenticatedAppIndexRoute
   '/_authenticated/app/courses/$courseId': typeof AuthenticatedAppCoursesCourseIdRouteRouteWithChildren
   '/_authenticated/app/courses/analytics': typeof AuthenticatedAppCoursesAnalyticsRoute
+  '/_authenticated/app/file-manager/certificates': typeof AuthenticatedAppFileManagerCertificatesRoute
   '/_authenticated/app/members/$id': typeof AuthenticatedAppMembersIdRoute
   '/_authenticated/app/members/analytics': typeof AuthenticatedAppMembersAnalyticsRoute
   '/_authenticated/app/members/invites': typeof AuthenticatedAppMembersInvitesRoute
   '/_authenticated/app/courses/': typeof AuthenticatedAppCoursesIndexRoute
+  '/_authenticated/app/file-manager/': typeof AuthenticatedAppFileManagerIndexRoute
   '/_authenticated/app/members/': typeof AuthenticatedAppMembersIndexRoute
   '/_authenticated/app/profile/': typeof AuthenticatedAppProfileIndexRoute
   '/_authenticated/app/settings/': typeof AuthenticatedAppSettingsIndexRoute
@@ -219,10 +239,12 @@ export interface FileRouteTypes {
     | '/app/'
     | '/app/courses/$courseId'
     | '/app/courses/analytics'
+    | '/app/file-manager/certificates'
     | '/app/members/$id'
     | '/app/members/analytics'
     | '/app/members/invites'
     | '/app/courses/'
+    | '/app/file-manager/'
     | '/app/members/'
     | '/app/profile/'
     | '/app/settings/'
@@ -238,10 +260,12 @@ export interface FileRouteTypes {
     | '/execute/playground'
     | '/app'
     | '/app/courses/analytics'
+    | '/app/file-manager/certificates'
     | '/app/members/$id'
     | '/app/members/analytics'
     | '/app/members/invites'
     | '/app/courses'
+    | '/app/file-manager'
     | '/app/members'
     | '/app/profile'
     | '/app/settings'
@@ -260,10 +284,12 @@ export interface FileRouteTypes {
     | '/_authenticated/app/'
     | '/_authenticated/app/courses/$courseId'
     | '/_authenticated/app/courses/analytics'
+    | '/_authenticated/app/file-manager/certificates'
     | '/_authenticated/app/members/$id'
     | '/_authenticated/app/members/analytics'
     | '/_authenticated/app/members/invites'
     | '/_authenticated/app/courses/'
+    | '/_authenticated/app/file-manager/'
     | '/_authenticated/app/members/'
     | '/_authenticated/app/profile/'
     | '/_authenticated/app/settings/'
@@ -358,6 +384,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAppCoursesAnalyticsRouteImport
       parentRoute: typeof AuthenticatedAppRouteRoute
     }
+    '/_authenticated/app/file-manager/': {
+      id: '/_authenticated/app/file-manager/'
+      path: '/file-manager'
+      fullPath: '/app/file-manager/'
+      preLoaderRoute: typeof AuthenticatedAppFileManagerIndexRouteImport
+      parentRoute: typeof AuthenticatedAppRouteRoute
+    }
+    '/_authenticated/app/file-manager/certificates': {
+      id: '/_authenticated/app/file-manager/certificates'
+      path: '/file-manager/certificates'
+      fullPath: '/app/file-manager/certificates'
+      preLoaderRoute: typeof AuthenticatedAppFileManagerCertificatesRouteImport
+      parentRoute: typeof AuthenticatedAppRouteRoute
+    }
     '/_authenticated/app/members/': {
       id: '/_authenticated/app/members/'
       path: '/members'
@@ -446,10 +486,12 @@ interface AuthenticatedAppRouteRouteChildren {
   AuthenticatedAppIndexRoute: typeof AuthenticatedAppIndexRoute
   AuthenticatedAppCoursesCourseIdRouteRoute: typeof AuthenticatedAppCoursesCourseIdRouteRouteWithChildren
   AuthenticatedAppCoursesAnalyticsRoute: typeof AuthenticatedAppCoursesAnalyticsRoute
+  AuthenticatedAppFileManagerCertificatesRoute: typeof AuthenticatedAppFileManagerCertificatesRoute
   AuthenticatedAppMembersIdRoute: typeof AuthenticatedAppMembersIdRoute
   AuthenticatedAppMembersAnalyticsRoute: typeof AuthenticatedAppMembersAnalyticsRoute
   AuthenticatedAppMembersInvitesRoute: typeof AuthenticatedAppMembersInvitesRoute
   AuthenticatedAppCoursesIndexRoute: typeof AuthenticatedAppCoursesIndexRoute
+  AuthenticatedAppFileManagerIndexRoute: typeof AuthenticatedAppFileManagerIndexRoute
   AuthenticatedAppMembersIndexRoute: typeof AuthenticatedAppMembersIndexRoute
   AuthenticatedAppProfileIndexRoute: typeof AuthenticatedAppProfileIndexRoute
   AuthenticatedAppSettingsIndexRoute: typeof AuthenticatedAppSettingsIndexRoute
@@ -461,10 +503,13 @@ const AuthenticatedAppRouteRouteChildren: AuthenticatedAppRouteRouteChildren = {
   AuthenticatedAppCoursesCourseIdRouteRoute:
     AuthenticatedAppCoursesCourseIdRouteRouteWithChildren,
   AuthenticatedAppCoursesAnalyticsRoute: AuthenticatedAppCoursesAnalyticsRoute,
+  AuthenticatedAppFileManagerCertificatesRoute:
+    AuthenticatedAppFileManagerCertificatesRoute,
   AuthenticatedAppMembersIdRoute: AuthenticatedAppMembersIdRoute,
   AuthenticatedAppMembersAnalyticsRoute: AuthenticatedAppMembersAnalyticsRoute,
   AuthenticatedAppMembersInvitesRoute: AuthenticatedAppMembersInvitesRoute,
   AuthenticatedAppCoursesIndexRoute: AuthenticatedAppCoursesIndexRoute,
+  AuthenticatedAppFileManagerIndexRoute: AuthenticatedAppFileManagerIndexRoute,
   AuthenticatedAppMembersIndexRoute: AuthenticatedAppMembersIndexRoute,
   AuthenticatedAppProfileIndexRoute: AuthenticatedAppProfileIndexRoute,
   AuthenticatedAppSettingsIndexRoute: AuthenticatedAppSettingsIndexRoute,

@@ -1,5 +1,6 @@
-import React from 'react'
+import { useMemo } from 'react'
 
+import { cn } from '#/lib/utils'
 import { useQuery } from '@tanstack/react-query'
 import { createFileRoute, Link } from '@tanstack/react-router'
 
@@ -12,7 +13,6 @@ import {
 } from 'lucide-react'
 
 import { courseQueries } from '#/queries/courses.ts'
-import { cn } from '#/lib/utils'
 import { buttonVariants } from '#/components/ui/button.tsx'
 import {
   Card,
@@ -20,7 +20,7 @@ import {
   CardHeader,
   CardTitle,
 } from '#/components/ui/card.tsx'
-import { Tabs, TabsList, TabsTrigger } from '#/components/ui/tabs.tsx'
+import { Tabs, type TabItem } from '#/components/ui/animated/tabs'
 
 import { CourseDataCard } from '#/components/dashboard/forms/course-edit/settings/course-data-form.tsx'
 import { CourseDeliveryCard } from '#/components/dashboard/forms/course-edit/settings/course-delivery-card.tsx'
@@ -41,17 +41,6 @@ const VALID_TABS = new Set<EditCourseTab>([
   'outcomes',
   'content',
 ])
-
-const EDITOR_TABS: {
-  id: EditCourseTab
-  label: string
-  icon: React.ComponentType<{ className?: string }>
-}[] = [
-  { id: 'settings', label: 'Settings', icon: Settings },
-  { id: 'details', label: 'Details', icon: FileText },
-  { id: 'outcomes', label: 'Learning outcomes', icon: ListChecks },
-  { id: 'content', label: 'Content', icon: BookOpen },
-]
 
 export const Route = createFileRoute(
   '/_authenticated/app/courses/_/$courseId/edit',
@@ -90,6 +79,62 @@ function CourseEditPage() {
     enabled: Boolean(courseId),
   })
 
+  const editorTabs = useMemo<TabItem[]>(
+    () => [
+      {
+        value: 'settings',
+        label: 'Settings',
+        icon: <Settings className="size-4" />,
+        content: (
+          <section className="flex flex-col gap-4 md:flex-row md:flex-wrap md:items-start">
+            <div className="w-full md:w-[calc(50%-0.5rem)]">
+              <CourseDataCard />
+            </div>
+            <div className="w-full md:w-[calc(50%-0.5rem)] space-y-4">
+              <CourseMetaDataCard />
+              <CourseDeliveryCard />
+            </div>
+          </section>
+        ),
+      },
+      {
+        value: 'details',
+        label: 'Details',
+        icon: <FileText className="size-4" />,
+        content: (
+          <section className="grid grid-cols-1 gap-4">
+            <div className="w-full">
+              <CourseSummaryCard />
+            </div>
+          </section>
+        ),
+      },
+      {
+        value: 'outcomes',
+        label: 'Learning outcomes',
+        icon: <ListChecks className="size-4" />,
+        content: (
+          <section className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
+              Learning Outcomes Builder Grid
+            </div>
+            <div className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
+              Outcome Mapping Grid
+            </div>
+          </section>
+        ),
+      },
+      {
+        value: 'content',
+        label: 'Content',
+        icon: <BookOpen className="size-4" />,
+        count: lessonsQuery.data?.lessons?.length,
+        content: <CourseLessonContent />,
+      },
+    ],
+    [lessonsQuery.data?.lessons?.length],
+  )
+
   const course = detailQuery.data?.course
   const lessons = lessonsQuery.data?.lessons ?? []
 
@@ -101,9 +146,19 @@ function CourseEditPage() {
     return <div>Failed to load course.</div>
   }
 
+  const handleTabChange = (nextValue: string) => {
+    const nextTab = nextValue as EditCourseTab
+    void navigate({
+      search: (prev) => ({
+        ...prev,
+        tab: nextTab,
+        lessonId: nextTab === 'content' ? prev.lessonId : undefined,
+      }),
+    })
+  }
+
   return (
-    <section className="p-4 pt-0 h-full w-full">
-      {/* Top Bar + Workflow Tabs */}
+    <section className="h-full w-full p-4 pt-0">
       <header className="mt-2">
         <div className="mx-auto flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-3">
@@ -115,81 +170,24 @@ function CourseEditPage() {
               <ArrowLeft className="size-3.5" />
               Course
             </Link>
-            <div>
-              <h1 className="font-semibold text-2xl leading-tight">
-                {course.title}
-              </h1>
-            </div>
+            <h1 className="text-2xl font-semibold leading-tight">
+              {course.title}
+            </h1>
           </div>
-
-          {/* Step Tabs */}
-          <Tabs
-            value={activeTab}
-            onValueChange={(value) => {
-              const nextTab = value as EditCourseTab
-              void navigate({
-                search: (prev) => ({
-                  ...prev,
-                  tab: nextTab,
-                  lessonId: nextTab === 'content' ? prev.lessonId : undefined,
-                }),
-              })
-            }}
-          >
-            <TabsList
-              aria-label="Course editor steps"
-              className="bg-secondary/70 p-1"
-            >
-              {EDITOR_TABS.map(({ id, label, icon: Icon }) => (
-                <TabsTrigger key={id} value={id}>
-                  <Icon className="size-3.5" />
-                  {label}
-                </TabsTrigger>
-              ))}
-            </TabsList>
-          </Tabs>
         </div>
       </header>
 
-      {/* Main Workspace Grid */}
-      <div className="mx-auto grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_280px] items-start pt-4">
-        {/* Right Content Grid */}
+      <div className="mx-auto grid grid-cols-1 items-start gap-4 pt-4 lg:grid-cols-[minmax(0,1fr)_280px]">
         <main className="min-w-0">
-          {activeTab === 'settings' && (
-            <section className="flex flex-col gap-4 md:flex-row md:flex-wrap md:items-start">
-              <div className="w-full md:w-[calc(50%-0.5rem)]">
-                <CourseDataCard />
-              </div>
-              <div className="w-full md:w-[calc(50%-0.5rem)] space-y-4">
-                <CourseMetaDataCard />
-                <CourseDeliveryCard />
-              </div>
-            </section>
-          )}
-
-          {activeTab === 'details' && (
-            <section className="grid grid-cols-1 gap-4">
-              <div className="w-full">
-                <CourseSummaryCard />
-              </div>
-            </section>
-          )}
-
-          {activeTab === 'outcomes' && (
-            <section className="grid grid-cols-1 gap-4 md:grid-cols-2 ">
-              <div className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
-                Learning Outcomes Builder Grid
-              </div>
-              <div className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
-                Outcome Mapping Grid
-              </div>
-            </section>
-          )}
-
-          {activeTab === 'content' && <CourseLessonContent />}
+          <Tabs
+            label="Course editor steps"
+            variant="pill"
+            value={activeTab}
+            onValueChange={handleTabChange}
+            items={editorTabs}
+          />
         </main>
 
-        {/* Left Sidebar */}
         <aside className="space-y-4 lg:sticky lg:top-15">
           <Card>
             <CardHeader>
@@ -213,7 +211,7 @@ function CourseEditPage() {
                           params={{ courseId }}
                           search={{ tab: 'content', lessonId: item.id }}
                           className={cn(
-                            'block rounded-lg px-2.5 py-1.5 transition-colors truncate',
+                            'block truncate rounded-lg px-2.5 py-1.5 transition-colors',
                             selected
                               ? 'bg-primary/10 font-medium text-primary'
                               : 'hover:bg-accent',

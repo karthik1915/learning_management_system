@@ -1,4 +1,4 @@
-import type { Tx } from "@/db/app-client";
+import type { AppTx } from "@/db/app-client";
 import { PublicRepository, type NavRouteRow } from "./public.repository";
 
 export interface ResolvedNavLink {
@@ -17,7 +17,7 @@ export interface ResolvedNavSection extends ResolvedNavLink {
 export class PublicService {
   private readonly repo: PublicRepository;
 
-  constructor(tx: Tx) {
+  constructor(tx: AppTx) {
     this.repo = new PublicRepository(tx);
   }
 
@@ -26,6 +26,8 @@ export class PublicService {
     roles: string[];
   }): Promise<ResolvedNavSection[]> {
     const rows = await this.repo.findActiveNavRoutesByTenant(params.tenantId);
+
+    console.log(rows);
 
     // Tenant-specific rows override global defaults sharing the same `key`
     const byKey = new Map<string, NavRouteRow>();
@@ -78,4 +80,4 @@ export class PublicService {
   }
 }
 
-export const publicService = (tx: Tx) => new PublicService(tx);
+export const publicService = (tx: AppTx) => new PublicService(tx);

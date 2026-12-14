@@ -2,6 +2,7 @@ import { Link, useLocation, useRouteContext } from '@tanstack/react-router'
 import { cn } from '#/lib/utils'
 import { Search } from './search'
 import { UserMenu } from './user-menu'
+import { Icon } from '@iconify-icon/react'
 
 const Topbar = () => {
   const { me, meNav } = useRouteContext({ from: '/_authenticated/app' })
@@ -33,12 +34,18 @@ const Topbar = () => {
                 to={section.href}
                 aria-current={isActive ? 'page' : undefined}
                 className={cn(
-                  'rounded-md px-3 py-1.5 text-sm font-medium transition-colors',
+                  'inline-flex items-center gap-2 rounded-md px-3 py-1.5 font-medium transition-colors',
                   isActive
                     ? 'bg-secondary text-secondary-foreground'
                     : 'text-muted-foreground hover:bg-accent/50 hover:text-foreground',
                 )}
               >
+                <Icon
+                  icon={section.icon}
+                  width={20}
+                  height={20}
+                  className="shrink-0"
+                />
                 {section.name}
               </Link>
             )

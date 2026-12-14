@@ -198,3 +198,155 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+@import 'tailwindcss';
+
+:root {
+  /* Text */
+  --fg: var(--foreground, #0f172a);
+  --fg-muted: var(--muted-foreground, #475569);
+  --fg-subtle: #64748b;
+
+  /* Surfaces */
+  --bg: var(--background, #f8fafc);
+  --surface: var(--card, #ffffff);
+  --raised: var(--popover, #ffffff);
+
+  /* Soft fills, chips & tracks */
+  --subtle: color-mix(in srgb, var(--fg) 4%, transparent);
+  --muted: var(--muted, #f1f5f9);
+  --track: var(--border, #e2e8f0);
+
+  /* Accent / selected & focused states */
+  --select: var(--primary, #2563eb);
+  --select-soft: color-mix(in srgb, var(--select) 12%, transparent);
+  --select-text: var(--primary-foreground, #ffffff);
+
+  /* Status */
+  --success: #16a34a;
+  --success-soft: color-mix(in srgb, var(--success) 14%, transparent);
+  --success-text: #15803d;
+
+  --warning: #d97706;
+  --warning-soft: color-mix(in srgb, var(--warning) 14%, transparent);
+  --warning-text: #b45309;
+
+  --danger: var(--destructive, #dc2626);
+  --danger-soft: color-mix(in srgb, var(--danger) 14%, transparent);
+  --danger-text: #b91c1c;
+
+  /* Elevation & primary button */
+  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.05), 0 1px 3px rgb(15 23 42 / 0.04);
+  --shadow-overlay:
+    0 10px 25px -5px rgb(15 23 42 / 0.1), 0 8px 10px -6px rgb(15 23 42 / 0.06);
+  --shadow-hairline:
+    0 0 0 1px color-mix(in srgb, var(--fg) 8%, transparent),
+    0 1px 2px rgb(15 23 42 / 0.05);
+  --shadow-btn-secondary:
+    0 1px 2px rgb(15 23 42 / 0.08),
+    0 0 0 1px color-mix(in srgb, var(--fg) 6%, transparent);
+  --shadow-btn-primary: 0 1px 2px rgb(15 23 42 / 0.16);
+  --grad-primary: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--select) 92%, white),
+    var(--select)
+  );
+}
+
+.dark {
+  /* Text */
+  --fg: var(--foreground, #f8fafc);
+  --fg-muted: var(--muted-foreground, #94a3b8);
+  --fg-subtle: #64748b;
+
+  /* Surfaces */
+  --bg: var(--background, #090d16);
+  --surface: var(--card, #111827);
+  --raised: var(--popover, #161f33);
+
+  /* Soft fills, chips & tracks */
+  --subtle: color-mix(in srgb, var(--fg) 6%, transparent);
+  --muted: var(--muted, #1e293b);
+  --track: var(--border, #1e293b);
+
+  /* Accent / selected & focused states */
+  --select: var(--primary, #3b82f6);
+  --select-soft: color-mix(in srgb, var(--select) 18%, transparent);
+  --select-text: var(--primary-foreground, #ffffff);
+
+  /* Status */
+  --success: #22c55e;
+  --success-soft: color-mix(in srgb, var(--success) 16%, transparent);
+  --success-text: #4ade80;
+
+  --warning: #f59e0b;
+  --warning-soft: color-mix(in srgb, var(--warning) 16%, transparent);
+  --warning-text: #fbbf24;
+
+  --danger: var(--destructive, #ef4444);
+  --danger-soft: color-mix(in srgb, var(--danger) 16%, transparent);
+  --danger-text: #f87171;
+
+  /* Elevation & primary button */
+  --shadow-card:
+    0 1px 2px rgb(0 0 0 / 0.4),
+    0 0 0 1px color-mix(in srgb, var(--fg) 6%, transparent);
+  --shadow-overlay:
+    0 14px 30px -6px rgb(0 0 0 / 0.65),
+    0 0 0 1px color-mix(in srgb, var(--fg) 8%, transparent);
+  --shadow-hairline:
+    0 0 0 1px color-mix(in srgb, var(--fg) 10%, transparent),
+    0 1px 2px rgb(0 0 0 / 0.35);
+  --shadow-btn-secondary:
+    0 1px 2px rgb(0 0 0 / 0.45),
+    0 0 0 1px color-mix(in srgb, var(--fg) 10%, transparent);
+  --shadow-btn-primary: 0 1px 3px rgb(0 0 0 / 0.5);
+  --grad-primary: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--select) 88%, white),
+    var(--select)
+  );
+}
+
+@theme inline {
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-fg-subtle: var(--fg-subtle);
+
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+
+  --color-subtle: var(--subtle);
+  --color-muted-token: var(--muted);
+  --color-track: var(--track);
+
+  --color-select: var(--select);
+  --color-select-soft: var(--select-soft);
+  --color-select-text: var(--select-text);
+
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-success-text: var(--success-text);
+
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning-text: var(--warning-text);
+
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-text: var(--danger-text);
+
+  --shadow-card: var(--shadow-card);
+  --shadow-overlay: var(--shadow-overlay);
+  --shadow-hairline: var(--shadow-hairline);
+  --shadow-btn-secondary: var(--shadow-btn-secondary);
+  --shadow-btn-primary: var(--shadow-btn-primary);
+}

@@ -3,6 +3,12 @@ import { createFileRoute } from '@tanstack/react-router'
 import InviteMembers from '#/components/dashboard/dialogs/invite-members.tsx'
 import { StatusBadge } from '#/components/ui/status-badge.tsx'
 import { ImportMembersExcelButton } from '#/components/dashboard/members/invite-members-excel-button.tsx'
+import {
+  Card,
+  CardContent,
+  CardFooter,
+  CardHeader,
+} from '#/components/ui/card.tsx'
 
 export const Route = createFileRoute('/_authenticated/app/members/invites')({
   component: RouteComponent,
@@ -125,15 +131,6 @@ const DUMMY_INVITES: DummyInviteRow[] = [
   },
 ]
 
-const STATUS_STYLE: Record<InviteStatus, string> = {
-  PENDING:
-    'bg-amber-500/10 text-amber-700 border-amber-500/20 dark:text-amber-400',
-  ACCEPTED:
-    'bg-emerald-500/10 text-emerald-700 border-emerald-500/20 dark:text-emerald-400',
-  EXPIRED: 'bg-muted text-muted-foreground border-border',
-  REVOKED: 'bg-rose-500/10 text-rose-700 border-rose-500/20 dark:text-rose-400',
-}
-
 const INVITE_STATS = [
   { label: 'Total Sent', value: '10', hint: 'All workspace invitations' },
   { label: 'Pending', value: '5', hint: 'Awaiting member acceptance' },
@@ -147,7 +144,7 @@ const INVITE_STATS = [
 
 function RouteComponent() {
   return (
-    <section className="@container min-h-full w-full p-4 font-sans text-foreground h-full bg-muted">
+    <section className="@container min-h-full w-full p-4 font-sans text-foreground h-full">
       {/* Header + Primary Invite Triggers (Modal / Sheet triggers keep the table high above the fold) */}
       <header className="flex flex-wrap items-center justify-between gap-4">
         <div>
@@ -168,18 +165,13 @@ function RouteComponent() {
       {/* Compact Top Stats Row */}
       <div className="mt-4 grid grid-cols-1 gap-4 @xl:grid-cols-2 @4xl:grid-cols-4">
         {INVITE_STATS.map((stat) => (
-          <div
-            key={stat.label}
-            className="rounded-xl border border-border bg-card p-4"
-          >
-            <p className="text-sm font-medium text-muted-foreground">
-              {stat.label}
-            </p>
-            <p className="mt-1 text-2xl font-semibold tracking-tight tabular-nums">
+          <Card key={stat.label}>
+            <CardHeader>{stat.label}</CardHeader>
+            <CardContent className="mt-1 text-2xl font-semibold tracking-tight tabular-nums">
               {stat.value}
-            </p>
-            <p className="mt-1 text-sm text-muted-foreground">{stat.hint}</p>
-          </div>
+            </CardContent>
+            <CardFooter className="mt-1 text-sm ">{stat.hint}</CardFooter>
+          </Card>
         ))}
       </div>
 

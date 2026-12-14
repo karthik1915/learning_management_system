@@ -1,4 +1,4 @@
-import type { Tx } from "@/db/app-client";
+import type { AppTx } from "@/db/app-client";
 import { navRoutesTable } from "@/db/schemas";
 
 import { and, asc, eq, isNull, or } from "drizzle-orm";
@@ -17,7 +17,7 @@ export type NavRouteRow = {
 };
 
 export class PublicRepository {
-  constructor(private readonly tx: Tx) {}
+  constructor(private readonly tx: AppTx) {}
 
   async findActiveNavRoutesByTenant(tenantId: string): Promise<NavRouteRow[]> {
     return this.tx

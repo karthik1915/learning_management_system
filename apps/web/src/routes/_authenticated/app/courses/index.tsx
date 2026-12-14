@@ -16,7 +16,7 @@ function RouteComponent() {
   if (status === 'error') return <div>Error</div>
 
   return (
-    <section id="courses-section" className="p-4 bg-muted w-full h-full">
+    <section id="courses-section" className="p-4 w-full h-full">
       <header
         id="courses-header"
         className="flex items-center justify-between pb-4"
