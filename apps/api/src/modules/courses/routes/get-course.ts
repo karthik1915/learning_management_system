@@ -15,7 +15,7 @@ export const getCourseRoute = new Elysia({ name: "courses.courseId" })
     "/:courseId",
     async ({ scope, tenantId, member, permissions, params }) =>
       (await scope((tx) =>
-        coursesService(tx).getCourseDetail(
+        coursesService(tx).course.courseDetail(
           { tenantId, membershipId: member.id, permissions },
           params.courseId,
         ),

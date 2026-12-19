@@ -102,7 +102,7 @@ export const courseQueries = {
       queryKey: courseKeys.lesson(courseId, lessonId),
       queryFn: () =>
         clientFetch<CourseLessonDetailResponse>(
-          `/api/v1/courses/${courseId}/${lessonId}`,
+          `/api/v1/courses/${courseId}/lessons/${lessonId}`,
         ),
       enabled: Boolean(courseId) && Boolean(lessonId),
       staleTime: 30_000,
@@ -124,7 +124,7 @@ export const courseMutations = {
         return data
       },
       onSuccess: async (data) => {
-        if (data?.id) {
+        if (data.id) {
           await queryClient?.invalidateQueries({
             queryKey: courseKeys.detail(data.id),
           })
@@ -149,7 +149,6 @@ export const courseMutations = {
           method: 'PATCH',
           body: payload,
         })
-        console.log(data, 'data')
         return data
       },
       onSuccess: async (data, variables) => {
@@ -170,6 +169,45 @@ export const courseMutations = {
           }),
           queryClient.invalidateQueries({
             queryKey: courseKeys.lists(),
+          }),
+        ])
+      },
+    }),
+
+  addLesson: (queryClient?: QueryClient) =>
+    mutationOptions({
+      mutationKey: [...courseKeys.all, 'add-lesson'] as const,
+      mutationFn: async ({
+        courseId,
+        payload,
+      }: {
+        courseId: string
+        payload: any
+      }) => {
+        const data = await clientFetch<any>(
+          `/api/v1/courses/${courseId}/add-lesson`,
+          {
+            method: 'POST',
+            body: payload,
+          },
+        )
+        return data
+      },
+      onSuccess: async (data, variables) => {
+        toast.add({
+          title: `Lesson: ${data.lesson.title} Added`,
+          description: 'The lesson is added to the course and ready for edit',
+          type: 'success',
+        })
+
+        if (!queryClient) return
+
+        await Promise.all([
+          queryClient.invalidateQueries({
+            queryKey: courseKeys.lessons(variables.courseId),
+          }),
+          queryClient.invalidateQueries({
+            queryKey: courseKeys.lessonLists(),
           }),
         ])
       },

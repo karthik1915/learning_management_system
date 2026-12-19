@@ -11,7 +11,7 @@ export const createCourseRoute = new Elysia({ name: "courses.create-draft" })
     "/create-draft",
     async ({ scope, tenantId, member, permissions, body }) => {
       const created = await scope((tx) =>
-        coursesService(tx).createDraftCourse(
+        coursesService(tx).course.createDraftCourse(
           { tenantId, membershipId: member.id, permissions },
           { title: body.title, slug: body.slug },
         ),

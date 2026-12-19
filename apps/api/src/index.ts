@@ -40,9 +40,11 @@ export const app = new Elysia()
       allowedHeaders: ["Content-Type", "Authorization"],
       methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     }),
-  )
+)
+  // Open Api : /docs , /docs/json
   .use(openapiPlugin())
-  .mount(auth.handler) // Better Auth: /api/auth/*
+   // Better Auth: /api/auth/*
+  .mount(auth.handler)
   .get("/health", () => ({ ok: true }), {
     detail: { tags: [TAGS[5].name], summary: "Liveness probe" },
   })

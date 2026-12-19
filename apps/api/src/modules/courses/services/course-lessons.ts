@@ -1,13 +1,70 @@
 import { CourseAccessService } from "./course-access";
 import type { CoursesRepository } from "../courses.repository";
+import type { LessonsRepository } from "../lessons.repository";
+import type { Viewer } from "@/types/course";
 
-import { Viewer } from "@/types/course";
+import type {
+  LessonBlockType,
+  ResourceProvider,
+} from '@lms/types/courses'
+
+export type AddLessonToCourseInput = {
+  title: string;
+  description?: string;
+};
+
+export type AddLessonBlockInput = {
+  courseId: string;
+  lessonId: string;
+  blockType: LessonBlockType;
+  title?: string | null;
+  bodyMarkdown?: string | null;
+  resourceProvider?: ResourceProvider | null;
+  resourceUrl?: string | null;
+  resourceName?: string | null;
+  mimeType?: string | null;
+  sizeBytes?: number | null;
+  durationSeconds?: number | null;
+  refId?: string | null;
+  config?: Record<string, unknown>;
+  isRequired?: boolean;
+};
+
+export type UpdateLessonBlockInput = {
+  courseId: string;
+  lessonId: string;
+  blockId: string;
+  patch: {
+    blockType?: LessonBlockType;
+    title?: string | null;
+    bodyMarkdown?: string | null;
+    resourceProvider?: ResourceProvider | null;
+    resourceUrl?: string | null;
+    resourceName?: string | null;
+    mimeType?: string | null;
+    sizeBytes?: number | null;
+    durationSeconds?: number | null;
+    refId?: string | null;
+    config?: Record<string, unknown>;
+    isRequired?: boolean;
+  };
+};
+
+export type UpdateLessonMetaInput = {
+  courseId: string;
+  lessonId: string;
+  title: string;
+  description?: string | null;
+};
 
 export class CourseLessonService {
-  private access: CourseAccessService;
+  private readonly access: CourseAccessService;
 
-  constructor(private repo: CoursesRepository) {
-    this.access = new CourseAccessService(this.repo);
+  constructor(
+    private readonly coursesRepo: CoursesRepository,
+    private readonly lessonsRepo: LessonsRepository,
+  ) {
+    this.access = new CourseAccessService(this.coursesRepo);
   }
 
   /** /courses/:courseId/lessons — Lightweight lesson metadata, lock state, and progress. */
@@ -16,10 +73,14 @@ export class CourseLessonService {
     if (!resolved) return null;
 
     const { course, enrollment, manager } = resolved;
-    const rows = await this.repo.lessons(viewer.tenantId, courseId, !manager);
+    const rows = await this.lessonsRepo.listByCourse(
+      viewer.tenantId,
+      courseId,
+      !manager,
+    );
 
     const progressList = enrollment
-      ? await this.repo.lessonProgress(viewer.tenantId, enrollment.id)
+      ? await this.lessonsRepo.lessonProgress(viewer.tenantId, enrollment.id)
       : [];
     const progressByLesson = new Map(progressList.map((p) => [p.lessonId, p]));
 
@@ -59,7 +120,7 @@ export class CourseLessonService {
 
     const { course, enrollment, manager, viewer } = resolved;
 
-    const lesson = await this.repo.lessonById(
+    const lesson = await this.lessonsRepo.findById(
       v.tenantId,
       courseId,
       lessonId,
@@ -69,7 +130,7 @@ export class CourseLessonService {
 
     const enforceLocks = !manager && course.isSequentialUnlock;
     const lessonProgressList = enrollment
-      ? await this.repo.lessonProgress(v.tenantId, enrollment.id)
+      ? await this.lessonsRepo.lessonProgress(v.tenantId, enrollment.id)
       : [];
     const progressByLesson = new Map(
       lessonProgressList.map((p) => [p.lessonId, p]),
@@ -77,7 +138,7 @@ export class CourseLessonService {
 
     let locked = false;
     if (enforceLocks) {
-      const orderedLessons = await this.repo.lessons(
+      const orderedLessons = await this.lessonsRepo.listByCourse(
         v.tenantId,
         courseId,
         true,
@@ -91,8 +152,10 @@ export class CourseLessonService {
     }
 
     const [blocks, blockProgressList] = await Promise.all([
-      this.repo.lessonBlocks(v.tenantId, lesson.id),
-      enrollment ? this.repo.blockProgress(v.tenantId, enrollment.id) : [],
+      this.lessonsRepo.blocksByLesson(v.tenantId, lesson.id),
+      enrollment
+        ? this.lessonsRepo.blockProgress(v.tenantId, enrollment.id)
+        : [],
     ]);
 
     const progress = progressByLesson.get(lesson.id);
@@ -129,4 +192,189 @@ export class CourseLessonService {
       },
     };
   }
+
+  /** POST /courses/:courseId/lessons — Creates a draft lesson at the end of the course. */
+  async addLessonToCourse(viewer: Viewer, courseId:string, input: AddLessonToCourseInput) {
+    const resolved = await this.access.resolveAccess(viewer, courseId);
+    if (!resolved) return null;
+
+    const { manager } = resolved;
+    if (!manager) {
+      throw new Error("FORBIDDEN_COURSE_EDIT");
+    }
+
+    const sortOrder = await this.lessonsRepo.nextSortOrder(
+      viewer.tenantId,
+      courseId,
+    );
+
+    return this.lessonsRepo.insertLesson({
+      tenantId: viewer.tenantId,
+      courseId: courseId,
+      title: input.title,
+      description: input.description ?? null,
+      sortOrder,
+      status: "DRAFT",
+      isPreview: false,
+      createdBy: viewer.membershipId,
+    });
+  }
+
+  /** POST /courses/:courseId/lessons/:lessonId/blocks — Appends a block to a lesson. */
+    async addBlockToLesson(viewer: Viewer, input: AddLessonBlockInput) {
+      const resolved = await this.access.resolveAccess(viewer, input.courseId);
+      if (!resolved) return null;
+
+      if (!resolved.manager ) {
+        throw new Error("FORBIDDEN_COURSE_EDIT");
+      }
+
+      const lesson = await this.lessonsRepo.findById(
+        viewer.tenantId,
+        input.courseId,
+        input.lessonId,
+        false,
+      );
+      if (!lesson) return null;
+
+      if (input.blockType === "TEXT" && !input.bodyMarkdown?.trim()) {
+        throw new Error("INVALID_BLOCK_CONTENT");
+      }
+      if (
+        (input.blockType === "VIDEO" ||
+          input.blockType === "DOCUMENT" ||
+          input.blockType === "LINK") &&
+        !input.resourceUrl?.trim()
+      ) {
+        throw new Error("INVALID_BLOCK_CONTENT");
+      }
+      if (
+        (input.blockType === "CODING" || input.blockType === "QUIZ") &&
+        !input.refId?.trim()
+      ) {
+        throw new Error("INVALID_BLOCK_CONTENT");
+      }
+
+      const sortOrder = await this.lessonsRepo.nextBlockSortOrder(
+        viewer.tenantId,
+        input.lessonId,
+      );
+
+      return this.lessonsRepo.insertBlock({
+        tenantId: viewer.tenantId,
+        lessonId: input.lessonId,
+        blockType: input.blockType,
+        title: input.title?.trim() || null,
+        bodyMarkdown:
+          input.blockType === "TEXT"
+            ? (input.bodyMarkdown ?? null)
+            : input.bodyMarkdown?.trim() || null,
+        resourceProvider:
+          input.resourceProvider ??
+          (input.blockType === "DOCUMENT"
+            ? "UPLOAD"
+            : input.blockType === "LINK"
+              ? "EXTERNAL"
+              : null),
+        resourceUrl: input.resourceUrl?.trim() || null,
+        resourceName: input.resourceName?.trim() || null,
+        mimeType: input.mimeType?.trim() || null,
+        sizeBytes: input.sizeBytes ?? null,
+        durationSeconds: input.durationSeconds ?? null,
+        refId: input.refId?.trim() || null,
+        config: input.config ?? {},
+        sortOrder,
+        isRequired: input.isRequired ?? true,
+        createdBy: viewer.membershipId,
+      });
+  }
+
+  async updateLesson(viewer: Viewer, input: UpdateLessonMetaInput) {
+    const resolved = await this.access.resolveAccess(viewer, input.courseId);
+    if (!resolved) return null;
+
+    if (!resolved.manager && !resolved.canEdit) {
+      throw new Error("FORBIDDEN_COURSE_EDIT");
+    }
+
+    const existing = await this.lessonsRepo.findById(
+      viewer.tenantId,
+      input.courseId,
+      input.lessonId,
+      false,
+    );
+    if (!existing) return null;
+
+    return this.lessonsRepo.updateLesson({
+      tenantId: viewer.tenantId,
+      courseId: input.courseId,
+      lessonId: input.lessonId,
+      updatedBy: viewer.membershipId,
+      title: input.title.trim(),
+      description: input.description?.trim() || null,
+    });
+  }
+
+  async updateBlock(viewer: Viewer, input: UpdateLessonBlockInput) {
+      const resolved = await this.access.resolveAccess(viewer, input.courseId);
+      if (!resolved) return null;
+
+      if (!resolved.manager) {
+        throw new Error("FORBIDDEN_COURSE_EDIT");
+      }
+
+      const existingLesson = await this.lessonsRepo.findById(
+        viewer.tenantId,
+        input.courseId,
+        input.lessonId,
+        false,
+      );
+      if (!existingLesson) return null;
+
+      const existingBlock = await this.lessonsRepo.findBlockById?.(
+        viewer.tenantId,
+        input.lessonId,
+        input.blockId,
+      );
+      if (existingBlock === null) return null;
+
+      const effectiveType = input.patch.blockType ?? existingBlock?.blockType;
+      const effectiveMarkdown =
+        input.patch.bodyMarkdown !== undefined
+          ? input.patch.bodyMarkdown
+          : existingBlock?.bodyMarkdown;
+      const effectiveUrl =
+        input.patch.resourceUrl !== undefined
+          ? input.patch.resourceUrl
+          : existingBlock?.resourceUrl;
+      const effectiveRefId =
+        input.patch.refId !== undefined ? input.patch.refId : existingBlock?.refId;
+
+      if (effectiveType === "TEXT" && !effectiveMarkdown?.trim()) {
+        throw new Error("INVALID_BLOCK_CONTENT");
+      }
+      if (
+        (effectiveType === "VIDEO" ||
+          effectiveType === "DOCUMENT" ||
+          effectiveType === "LINK") &&
+        !effectiveUrl?.trim()
+      ) {
+        throw new Error("INVALID_BLOCK_CONTENT");
+      }
+      if (
+        (effectiveType === "CODING" || effectiveType === "QUIZ") &&
+        !effectiveRefId?.trim()
+      ) {
+        throw new Error("INVALID_BLOCK_CONTENT");
+      }
+
+      return this.lessonsRepo.updateBlock({
+        tenantId: viewer.tenantId,
+        courseId: input.courseId,
+        lessonId: input.lessonId,
+        blockId: input.blockId,
+        updatedBy: viewer.membershipId,
+        patch: input.patch,
+      });
+    }
 }

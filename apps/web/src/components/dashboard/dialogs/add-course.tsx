@@ -28,9 +28,6 @@ export type CreateCourseValues = {
   deliveryMode: CourseDeliveryMode
 }
 
-const selectClass =
-  'h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-xs outline-none transition-colors focus-visible:border-ring'
-
 function toSlug(value: string) {
   return value
     .toLowerCase()

@@ -9,24 +9,28 @@ import {
   BookOpen,
   FileText,
   ListChecks,
+  Plus,
   Settings,
 } from 'lucide-react'
 
 import { courseQueries } from '#/queries/courses.ts'
-import { buttonVariants } from '#/components/ui/button.tsx'
+import { Button, buttonVariants } from '#/components/ui/button.tsx'
 import {
   Card,
   CardContent,
   CardHeader,
   CardTitle,
 } from '#/components/ui/card.tsx'
-import { Tabs, type TabItem } from '#/components/ui/animated/tabs'
+
+import { Tabs } from '#/components/ui/animated/tabs'
+import type { TabItem } from '#/components/ui/animated/tabs'
 
 import { CourseDataCard } from '#/components/dashboard/forms/course-edit/settings/course-data-form.tsx'
-import { CourseDeliveryCard } from '#/components/dashboard/forms/course-edit/settings/course-delivery-card.tsx'
 import { CourseSummaryCard } from '#/components/dashboard/forms/course-edit/summary/course-summary-card.tsx'
-import CourseLessonContent from '#/components/dashboard/forms/course-edit/content/course-lesson-content.tsx'
 import { CourseMetaDataCard } from '#/components/dashboard/forms/course-edit/settings/course-metadata-form.tsx'
+import { CourseLessonContent } from '#/components/dashboard/forms/course-edit/content/course-lesson-content.tsx'
+
+import { AddLessonDialog } from '#/components/dashboard/dialogs/add-lesson'
 
 export type EditCourseTab = 'settings' | 'details' | 'outcomes' | 'content'
 
@@ -92,7 +96,6 @@ function CourseEditPage() {
             </div>
             <div className="w-full md:w-[calc(50%-0.5rem)] space-y-4">
               <CourseMetaDataCard />
-              <CourseDeliveryCard />
             </div>
           </section>
         ),
@@ -128,11 +131,11 @@ function CourseEditPage() {
         value: 'content',
         label: 'Content',
         icon: <BookOpen className="size-4" />,
-        count: lessonsQuery.data?.lessons?.length,
+        count: lessonsQuery.data?.lessons.length,
         content: <CourseLessonContent />,
       },
     ],
-    [lessonsQuery.data?.lessons?.length],
+    [lessonsQuery.data?.lessons.length],
   )
 
   const course = detailQuery.data?.course
@@ -193,13 +196,13 @@ function CourseEditPage() {
             <CardHeader>
               <CardTitle>Quick Lesson Jump</CardTitle>
             </CardHeader>
-            <CardContent>
+            <CardContent className="space-y-3">
               {lessonsQuery.status === 'pending' ? (
-                <p className="text-xs text-muted-foreground">
+                <p className="text-sm text-muted-foreground">
                   Loading lessons...
                 </p>
               ) : lessons.length === 0 ? (
-                <p className="text-xs text-muted-foreground">No lessons yet.</p>
+                <p className="text-sm text-muted-foreground">No lessons yet.</p>
               ) : (
                 <ul className="space-y-1">
                   {lessons.map((item) => {
@@ -211,7 +214,7 @@ function CourseEditPage() {
                           params={{ courseId }}
                           search={{ tab: 'content', lessonId: item.id }}
                           className={cn(
-                            'block truncate rounded-lg px-2.5 py-1.5 transition-colors',
+                            'block truncate rounded-lg px-2.5 py-1.5 text-sm transition-colors',
                             selected
                               ? 'bg-primary/10 font-medium text-primary'
                               : 'hover:bg-accent',
@@ -224,6 +227,16 @@ function CourseEditPage() {
                   })}
                 </ul>
               )}
+
+              <AddLessonDialog
+                courseId={courseId}
+                trigger={
+                  <Button type="button" variant="outline" className="w-full">
+                    <Plus className="size-4" />
+                    Add Lesson
+                  </Button>
+                }
+              />
             </CardContent>
           </Card>
         </aside>

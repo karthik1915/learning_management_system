@@ -11,15 +11,15 @@ export const updateCourse = new Elysia({ name: "course.update" })
     "/:courseId",
     async ({ scope, tenantId, member, permissions, params, body }) => {
       const created = await scope((tx) =>
-        coursesService(tx).updateCourseData({
-          courseId: params.courseId,
-          viewer: {
+        coursesService(tx).course.updateCourseData(
+          {
             tenantId,
             membershipId: member?.id,
             permissions,
           },
-          input: body,
-        }),
+          params.courseId,
+          body,
+        ),
       );
 
       return {

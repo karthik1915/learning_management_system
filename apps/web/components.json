@@ -22,6 +22,7 @@
   "menuColor": "default",
   "menuAccent": "subtle",
   "registries": {
-    "@panelo": "https://www.paneloui.com/r/{name}.json"
+    "@panelo": "https://www.paneloui.com/r/{name}.json",
+    "@shadcn-editor": "https://raw.githubusercontent.com/htmujahid/shadcn-editor/refs/heads/main/public/r/{name}.json"
   }
 }

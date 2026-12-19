@@ -1,17 +1,23 @@
-// courses/services/course.service.ts
-import { Viewer } from "@/types/course";
+import type { Viewer } from "@/types/course";
 import type {
   CourseListFilter,
   CoursesRepository,
   CreateDraftCourseInput,
 } from "../courses.repository";
+import { CourseAccessService } from "./course-access";
 
-import { CourseAccessService, isAdmin } from "./course-access";
+export type UpdateCourseDataInput = {
+  title: string;
+  slug: string;
+  summary?: string | null;
+  description?: string | null;
+  level?: string | null;
+};
 
 export class CourseService {
-  private access: CourseAccessService;
+  private readonly access: CourseAccessService;
 
-  constructor(private repo: CoursesRepository) {
+  constructor(private readonly repo: CoursesRepository) {
     this.access = new CourseAccessService(this.repo);
   }
 
@@ -27,7 +33,11 @@ export class CourseService {
     tenantId: string,
     studentId: string,
     filters: CourseListFilter,
-  ) {}
+  ) {
+    void tenantId;
+    void studentId;
+    void filters;
+  }
 
   /** - Path: /courses/:courseId
    *  - Returns: Course metadata & viewer state */
@@ -44,43 +54,40 @@ export class CourseService {
   /** - Path: /courses/create
    *  - Returns: Course metadata & viewer state */
   async createDraftCourse(viewer: Viewer, input: CreateDraftCourseInput) {
-    const { title, slug } = input;
-    const insertedCourse = await this.repo.insertCourseTable({
-      title,
-      slug,
+    return this.repo.insertCourseTable({
+      title: input.title,
+      slug: input.slug,
       tenantId: viewer.tenantId,
     });
-
-    return insertedCourse;
   }
 
   // PATCH "/courses/:courseId"
   // Called by Course data edit component card at frontend.
-  async updateCourseData(viewer: Viewer, courseId: string, input: any) {
+  async updateCourseData(
+    viewer: Viewer,
+    courseId: string,
+    input: UpdateCourseDataInput,
+  ) {
     const { title, slug, summary, description, level } = input;
     const { tenantId, membershipId } = viewer;
 
     const updatedCourse = await this.repo.updateCourseTable({
+      id: courseId,
+      tenantId,
       title,
       slug,
       summary,
       description,
       level,
-
-      // Required for the repository to
-      // find the course row to update
-      id: courseId,
-      tenantId,
-
-      // Default Updation Metadata
       updatedBy: membershipId,
-      // updatedAt is set to now()
-      // in the repository layer
     });
 
-    // Since Updating particular course data will return an array of updated rows, we can return the first element of the array as the updated course data.
     return updatedCourse[0];
   }
 
-  async updateCourseMetadata(viewer: Viewer, courseId: string, input: any) {}
+  async updateCourseMetadata(viewer: Viewer, courseId: string, input: unknown) {
+    void viewer;
+    void courseId;
+    void input;
+  }
 }

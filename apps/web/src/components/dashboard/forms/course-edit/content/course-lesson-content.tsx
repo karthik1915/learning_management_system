@@ -1,52 +1,96 @@
-import { courseQueries } from '#/queries/courses.ts'
-
+import { BookOpen } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import { getRouteApi } from '@tanstack/react-router'
-import { RenderBlockEdit, UpdateLessonBlockPatch } from './renderBlockEdit'
-import { toast } from '#/components/ui/toast.tsx'
-import { Button } from '#/components/ui/button.tsx'
 
-function CourseLessonContent() {
-  const routeApi = getRouteApi('/_authenticated/app/courses/_/$courseId/edit')
+import { courseQueries } from '#/queries/courses.ts'
+import { RenderBlockEdit } from './renderBlockEdit'
+
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from '#/components/ui/empty.tsx'
+import { AddLessonDialog } from '#/components/dashboard/dialogs/add-lesson'
+import { AddBlockDialog } from '#/components/dashboard/dialogs/add-lesson-block'
+import { EditLessonDialog } from '#/components/dashboard/dialogs/edit-lesson'
+
+const routeApi = getRouteApi('/_authenticated/app/courses/_/$courseId/edit')
+
+const CourseLessonContent = () => {
   const { courseId } = routeApi.useParams()
   const { lessonId } = routeApi.useSearch()
 
-  const { data, status } = useQuery(courseQueries.lesson(courseId, lessonId!))
+  const hasLessonContext = Boolean(courseId && lessonId)
+
+  const { data, status } = useQuery({
+    ...courseQueries.lesson(courseId, lessonId ?? ''),
+    enabled: hasLessonContext,
+  })
+
+  const renderEmptyState = (title: string, description: string) => (
+    <Empty className="border-border border py-12">
+      <EmptyHeader>
+        <EmptyMedia variant="icon">
+          <BookOpen />
+        </EmptyMedia>
+        <EmptyTitle>{title}</EmptyTitle>
+        <EmptyDescription>{description}</EmptyDescription>
+      </EmptyHeader>
+      <EmptyContent>
+        <AddLessonDialog courseId={courseId} />
+      </EmptyContent>
+    </Empty>
+  )
+
+  if (!hasLessonContext) {
+    return renderEmptyState(
+      'No lesson selected',
+      'Pick a lesson from Quick Lesson Jump, or add a new lesson to start editing its blocks.',
+    )
+  }
 
   if (status === 'pending') {
     return <div>Loading</div>
   }
+
   if (status === 'error') {
     return <div>error</div>
   }
 
   const lesson = data.lesson
 
-  const onSave = (blockId: string, patch: UpdateLessonBlockPatch) => {
-    toast.add({
-      title: `Saved block ${blockId}`,
-      description: JSON.stringify(patch, null, 2),
-    })
-  }
-
   return (
     <section>
       <header className="mb-4 flex items-center justify-between">
-        <h1 className="text-xl ">
+        <h1 className="text-xl">
           {lesson.sortOrder} - {lesson.title}
         </h1>
-        <div>
-          <Button>Add Block</Button>
+        <div className="flex items-center justify-between gap-2">
+          <EditLessonDialog
+            courseId={courseId}
+            lessonId={lessonId!}
+            title={lesson.title}
+            description={lesson.description}
+          />
+          <AddBlockDialog courseId={courseId} lessonId={lessonId!} />
         </div>
       </header>
 
       <div>
         {lesson.blocks.map((block) => (
-          <RenderBlockEdit key={block.id} block={block} onSave={onSave} />
+          <RenderBlockEdit
+            key={block.id}
+            lessonId={lessonId!} // Lesson Id is always truthy
+            courseId={courseId}
+            block={block}
+          />
         ))}
       </div>
     </section>
   )
 }
 
-export default CourseLessonContent
+export { CourseLessonContent }

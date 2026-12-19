@@ -13,7 +13,7 @@ export const listCourseLessonsRoute = new Elysia({
     "/:courseId/lessons",
     async ({ scope, tenantId, member, permissions, params }) =>
       (await scope((tx) =>
-        coursesService(tx).getCourseLessons(
+        coursesService(tx).lesson.list(
           { tenantId, membershipId: member.id, permissions },
           params.courseId,
         ),

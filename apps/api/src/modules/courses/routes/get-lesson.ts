@@ -8,10 +8,10 @@ import { coursesService } from "../services";
 export const getLessonRoute = new Elysia({ name: "courses.lesson.get" })
   .use(session)
   .get(
-    "/:courseId/:lessonId",
+    "/:courseId/lessons/:lessonId",
     async ({ scope, tenantId, member, permissions, params }) =>
       (await scope((tx) =>
-        coursesService(tx).getCourseLessonDetail(
+        coursesService(tx).lesson.detail(
           { tenantId, membershipId: member.id, permissions },
           params.courseId,
           params.lessonId,

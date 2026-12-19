@@ -4,31 +4,22 @@ import {
   desc,
   eq,
   ilike,
-  inArray,
   isNull,
   or,
   sql,
   type SQL,
 } from "drizzle-orm";
-import type { Tx } from "@/db/app-client";
+import type { AppTx } from "@/db/app-client";
 
 import {
   tCourse,
-  tCourseBlockProgress,
   tCourseEnrollment,
   tCourseInstructor,
-  tCourseLesson,
-  tCourseLessonBlock,
-  tCourseLessonProgress,
 } from "@/db/schemas";
 
 const courseTable = tCourse;
 const enrollmentTable = tCourseEnrollment;
 const instructorTable = tCourseInstructor;
-const lessonTable = tCourseLesson;
-const blockTable = tCourseLessonBlock;
-const lessonProgressTable = tCourseLessonProgress;
-const blockProgressTable = tCourseBlockProgress;
 
 /**
  * Drizzle drops table qualifiers in single-table selects, turning `${courseTable.id}`
@@ -122,74 +113,7 @@ export function buildInstructorsSql() {
 }
 
 export class CoursesRepository {
-  constructor(private readonly tx: Tx) {}
-
-  /** Courses the member is enrolled in; students only see PUBLISHED courses. */
-  enrolledCourses(tenantId: string, membershipId: string) {
-    return this.tx
-      .select({
-        ...courseCardFields,
-        enrollmentId: enrollmentTable.id,
-        enrollmentStatus: enrollmentTable.status,
-        enrolledAt: enrollmentTable.enrolledAt,
-        dueDate: enrollmentTable.dueDate,
-        lastAccessedAt: enrollmentTable.lastAccessedAt,
-        completedAt: enrollmentTable.completedAt,
-        progressPercent: enrollmentTable.progressPercent,
-        completedLessons: enrollmentTable.completedLessons,
-        totalLessons: enrollmentTable.totalLessons,
-      })
-      .from(enrollmentTable)
-      .innerJoin(
-        courseTable,
-        and(
-          eq(courseTable.tenantId, enrollmentTable.tenantId),
-          eq(courseTable.id, enrollmentTable.courseId),
-        ),
-      )
-      .where(
-        and(
-          eq(enrollmentTable.tenantId, tenantId),
-          eq(enrollmentTable.membershipId, membershipId),
-          isNull(enrollmentTable.effectiveEndDate),
-          isNull(courseTable.effectiveEndDate),
-          eq(courseTable.status, "PUBLISHED"),
-        ),
-      )
-      .orderBy(
-        sql`${enrollmentTable.lastAccessedAt} desc nulls last`,
-        desc(enrollmentTable.enrolledAt),
-      );
-  }
-
-  /** Courses the member teaches across non-deleted statuses. */
-  taughtCourses(tenantId: string, membershipId: string) {
-    return this.tx
-      .select({
-        ...courseCardFields,
-        isPrimary: instructorTable.isPrimary,
-        canEdit: instructorTable.canEdit,
-        lessonCount: buildLessonCountSql(),
-        enrolledCount: buildEnrolledCountSql(),
-      })
-      .from(instructorTable)
-      .innerJoin(
-        courseTable,
-        and(
-          eq(courseTable.tenantId, instructorTable.tenantId),
-          eq(courseTable.id, instructorTable.courseId),
-        ),
-      )
-      .where(
-        and(
-          eq(instructorTable.tenantId, tenantId),
-          eq(instructorTable.membershipId, membershipId),
-          isNull(instructorTable.effectiveEndDate),
-          isNull(courseTable.effectiveEndDate),
-        ),
-      )
-      .orderBy(asc(courseTable.title));
-  }
+  constructor(private readonly tx: AppTx) {}
 
   /** Paginated course datatable for admins and scoped instructors. */
   async listTenantCourses(tenantId: string, filter: CourseListFilter) {
@@ -197,7 +121,6 @@ export class CoursesRepository {
     const limit = filter.limit ?? 20;
     const searchPattern = filter.q ? `%${filter.q}%` : undefined;
 
-    // Build the WHERE condition based on the provided filters
     const whereCondition: SQL | undefined = and(
       eq(courseTable.tenantId, tenantId),
       isNull(courseTable.effectiveEndDate),
@@ -325,152 +248,6 @@ export class CoursesRepository {
       );
 
     return enrollmentRow ?? null;
-  }
-
-  /** Ordered lessons for a course; pass `publishedOnly = true` to hide drafts from students. */
-  lessons(tenantId: string, courseId: string, publishedOnly: boolean) {
-    return this.tx
-      .select({
-        id: lessonTable.id,
-        title: lessonTable.title,
-        description: lessonTable.description,
-        sortOrder: lessonTable.sortOrder,
-        status: lessonTable.status,
-        isPreview: lessonTable.isPreview,
-        estimatedMinutes: lessonTable.estimatedMinutes,
-      })
-      .from(lessonTable)
-      .where(
-        and(
-          eq(lessonTable.tenantId, tenantId),
-          eq(lessonTable.courseId, courseId),
-          isNull(lessonTable.effectiveEndDate),
-          publishedOnly ? eq(lessonTable.status, "PUBLISHED") : undefined,
-        ),
-      )
-      .orderBy(
-        asc(lessonTable.sortOrder),
-        asc(lessonTable.createdAt),
-        asc(lessonTable.id),
-      );
-  }
-
-  /** Single lesson within a course; pass `publishedOnly = true` to hide drafts from students. */
-  async lessonById(
-    tenantId: string,
-    courseId: string,
-    lessonId: string,
-    publishedOnly: boolean,
-  ) {
-    const [lessonRow] = await this.tx
-      .select({
-        id: lessonTable.id,
-        courseId: lessonTable.courseId,
-        title: lessonTable.title,
-        description: lessonTable.description,
-        sortOrder: lessonTable.sortOrder,
-        status: lessonTable.status,
-        isPreview: lessonTable.isPreview,
-        estimatedMinutes: lessonTable.estimatedMinutes,
-        createdAt: lessonTable.createdAt,
-        updatedAt: lessonTable.updatedAt,
-      })
-      .from(lessonTable)
-      .where(
-        and(
-          eq(lessonTable.tenantId, tenantId),
-          eq(lessonTable.courseId, courseId),
-          eq(lessonTable.id, lessonId),
-          isNull(lessonTable.effectiveEndDate),
-          publishedOnly ? eq(lessonTable.status, "PUBLISHED") : undefined,
-        ),
-      );
-
-    return lessonRow ?? null;
-  }
-
-  /** Full block payloads (content, URLs, config) for a single lesson. */
-  lessonBlocks(tenantId: string, lessonId: string) {
-    return this.tx
-      .select()
-      .from(blockTable)
-      .where(
-        and(
-          eq(blockTable.tenantId, tenantId),
-          eq(blockTable.lessonId, lessonId),
-          isNull(blockTable.effectiveEndDate),
-        ),
-      )
-      .orderBy(
-        asc(blockTable.sortOrder),
-        asc(blockTable.createdAt),
-        asc(blockTable.id),
-      );
-  }
-
-  /** Lightweight block outline metadata without content bodies or asset URLs. */
-  blockOutlines(tenantId: string, lessonIds: string[]) {
-    if (lessonIds.length === 0) return Promise.resolve([]);
-
-    return this.tx
-      .select({
-        id: blockTable.id,
-        lessonId: blockTable.lessonId,
-        blockType: blockTable.blockType,
-        title: blockTable.title,
-        sortOrder: blockTable.sortOrder,
-        isRequired: blockTable.isRequired,
-        durationSeconds: blockTable.durationSeconds,
-      })
-      .from(blockTable)
-      .where(
-        and(
-          eq(blockTable.tenantId, tenantId),
-          inArray(blockTable.lessonId, lessonIds),
-          isNull(blockTable.effectiveEndDate),
-        ),
-      )
-      .orderBy(
-        asc(blockTable.sortOrder),
-        asc(blockTable.createdAt),
-        asc(blockTable.id),
-      );
-  }
-
-  lessonProgress(tenantId: string, enrollmentId: string) {
-    return this.tx
-      .select({
-        lessonId: lessonProgressTable.lessonId,
-        status: lessonProgressTable.status,
-        progressPercent: lessonProgressTable.progressPercent,
-        completedBlocks: lessonProgressTable.completedBlocks,
-        requiredBlocks: lessonProgressTable.requiredBlocks,
-        timeSpentSeconds: lessonProgressTable.timeSpentSeconds,
-        completedAt: lessonProgressTable.completedAt,
-      })
-      .from(lessonProgressTable)
-      .where(
-        and(
-          eq(lessonProgressTable.tenantId, tenantId),
-          eq(lessonProgressTable.enrollmentId, enrollmentId),
-        ),
-      );
-  }
-
-  blockProgress(tenantId: string, enrollmentId: string) {
-    return this.tx
-      .select({
-        blockId: blockProgressTable.blockId,
-        status: blockProgressTable.status,
-        lastPositionSeconds: blockProgressTable.lastPositionSeconds,
-      })
-      .from(blockProgressTable)
-      .where(
-        and(
-          eq(blockProgressTable.tenantId, tenantId),
-          eq(blockProgressTable.enrollmentId, enrollmentId),
-        ),
-      );
   }
 
   async insertCourseTable(input: (typeof courseTable)["$inferInsert"]) {

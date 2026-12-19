@@ -14,13 +14,13 @@ export const listCoursesRoute = new Elysia({ name: "courses.list" })
   .get(
     "",
     ({ scope, set, tenantId, roles, query }) => {
-      const isAdmin = roles.some((role) => role.code === "ADMIN");
+      const isAdmin = roles.some((role:any) => role.code === "ADMIN");
       if (!isAdmin) {
         set.status = 403;
         return { message: "Forbidden" };
       }
 
-      return scope((tx) => coursesService(tx).listAllCourses(tenantId, query));
+      return scope((tx) => coursesService(tx).course.listAllCourses(tenantId, query));
     },
     {
       beforeHandle: can("courses.manage"),

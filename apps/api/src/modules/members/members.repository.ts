@@ -1,5 +1,6 @@
 import { and, asc, eq, ilike, isNull, or, sql } from "drizzle-orm";
-import type { Tx } from "@/db/app-client";
+import type { AppTx } from "@/db/app-client";
+
 import {
   tTenantInvitation,
   tTenantMemberProfile,
@@ -7,12 +8,13 @@ import {
   tTenantMembershipRole,
   tTenantRole,
 } from "@/db/schemas";
+
 import { user } from "@/db/schemas/auth";
 
-const m = tTenantMembership;
-const p = tTenantMemberProfile;
-const mr = tTenantMembershipRole;
-const r = tTenantRole;
+const membership = tTenantMembership;
+const memberProfile = tTenantMemberProfile;
+const membershipRole = tTenantMembershipRole;
+const tenantRole = tTenantRole;
 
 export type MemberFilter = {
   id?: string;
@@ -24,40 +26,40 @@ export type MemberFilter = {
 };
 
 export class MembersRepository {
-  constructor(private tx: Tx) {}
+  constructor(private tx: AppTx) {}
 
   /** The signed-in user's membership, roles and merged permissions (used by the session plugin). */
   async findContext(tenantId: string, userId: string) {
     const [member] = await this.tx
       .select({
-        id: m.id,
-        status: m.status,
-        joinedAt: m.joinedAt,
-        displayName: p.displayName,
-        phone: p.phone,
-        admissionNo: p.admissionNo,
+        id: membership.id,
+        status: membership.status,
+        joinedAt: membership.joinedAt,
+        displayName: memberProfile.displayName,
+        phone: memberProfile.phone,
+        admissionNo: memberProfile.admissionNo,
       })
-      .from(m)
-      .leftJoin(p, eq(p.membershipId, m.id))
+      .from(membership)
+      .leftJoin(memberProfile, eq(memberProfile.membershipId, membership.id))
       .where(
         and(
-          eq(m.tenantId, tenantId),
-          eq(m.userId, userId),
-          eq(m.status, "ACTIVE"),
-          isNull(m.effectiveEndDate),
+          eq(membership.tenantId, tenantId),
+          eq(membership.userId, userId),
+          eq(membership.status, "ACTIVE"),
+          isNull(membership.effectiveEndDate),
         ),
       );
     if (!member) return null;
 
     const roles = await this.tx
-      .select({ code: r.code, name: r.name, permissions: r.permissions })
-      .from(mr)
-      .innerJoin(r, eq(r.id, mr.roleId))
+      .select({ code: tenantRole.code, name: tenantRole.name, permissions: tenantRole.permissions })
+      .from(membershipRole)
+      .innerJoin(tenantRole, eq(tenantRole.id, membershipRole.roleId))
       .where(
         and(
-          eq(mr.membershipId, member.id),
-          isNull(mr.effectiveEndDate),
-          isNull(r.effectiveEndDate),
+          eq(membershipRole.membershipId, member.id),
+          isNull(membershipRole.effectiveEndDate),
+          isNull(tenantRole.effectiveEndDate),
         ),
       );
 
@@ -76,40 +78,40 @@ export class MembersRepository {
     const page = f.page ?? 1;
     const rows = await this.tx
       .select({
-        id: m.id,
-        userId: m.userId,
-        status: m.status,
-        joinedAt: m.joinedAt,
+        id: membership.id,
+        userId: membership.userId,
+        status: membership.status,
+        joinedAt: membership.joinedAt,
         email: user.email,
-        displayName: p.displayName,
-        phone: p.phone,
-        admissionNo: p.admissionNo,
+        displayName: memberProfile.displayName,
+        phone: memberProfile.phone,
+        admissionNo: memberProfile.admissionNo,
         roles: sql<
           string[]
-        >`coalesce(array_agg(distinct ${r.code}) filter (where ${r.code} is not null), '{}')`,
+        >`coalesce(array_agg(distinct ${tenantRole.code}) filter (where ${tenantRole.code} is not null), '{}')`,
       })
-      .from(m)
-      .innerJoin(user, eq(user.id, m.userId))
-      .leftJoin(p, eq(p.membershipId, m.id))
-      .leftJoin(mr, and(eq(mr.membershipId, m.id), isNull(mr.effectiveEndDate)))
-      .leftJoin(r, eq(r.id, mr.roleId))
+      .from(membership)
+      .innerJoin(user, eq(user.id, membership.userId))
+      .leftJoin(memberProfile, eq(memberProfile.membershipId, membership.id))
+      .leftJoin(membershipRole, and(eq(membershipRole.membershipId, membership.id), isNull(membershipRole.effectiveEndDate)))
+      .leftJoin(tenantRole, eq(tenantRole.id, membershipRole.roleId))
       .where(
         and(
-          eq(m.tenantId, tenantId),
-          isNull(m.effectiveEndDate),
-          f.id ? eq(m.id, f.id) : undefined,
-          f.status ? eq(m.status, f.status) : undefined,
+          eq(membership.tenantId, tenantId),
+          isNull(membership.effectiveEndDate),
+          f.id ? eq(membership.id, f.id) : undefined,
+          f.status ? eq(membership.status, f.status) : undefined,
           f.q
             ? or(
-                ilike(p.displayName, `%${f.q}%`),
+                ilike(memberProfile.displayName, `%${f.q}%`),
                 ilike(user.email, `%${f.q}%`),
               )
             : undefined,
         ),
       )
-      .groupBy(m.id, user.email, p.id)
-      .having(f.role ? sql`bool_or(${r.code} = ${f.role})` : undefined)
-      .orderBy(asc(p.displayName), asc(m.joinedAt))
+      .groupBy(membership.id, user.email, memberProfile.id)
+      .having(f.role ? sql`bool_or(${tenantRole.code} = ${f.role})` : undefined)
+      .orderBy(asc(memberProfile.displayName), asc(membership.joinedAt))
       .limit(limit + 1)
       .offset((page - 1) * limit);
 
@@ -126,16 +128,16 @@ export class MembersRepository {
   roles(tenantId: string) {
     return this.tx
       .select({
-        id: r.id,
-        code: r.code,
-        name: r.name,
-        description: r.description,
-        isSystem: r.isSystem,
-        permissions: r.permissions,
+        id: tenantRole.id,
+        code: tenantRole.code,
+        name: tenantRole.name,
+        description: tenantRole.description,
+        isSystem: tenantRole.isSystem,
+        permissions: tenantRole.permissions,
       })
-      .from(r)
-      .where(and(eq(r.tenantId, tenantId), isNull(r.effectiveEndDate)))
-      .orderBy(asc(r.code));
+      .from(tenantRole)
+      .where(and(eq(tenantRole.tenantId, tenantId), isNull(tenantRole.effectiveEndDate)))
+      .orderBy(asc(tenantRole.code));
   }
 
   invitations(tenantId: string) {

@@ -1,8 +1,10 @@
 import { auth } from "@/lib/auth";
 import { sql } from "drizzle-orm";
+
 import { Elysia, status } from "elysia";
-import { appDb, withTenant, type AppTx } from "@/db/app-client";
 import { setAttributes } from "@elysiajs/opentelemetry";
+
+import { appDb, withTenant, type AppTx } from "@/db/app-client";
 import { MembersRepository } from "@/modules/members/members.repository";
 
 /**
