@@ -148,9 +148,7 @@ function RouteComponent() {
       {/* Header + Primary Invite Triggers (Modal / Sheet triggers keep the table high above the fold) */}
       <header className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">
-            Invite Members
-          </h1>
+          <h1 className="text-3xl tracking-tight">Invite Members</h1>
           <p className="text-sm text-muted-foreground">
             Manage workspace invitations, bulk Excel imports, and onboarding
             status

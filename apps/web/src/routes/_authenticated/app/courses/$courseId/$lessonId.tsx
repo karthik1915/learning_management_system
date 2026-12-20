@@ -13,6 +13,7 @@ import { Badge } from '#/components/ui/badge.tsx'
 import { Button, buttonVariants } from '#/components/ui/button.tsx'
 import { Skeleton } from '#/components/ui/skeleton.tsx'
 import { courseQueries } from '#/queries/courses.ts'
+import { RenderBlockContent } from '#/components/dashboard/courses/render-block-content'
 
 export const Route = createFileRoute(
   '/_authenticated/app/courses/$courseId/$lessonId',
@@ -56,7 +57,7 @@ function LessonDetailPage() {
     return <LessonDetailSkeleton />
   }
 
-  if (status === 'error' || !data) {
+  if (status === 'error') {
     return (
       <div className="space-y-3 rounded-2xl border border-destructive/30 bg-card p-6">
         <p className="text-sm font-medium text-destructive">
@@ -113,7 +114,7 @@ function LessonDetailPage() {
   }
 
   return (
-    <article className="space-y-6">
+    <article className="space-y-2">
       {/* Top Navigation & Edit Action */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Link
@@ -134,7 +135,7 @@ function LessonDetailPage() {
           )}
           {viewer.canEdit && (
             <Link
-              className={buttonVariants({ variant: 'outline', size: 'sm' })}
+              className={buttonVariants({ variant: 'secondary', size: 'sm' })}
               to="/app/courses/$courseId/edit"
               params={{ courseId }}
               search={{ lessonId }}
@@ -146,99 +147,88 @@ function LessonDetailPage() {
         </div>
       </div>
 
-      {/* Lesson Header */}
-      <header className="space-y-2 border-b border-border pb-5">
-        <div className="flex items-center gap-2">
-          <span className="rounded-md bg-muted px-2 py-0.5 font-mono text-xs font-medium text-muted-foreground">
-            Lesson {lesson.sortOrder}
-          </span>
-          {isCompleted && (
-            <Badge
-              variant="secondary"
-              className="gap-1 border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-            >
-              <CheckCircle2 className="size-3" />
-              Completed
-            </Badge>
-          )}
-        </div>
-
-        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
-          {lesson.title}
-        </h1>
-
-        {lesson.description && (
-          <p className="text-sm leading-relaxed text-muted-foreground">
-            {lesson.description}
-          </p>
-        )}
-      </header>
-
-      {/* Lesson Body / Blocks */}
-      {lesson.locked ? (
-        <div className="space-y-2 rounded-2xl border border-border bg-card p-6">
-          <div className="flex items-center gap-2 text-sm font-semibold">
-            <Lock className="size-4 text-muted-foreground" />
-            Lesson Locked
+      <div className="flex min-h-full flex-col gap-6">
+        {/* Lesson Header */}
+        <header className="space-y-2 border-b border-border pb-2">
+          <div className="flex items-center gap-2">
+            {isCompleted && (
+              <Badge
+                variant="secondary"
+                className="gap-1 border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+              >
+                <CheckCircle2 className="size-3" />
+                Completed
+              </Badge>
+            )}
           </div>
-          <p className="text-sm text-muted-foreground">
-            Complete previous required lessons to unlock this content.
-          </p>
-        </div>
-      ) : sortedBlocks.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-border bg-card/60 p-8 text-center text-sm text-muted-foreground">
-          No blocks in this lesson yet.
-        </div>
-      ) : (
-        <ol className="space-y-4">
-          {sortedBlocks.map((block) => (
-            <li
-              key={block.id}
-              className="space-y-2.5 rounded-2xl border border-border bg-card p-5 shadow-2xs"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-sm font-semibold">
-                  {block.title ?? `${block.blockType} Block ${block.sortOrder}`}
-                </span>
-                <Badge variant="outline" className="font-mono text-[11px]">
-                  {block.blockType}
-                </Badge>
-              </div>
-              {/* Render block content/url/media based on block.blockType */}
-            </li>
-          ))}
-        </ol>
-      )}
 
-      {/* Always-Rendered Previous & Next Completion Actions */}
-      <nav
-        aria-label="Lesson progression"
-        className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card p-4 sm:px-5"
-      >
-        <Button
-          type="button"
-          variant="outline"
-          disabled={!prevLesson}
-          onClick={() => {
-            if (!prevLesson) return
-            void handleCompleteAndNavigate(prevLesson.id)
-          }}
-        >
-          <ChevronLeft className="mr-1.5 size-4" />
-          Previous
-        </Button>
+          <h1 className="text-4xl tracking-tight">{lesson.title}</h1>
 
-        <Button
-          type="button"
-          variant="default"
-          onClick={() => {
-            void handleCompleteAndNavigate(nextLesson ? nextLesson.id : null)
-          }}
+          {lesson.description && (
+            <p className="text-sm leading-relaxed text-muted-foreground">
+              {lesson.description}
+            </p>
+          )}
+        </header>
+
+        {/* Lesson Body / Blocks */}
+        {lesson.locked ? (
+          <div className="space-y-2 rounded-2xl border border-border bg-card p-6">
+            <div className="flex items-center gap-2 text-sm font-semibold">
+              <Lock className="size-4 text-muted-foreground" />
+              Lesson Locked
+            </div>
+            <p className="text-sm text-muted-foreground">
+              Complete previous required lessons to unlock this content.
+            </p>
+          </div>
+        ) : sortedBlocks.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-border bg-card/60 p-8 text-center text-sm text-muted-foreground">
+            No blocks in this lesson yet.
+          </div>
+        ) : (
+          <ol className="space-y-4">
+            {sortedBlocks.map((block) => (
+              <li key={block.id}>
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="text-3xl mb-2">{block.title}</h2>
+                </div>
+                <RenderBlockContent block={block} />
+              </li>
+            ))}
+          </ol>
+        )}
+
+        {/* Always-Rendered Previous & Next Completion Actions */}
+        <nav
+          aria-label="Lesson progression"
+          className="mt-auto flex flex-wrap items-center justify-end gap-3 rounded-2xl border border-border bg-card p-4 sm:px-5"
         >
-          <span>{nextLesson ? 'Next' : 'Finish Module'}</span>
-          <ChevronRight className="ml-1.5 size-4" />
-        </Button>
-      </nav>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={!prevLesson}
+            onClick={() => {
+              if (!prevLesson) return
+              void handleCompleteAndNavigate(prevLesson.id)
+            }}
+          >
+            <ChevronLeft className="mr-1.5 size-4" />
+            Previous
+          </Button>
+
+          <Button
+            type="button"
+            variant="default"
+            onClick={() => {
+              void handleCompleteAndNavigate(nextLesson ? nextLesson.id : null)
+            }}
+          >
+            <span>{nextLesson ? 'Next' : 'Finish Module'}</span>
+            <ChevronRight className="ml-1.5 size-4" />
+          </Button>
+        </nav>
+      </div>
     </article>
   )
 }

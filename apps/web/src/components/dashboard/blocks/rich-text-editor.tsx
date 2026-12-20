@@ -119,16 +119,12 @@ export function EditorX({ value, onChange, initialMarkdown }: EditorXProps) {
         dependencies: [
           RichTextExtension,
           FormatStateExtension,
-          HistoryExtension,
           TabIndentationExtension,
           ListExtension,
           LinkExtension,
           CheckListExtension,
-          HashtagExtension,
           TableExtension,
           HorizontalRuleExtension,
-          ClearEditorExtension,
-          ClipboardDOMImportExtension,
           CodeExtension,
         ],
         $initialEditorState: () => {

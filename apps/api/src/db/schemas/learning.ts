@@ -394,3 +394,127 @@ export const tCourseBlockProgress = learningSchema.table(
     ),
   ],
 );
+
+export type QuizType = "LESSON" | "DAILY_CHALLENGE" | "PRACTICE";
+
+export type QuizOptionsMap = {
+  option1: string;
+  option2: string;
+  option3: string;
+  option4: string;
+};
+
+export type QuizOptionKey = keyof QuizOptionsMap;
+
+export type QuizMetadata = {
+  scheduledDate?: string; // e.g. "2026-12-19" for DAILY_CHALLENGE
+  difficulty?: "EASY" | "MEDIUM" | "HARD";
+  tags?: string[];
+  [key: string]: unknown;
+};
+
+export const courseQuizTable = learningSchema.table(
+  "t_course_quiz",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    tenantId: uuid("tenant_id").notNull(),
+
+    quizType: text("quiz_type")
+      .$type<QuizType>()
+      .default("LESSON")
+      .notNull(),
+
+    courseId: uuid("course_id"),
+    lessonId: uuid("lesson_id"),
+
+    title: text("title").notNull(),
+    question: text("question").notNull(),
+
+    options: jsonb("options").$type<QuizOptionsMap>().notNull(),
+    correctOption: text("correct_option").$type<QuizOptionKey>().notNull(),
+
+    hint: text("hint"),
+
+    metadata: jsonb("metadata")
+      .$type<QuizMetadata>()
+      .default({})
+      .notNull(),
+
+    createdBy: uuid("created_by"),
+
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+
+    effectiveEndDate: timestamp("effective_end_date", {
+      withTimezone: true,
+    }),
+  },
+  (table) => [
+    index("idx_course_quiz_tenant_lesson").on(
+      table.tenantId,
+      table.courseId,
+      table.lessonId,
+    ),
+    index("idx_course_quiz_tenant_type").on(
+      table.tenantId,
+      table.quizType,
+    ),
+  ],
+)
+
+
+export const courseQuizAttemptsTable = learningSchema.table(
+  "t_course_quiz_attempts",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+
+    tenantId: uuid("tenant_id").notNull(),
+
+    quizId: uuid("quiz_id")
+      .notNull()
+      .references(() => courseQuizTable.id, {
+        onDelete: "restrict",
+      }),
+
+    membershipId: uuid("membership_id").notNull(),
+
+    selectedOption: text("selected_option")
+      .$type<QuizOptionKey>()
+      .notNull(),
+
+    isCorrect: boolean("is_correct").notNull(),
+
+    questionSnapshot: jsonb("question_snapshot")
+      .$type<{
+        question: string
+        options: QuizOptionsMap
+        correctOption: QuizOptionKey
+      }>()
+      .notNull(),
+
+    submittedAt: timestamp("submitted_at", {
+      withTimezone: true,
+    })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    index("idx_quiz_attempts_member_quiz_time").on(
+      table.tenantId,
+      table.membershipId,
+      table.quizId,
+      table.submittedAt,
+    ),
+
+    index("idx_quiz_attempts_tenant_quiz_time").on(
+      table.tenantId,
+      table.quizId,
+      table.submittedAt,
+    ),
+  ],
+)

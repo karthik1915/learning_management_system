@@ -1,7 +1,7 @@
 import { DataTable } from '..'
 import { coursesColumn } from './column'
 
-import { Member } from '@lms/types/users'
+import type { Member } from '@lms/types/users'
 import { Input } from '#/components/ui/input.tsx'
 
 export const MembersTable = ({ data }: { data: Member[] }) => {

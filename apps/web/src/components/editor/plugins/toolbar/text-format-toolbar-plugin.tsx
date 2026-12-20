@@ -181,6 +181,7 @@ function FormatToggleGroup({
   const [editor] = useLexicalComposerContext()
   const formats = useFormatStateValue('formats')
   const isEditable = useLexicalEditable()
+
   return (
     <ToggleGroup
       multiple

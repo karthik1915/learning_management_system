@@ -3,6 +3,7 @@ import { cn } from '#/lib/utils'
 import { Search } from './search'
 import { UserMenu } from './user-menu'
 import { Icon } from '@iconify-icon/react'
+import { NotificationsTrigger } from './notifications'
 
 const Topbar = () => {
   const { me, meNav } = useRouteContext({ from: '/_authenticated/app' })
@@ -55,6 +56,7 @@ const Topbar = () => {
 
       <div className="flex items-center gap-4">
         <Search />
+        <NotificationsTrigger />
         <UserMenu
           user={{
             name,

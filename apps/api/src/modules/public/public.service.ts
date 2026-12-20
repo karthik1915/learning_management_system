@@ -27,8 +27,6 @@ export class PublicService {
   }): Promise<ResolvedNavSection[]> {
     const rows = await this.repo.findActiveNavRoutesByTenant(params.tenantId);
 
-    console.log(rows);
-
     // Tenant-specific rows override global defaults sharing the same `key`
     const byKey = new Map<string, NavRouteRow>();
     for (const row of rows) {

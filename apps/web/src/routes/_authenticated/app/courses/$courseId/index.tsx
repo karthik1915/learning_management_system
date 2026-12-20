@@ -40,7 +40,7 @@ function RouteComponent() {
 
   if (status === 'pending') return <CourseDetailSkeleton />
 
-  if (status === 'error' || !data) {
+  if (status === 'error') {
     return (
       <div className="rounded-2xl border border-destructive/30 bg-card p-6 text-sm text-destructive">
         Failed to load course details.
@@ -131,7 +131,7 @@ function RouteComponent() {
           <h2 className="mb-3 text-base font-semibold tracking-tight">
             About This Course
           </h2>
-          <div className="whitespace-pre-wrap break-words text-sm leading-relaxed text-muted-foreground">
+          <div className="whitespace-pre-wrap wrap-break-word text-sm leading-relaxed text-muted-foreground">
             {course.description}
           </div>
         </section>

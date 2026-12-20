@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
+
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Pencil } from 'lucide-react'
 import type {
@@ -6,6 +7,7 @@ import type {
   LessonBlockType,
   ResourceProvider,
 } from '@lms/types/courses'
+
 import { clientFetch } from '@/lib/api.client'
 import { courseKeys } from '#/queries/courses'
 import { useRightSheet } from '#/context/right-sheet.tsx'
@@ -27,7 +29,11 @@ import {
 } from '#/components/ui/native-select.tsx'
 import { Textarea } from '#/components/ui/textarea.tsx'
 import { toast } from '#/components/ui/toast.tsx'
+
+import Markdown from 'react-markdown'
+import remarkGfm from 'remark-gfm'
 import { EditorX } from '#/components/dashboard/blocks/rich-text-editor'
+import { RenderQuizEdit } from '#/components/dashboard/courses/render-quiz-edit'
 
 export type UpdateLessonBlockPatch = Partial<{
   blockType: LessonBlockType
@@ -44,7 +50,7 @@ export type UpdateLessonBlockPatch = Partial<{
   isRequired: boolean
 }>
 
-type BlockFormDraft = {
+export type BlockFormDraft = {
   blockType: LessonBlockType
   title: string
   isRequired: boolean
@@ -248,31 +254,6 @@ function LinkBlockFields({ blockId, draft, onChange }: BlockFieldsProps) {
   )
 }
 
-function ReferenceBlockFields({ blockId, draft, onChange }: BlockFieldsProps) {
-  return (
-    <div className="space-y-3">
-      <Field>
-        <FieldLabel htmlFor={`block-ref-${blockId}`}>
-          {draft.blockType === 'CODING' ? 'Problem Reference ID' : 'Quiz ID'}
-        </FieldLabel>
-        <Input
-          id={`block-ref-${blockId}`}
-          value={draft.refId}
-          onChange={(e) => onChange('refId', e.target.value)}
-          placeholder="Enter linked record ID"
-        />
-      </Field>
-
-      <Card className="border-dashed">
-        <CardContent className="pt-4 text-xs text-muted-foreground">
-          {draft.blockType} blocks reference external records (
-          {draft.refId || 'unlinked'}).
-        </CardContent>
-      </Card>
-    </div>
-  )
-}
-
 function BlockFieldsByType({ blockId, draft, onChange }: BlockFieldsProps) {
   switch (draft.blockType) {
     case 'TEXT':
@@ -298,11 +279,7 @@ function BlockFieldsByType({ blockId, draft, onChange }: BlockFieldsProps) {
     case 'CODING':
     case 'QUIZ':
       return (
-        <ReferenceBlockFields
-          blockId={blockId}
-          draft={draft}
-          onChange={onChange}
-        />
+        <RenderQuizEdit blockId={blockId} draft={draft} onChange={onChange} />
       )
   }
 }
@@ -526,9 +503,9 @@ function BlockSheetEditor({
 function BlockPreviewContent({ block }: { block: CourseLessonBlockDetail }) {
   if (block.blockType === 'TEXT') {
     return block.bodyMarkdown?.trim() ? (
-      <p className="line-clamp-4 whitespace-pre-wrap text-sm text-muted-foreground">
-        {block.bodyMarkdown}
-      </p>
+      <div className="prose prose-sm dark:prose-invert max-w-none line-clamp-6 text-muted-foreground prose-headings:my-1 prose-p:my-1 prose-pre:my-2">
+        <Markdown remarkPlugins={[remarkGfm]}>{block.bodyMarkdown}</Markdown>
+      </div>
     ) : (
       <p className="text-sm italic text-muted-foreground">
         No content yet. Click Edit to add markdown content.
@@ -585,7 +562,7 @@ export function RenderBlockEdit({
 
   return (
     <Card className="mb-4">
-      <CardHeader className="flex flex-row items-center justify-between gap-3 py-3">
+      <CardHeader className="flex flex-row items-center justify-between gap-3 ">
         <div className="flex min-w-0 items-center gap-2">
           <Badge variant="secondary">{block.blockType}</Badge>
           <CardTitle className="truncate text-sm font-medium">

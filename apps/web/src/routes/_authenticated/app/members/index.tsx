@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { createFileRoute, Link } from '@tanstack/react-router'
+
 import {
   ArrowRight,
   BookOpen,
@@ -11,10 +12,10 @@ import {
   Users3,
 } from '@keyline-icons/react'
 
-import { MembersTable } from '#/components/dashboard/data-table/members/index.tsx'
-import { Button, buttonVariants } from '#/components/ui/button.tsx'
 import { cn } from '#/lib/utils'
 import { memberQueries } from '#/queries/members.ts'
+import { Button, buttonVariants } from '#/components/ui/button.tsx'
+import { MembersTable } from '#/components/dashboard/data-table/members/index.tsx'
 
 export const Route = createFileRoute('/_authenticated/app/members/')({
   component: RouteComponent,
@@ -181,9 +182,7 @@ function RouteComponent() {
         className="flex flex-wrap items-center justify-between gap-4"
       >
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">
-            Academy Members
-          </h1>
+          <h1 className="text-3xl tracking-tight">Academy Members</h1>
           <p className="text-sm text-muted-foreground">
             View workspace members, filter by role or status, and export rosters
           </p>
