@@ -218,7 +218,7 @@ function RouteComponent() {
       {/* Vertical Stack: Search -> Filters -> Table */}
       <div className="mt-4 flex flex-col gap-4">
         <main id="members-main" className="min-w-0">
-          <MembersTable data={membersData.data} />
+          <MembersTable />
         </main>
       </div>
     </section>

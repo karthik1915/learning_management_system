@@ -5,11 +5,33 @@ import { CoursesTable } from '#/components/dashboard/data-table/courses/index.ts
 import { courseQueries } from '#/queries/courses.ts'
 import AddCourse from '#/components/dashboard/dialogs/add-course.tsx'
 
+import { AdminCoursesPage } from './-pages/admin'
+import { StudentCoursesPage } from './-pages/student'
+import { InstructorCoursesPage } from './-pages/instructor'
+
 export const Route = createFileRoute('/_authenticated/app/courses/')({
   component: RouteComponent,
+
+  beforeLoad: ({ context }) => {
+    return {
+      // checks if the viewer is student or not
+      isStudent: context.me.roles.some((role) => role.code === 'STUDENT'),
+      isInstructor: context.me.roles.some((role) => role.code === 'INSTRUCTOR'),
+    }
+  },
 })
 
 function RouteComponent() {
+  const { isStudent, isInstructor } = Route.useRouteContext()
+
+  if (isStudent) {
+    return <StudentCoursesPage />
+  } else if (isInstructor) {
+    return <InstructorCoursesPage />
+  } else {
+    return <AdminCoursesPage />
+  }
+
   const { data: CourseListData, status } = useQuery(courseQueries.list())
 
   if (status === 'pending') return <div>Loading...</div>

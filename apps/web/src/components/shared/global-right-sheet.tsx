@@ -6,11 +6,13 @@ import {
   SheetTitle,
 } from '@/components/ui/sheet'
 import { cn } from '#/lib/utils'
+
 import {
   rightSheetActions,
   useRightSheetSelector,
-  type RightSheetSize,
 } from '#/context/right-sheet.tsx'
+
+import type { RightSheetSize } from '#/context/right-sheet.tsx'
 
 const SIZE_CLASSES: Record<RightSheetSize, string> = {
   sm: 'data-[side=right]:sm:max-w-md',

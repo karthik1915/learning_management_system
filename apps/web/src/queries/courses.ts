@@ -1,15 +1,14 @@
-import {
-  mutationOptions,
-  queryOptions,
-  type QueryClient,
-} from '@tanstack/react-query'
-import { clientFetch, type QueryParamValue } from '@/lib/api.client'
+import { clientFetch } from '@/lib/api.client'
+import type { QueryClient } from '@tanstack/react-query'
+import { mutationOptions, queryOptions } from '@tanstack/react-query'
 
 import type {
-  CourseDetailResponse,
-  CourseLessonDetailResponse,
-  CourseLessonsResponse,
   CourseListResponse,
+  CourseDetailResponse,
+  CourseLessonsResponse,
+  CourseLessonDetailResponse,
+  CourseEnrollmentParams,
+  CourseEnrollmentsResponse,
 } from '@lms/types/courses'
 import { toast } from '#/components/ui/toast.tsx'
 
@@ -23,6 +22,8 @@ const ALLOWED_KEYS = new Set([
   'page',
   'limit',
 ])
+
+const ENROLLMENT_ALLOWED_KEYS = new Set(['q', 'status', 'page', 'limit'])
 
 export type CreateDraftCourseInput = {
   title: string
@@ -48,30 +49,73 @@ export function toCourseQueryParams(
   return normalized
 }
 
+export function toEnrollmentQueryParams(
+  params: CourseEnrollmentParams = {},
+): Record<string, string> {
+  const normalized: Record<string, string> = {}
+
+  for (const [key, raw] of Object.entries(params)) {
+    if (!ENROLLMENT_ALLOWED_KEYS.has(key) || raw === undefined) continue
+    const trimmed = raw.trim()
+    if (trimmed !== '') {
+      normalized[key] = trimmed
+    }
+  }
+
+  return normalized
+}
+
 export const courseKeys = {
   all: ['courses'] as const,
+
   lists: () => [...courseKeys.all, 'list'] as const,
-  list: (params: Record<string, string> = {}) =>
-    [...courseKeys.lists(), toCourseQueryParams(params)] as const,
+  list: (params: CourseListParams = {}) =>
+    [...courseKeys.lists(), 'all', toCourseQueryParams(params)] as const,
+  myLists: () => [...courseKeys.all, 'enrollments'] as const,
+
+  myCourses: (params: CourseListParams = {}) =>
+    [...courseKeys.myLists(), toCourseQueryParams(params)] as const,
+
   details: () => [...courseKeys.all, 'detail'] as const,
   detail: (id: string) => [...courseKeys.details(), id] as const,
+
   lessonLists: () => [...courseKeys.all, 'lessons'] as const,
   lessons: (courseId: string) =>
     [...courseKeys.lessonLists(), courseId] as const,
   lessonSingle: () => [...courseKeys.all, 'lesson'] as const,
   lesson: (courseId: string, lessonId: string) =>
     [...courseKeys.lessonSingle(), courseId, lessonId] as const,
+
+  enrollmentLists: () => [...courseKeys.all, 'course-enrollments'] as const,
+  enrollments: (courseId: string, params: CourseEnrollmentParams = {}) =>
+    [
+      ...courseKeys.enrollmentLists(),
+      courseId,
+      toEnrollmentQueryParams(params),
+    ] as const,
 }
 
 export const courseQueries = {
-  // List all the courses available
+  // List my courses
+  myCourses: (params: CourseListParams = {}) => {
+    const query = toCourseQueryParams(params)
+    return queryOptions({
+      queryKey: courseKeys.myCourses(query),
+      queryFn: () =>
+        clientFetch<CourseListResponse>('/api/v1/me/courses', {
+          query: query,
+        }),
+    })
+  },
+
+  // List all courses available in the tenant
   list: (params: CourseListParams = {}) => {
     const query = toCourseQueryParams(params)
     return queryOptions({
       queryKey: courseKeys.list(query),
       queryFn: () =>
         clientFetch<CourseListResponse>('/api/v1/courses', {
-          query: query as Record<string, QueryParamValue>,
+          query: query,
         }),
     })
   },
@@ -107,6 +151,20 @@ export const courseQueries = {
       enabled: Boolean(courseId) && Boolean(lessonId),
       staleTime: 30_000,
     }),
+
+  enrollments: (courseId: string, params: CourseEnrollmentParams = {}) => {
+    const query = toEnrollmentQueryParams(params)
+    return queryOptions({
+      queryKey: courseKeys.enrollments(courseId, query),
+      queryFn: () =>
+        clientFetch<CourseEnrollmentsResponse>(
+          `/api/v1/courses/${courseId}/enrollments`,
+          { query },
+        ),
+      enabled: Boolean(courseId),
+      staleTime: 15_000,
+    })
+  },
 }
 
 export const courseMutations = {

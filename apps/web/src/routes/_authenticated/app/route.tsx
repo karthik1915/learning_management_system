@@ -9,7 +9,7 @@ export const Route = createFileRoute('/_authenticated/app')({
 
 function RouteComponent() {
   return (
-    <div className="flex h-[100dvh] flex-col overflow-hidden">
+    <div className="flex h-dvh flex-col overflow-hidden">
       <Topbar />
       <Sidebar>
         <Outlet />

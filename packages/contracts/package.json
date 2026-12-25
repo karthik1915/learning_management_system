@@ -1,0 +1,14 @@
+{
+  "name": "@lms/contracts",
+  "version": "0.0.1",
+  "private": true,
+  "devDependencies": {
+    "typescript": "^5.7.0"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  },
+  "exports":{
+    ".": "./src/index.ts"
+  }
+}

@@ -43,53 +43,18 @@ export class CoursesService {
   }
 
   /** /me/courses: strictly the caller's own courses, as a student and/or as an instructor. */
-  async mine(v: Viewer) {
-    const [enrolled, taught] = await Promise.all([
-      this.repo.enrolledCourses(v.tenantId, v.membershipId),
-      this.repo.taughtCourses(v.tenantId, v.membershipId),
-    ]);
-    return [
-      ...taught.map(
-        ({ isPrimary, canEdit, lessonCount, enrolledCount, ...course }) => ({
-          relation: "INSTRUCTOR" as const,
-          course,
-          teaching: { isPrimary, canEdit, lessonCount, enrolledCount },
-        }),
-      ),
-      ...enrolled.map(
-        ({
-          enrollmentId,
-          enrollmentStatus,
-          enrolledAt,
-          dueDate,
-          lastAccessedAt,
-          completedAt,
-          progressPercent,
-          completedLessons,
-          totalLessons,
-          ...course
-        }) => ({
-          relation: "STUDENT" as const,
-          course,
-          enrollment: {
-            id: enrollmentId,
-            status: enrollmentStatus,
-            enrolledAt,
-            dueDate,
-            lastAccessedAt,
-            completedAt,
-            progressPercent,
-            completedLessons,
-            totalLessons,
-          },
-        }),
-      ),
-    ];
+  async myCourses(v: Viewer) {
+    const enrollments = await this.repo.listActiveEnrollments(
+      v.tenantId,
+      v.membershipId,
+    );
+
+    return enrollments;
   }
 
   /** /courses datatable. Admin sees every course; an instructor only the courses they teach. */
   list(v: Viewer, filter: CourseListFilter) {
-    return this.repo.list(v.tenantId, {
+    return this.repo.listTenantCourses(v.tenantId, {
       ...filter,
     });
   }

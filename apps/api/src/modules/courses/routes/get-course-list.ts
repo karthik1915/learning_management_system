@@ -7,6 +7,7 @@ import { coursesService } from "../services";
 
 /**
  *  GET - /courses
+ *  Admin-only
  *  Used to get the list of courses for datatable.
  */
 export const listCoursesRoute = new Elysia({ name: "courses.list" })

@@ -84,31 +84,76 @@ export function buildEnrolledCountSql() {
     where enrollment_row.course_id = ${OUTER_COURSE_ID}
       and enrollment_row.effective_end_date is null
   )`;
-}
 
-export function buildInstructorsSql() {
+}export function buildInstructorsSql(limit = 4) {
   return sql<
     {
-      membershipId: string;
+      id: string;
       displayName: string | null;
+      avatarUrl: string | null;
       isPrimary: boolean;
       canEdit: boolean;
     }[]
   >`coalesce((
     select json_agg(
       json_build_object(
-        'membershipId', course_instructor.membership_id,
-        'displayName', member_profile.display_name,
-        'isPrimary', course_instructor.is_primary,
-        'canEdit', course_instructor.can_edit
+        'id', preview.membership_id,
+        'displayName', preview.display_name,
+        'avatarUrl', preview.avatar_url,
+        'isPrimary', preview.is_primary,
+        'canEdit', preview.can_edit
       )
-      order by course_instructor.is_primary desc, member_profile.display_name
+      order by preview.is_primary desc, preview.display_name
     )
-    from learning.t_course_instructor course_instructor
-    left join tenant.t_tenant_member_profile member_profile
-      on member_profile.membership_id = course_instructor.membership_id
-    where course_instructor.course_id = ${OUTER_COURSE_ID}
-      and course_instructor.effective_end_date is null
+    from (
+      select
+        course_instructor.membership_id,
+        member_profile.display_name,
+        member_profile.avatar_url,
+        course_instructor.is_primary,
+        course_instructor.can_edit
+      from learning.t_course_instructor course_instructor
+      left join tenant.t_tenant_member_profile member_profile
+        on member_profile.membership_id = course_instructor.membership_id
+      where course_instructor.course_id = ${OUTER_COURSE_ID}
+        and course_instructor.effective_end_date is null
+      order by course_instructor.is_primary desc, member_profile.display_name
+      limit ${limit}
+    ) preview
+  ), '[]'::json)`;
+}
+
+
+export function buildEnrolledPreviewSql(limit = 4) {
+  return sql<
+    {
+      id: string;
+      displayName: string | null;
+      avatarUrl: string | null;
+    }[]
+  >`coalesce((
+    select json_agg(
+      json_build_object(
+        'id', preview.membership_id,
+        'displayName', preview.display_name,
+        'avatarUrl', preview.avatar_url
+      )
+      order by preview.enrolled_at desc, preview.display_name
+    )
+    from (
+      select
+        enrollment.membership_id,
+        member_profile.display_name,
+        member_profile.avatar_url,
+        enrollment.enrolled_at
+      from learning.t_course_enrollment enrollment
+      left join tenant.t_tenant_member_profile member_profile
+        on member_profile.membership_id = enrollment.membership_id
+      where enrollment.course_id = ${OUTER_COURSE_ID}
+        and enrollment.effective_end_date is null
+      order by enrollment.enrolled_at desc, member_profile.display_name
+      limit ${limit}
+    ) preview
   ), '[]'::json)`;
 }
 
@@ -146,9 +191,15 @@ export class CoursesRepository {
           publishedAt: courseTable.publishedAt,
           createdAt: courseTable.createdAt,
           updatedAt: courseTable.updatedAt,
+
+          // returns lesson count
           lessonCount: buildLessonCountSql(),
+          // returns total enrollment count for a lesson
           enrolledCount: buildEnrolledCountSql(),
-          instructors: buildInstructorsSql(),
+          // returns an obj with name and avatar_url for preview
+          enrolledPreview: buildEnrolledPreviewSql(4),
+          // returns an obj with name and avatar_url for preview
+          instructors: buildInstructorsSql(4),
         })
         .from(courseTable)
         .where(whereCondition)
@@ -219,10 +270,55 @@ export class CoursesRepository {
     return linkRow ?? null;
   }
 
+  async listActiveEnrollments(tenantId: string, membershipId: string) {
+    return this.tx
+      .select({
+        enrollmentId: enrollmentTable.id,
+        enrollmentStatus: enrollmentTable.status,
+
+        // Dates
+        enrolledAt: enrollmentTable.enrolledAt,
+        dueDate: enrollmentTable.dueDate,
+        startedAt: enrollmentTable.startedAt,
+        lastAccessedAt: enrollmentTable.lastAccessedAt,
+        completedAt: enrollmentTable.completedAt,
+
+        // Meta data
+        progressPercent: enrollmentTable.progressPercent,
+        completedLessons: enrollmentTable.completedLessons,
+        totalLessons: enrollmentTable.totalLessons,
+
+        // Course fields
+        course: {
+          title: courseTable.title,
+          slug: courseTable.slug,
+          description: courseTable.description,
+          status: courseTable.status,
+          thumbnail_url: courseTable.thumbnailUrl,
+          updated_at: courseTable.updatedAt,
+        }
+      })
+      .from(enrollmentTable)
+      .innerJoin(
+          courseTable,
+          and(
+            eq(courseTable.id, enrollmentTable.courseId),
+            eq(courseTable.tenantId, enrollmentTable.tenantId),
+          ),
+        )
+      .where(
+        and(
+          eq(enrollmentTable.tenantId, tenantId),
+          eq(enrollmentTable.membershipId, membershipId),
+          isNull(enrollmentTable.effectiveEndDate),
+        ),
+      );
+  }
+
   async activeEnrollment(
     tenantId: string,
-    courseId: string,
     membershipId: string,
+    courseId: string,
   ) {
     const [enrollmentRow] = await this.tx
       .select({
@@ -241,14 +337,16 @@ export class CoursesRepository {
       .where(
         and(
           eq(enrollmentTable.tenantId, tenantId),
-          eq(enrollmentTable.courseId, courseId),
           eq(enrollmentTable.membershipId, membershipId),
+          eq(enrollmentTable.courseId, courseId),
           isNull(enrollmentTable.effectiveEndDate),
         ),
-      );
+      )
+      .limit(1);
 
     return enrollmentRow ?? null;
   }
+
 
   async insertCourseTable(input: (typeof courseTable)["$inferInsert"]) {
     const [createdCourse] = await this.tx

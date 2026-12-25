@@ -1,3 +1,5 @@
 import Elysia from "elysia";
 
-export const analyticsRouter = new Elysia({ prefix: "/analytics" });
+import { getDashboardRoute } from "./get-dashboard";
+
+export const analyticsRouter = new Elysia({ prefix: "/analytics" }).use(getDashboardRoute);

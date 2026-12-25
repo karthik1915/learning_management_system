@@ -7,3 +7,6 @@ dist
 .env.*
 !.env.example
 drizzle
+
+# seeder file for backend
+seeder.ts

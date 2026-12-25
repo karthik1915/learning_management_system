@@ -1,9 +1,9 @@
 import { Link, useLocation, useRouteContext } from '@tanstack/react-router'
-import { cn } from '#/lib/utils'
+import { Icon } from '@iconify-icon/react'
 import { Search } from './search'
 import { UserMenu } from './user-menu'
-import { Icon } from '@iconify-icon/react'
 import { NotificationsTrigger } from './notifications'
+import { GooeyNav } from '../blocks/gooey-nav'
 
 const Topbar = () => {
   const { me, meNav } = useRouteContext({ from: '/_authenticated/app' })
@@ -15,46 +15,45 @@ const Topbar = () => {
 
   const sections = meNav?.sections ?? []
 
+  const activeIndex = sections.findIndex((section: any) =>
+    section.exact
+      ? pathname === section.href
+      : pathname === section.href || pathname.startsWith(`${section.href}/`),
+  )
+
+  const navItems = sections.map((section: any) => ({
+    label: section.name,
+    href: section.href,
+    icon: (
+      <Icon icon={section.icon} width={20} height={20} className="shrink-0" />
+    ),
+  }))
+
   return (
-    <header className="flex h-14 shrink-0 items-center justify-between border-b border-border px-4">
-      <div className="flex items-center gap-6">
-        <Link to="/app" className="text-xl font-semibold tracking-tight">
+    <header className="grid h-14 shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-4 border-b border-border px-4">
+      <div className="flex items-center justify-start">
+        <Link
+          to="/app"
+          className="truncate text-xl font-semibold tracking-tight"
+        >
           {tenantName}
         </Link>
-
-        <nav aria-label="Primary sections" className="flex items-center gap-1">
-          {sections.map((section: any) => {
-            const isActive = section.exact
-              ? pathname === section.href
-              : pathname === section.href ||
-                pathname.startsWith(`${section.href}/`)
-
-            return (
-              <Link
-                key={section.id}
-                to={section.href}
-                aria-current={isActive ? 'page' : undefined}
-                className={cn(
-                  'inline-flex items-center gap-2 rounded-md px-3 py-1.5 font-medium transition-colors',
-                  isActive
-                    ? 'bg-secondary text-secondary-foreground'
-                    : 'text-muted-foreground hover:bg-accent/50 hover:text-foreground',
-                )}
-              >
-                <Icon
-                  icon={section.icon}
-                  width={20}
-                  height={20}
-                  className="shrink-0"
-                />
-                {section.name}
-              </Link>
-            )
-          })}
-        </nav>
       </div>
 
-      <div className="flex items-center gap-4">
+      <div className="flex items-center justify-center">
+        {navItems.length > 0 && (
+          <GooeyNav
+            aria-label="Primary sections"
+            items={navItems}
+            value={activeIndex === -1 ? 0 : activeIndex}
+            size="md"
+            activeColor="var(--primary)"
+            activeLabelColor="var(--primary-foreground)"
+          />
+        )}
+      </div>
+
+      <div className="flex items-center justify-end gap-4">
         <Search />
         <NotificationsTrigger />
         <UserMenu

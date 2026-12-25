@@ -5,7 +5,6 @@ import { Member } from '@lms/types/users'
 import { Link } from '@tanstack/react-router'
 import { formatDate } from '#/utils/data-format.ts'
 import { buttonVariants } from '#/components/ui/button.tsx'
-import { Badge } from '#/components/ui/badge.tsx'
 import { StatusBadge } from '#/components/ui/status-badge.tsx'
 
 export const coursesColumn: Array<ColumnDef<typeof features, Member>> = [

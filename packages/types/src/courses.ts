@@ -23,6 +23,12 @@ export interface CourseInstructorSummary {
   canEdit: boolean;
 }
 
+export interface MemberAvatarPreview {
+  id: string;
+  displayName: string | null;
+  avatarUrl?: string | null;
+}
+
 export interface CourseViewerEnrollment {
   id: string;
   status?: string;
@@ -59,12 +65,15 @@ export interface CourseListItem {
   deliveryMode?: CourseDeliveryMode | string | null;
   isSequentialUnlock: boolean;
   estimatedMinutes: number | null;
+
+  // metadata
   metadata?: CourseMetadata | null;
   publishedAt: string | null;
   createdAt: string;
   updatedAt: string;
   lessonCount: number;
   enrolledCount: number;
+  enrolledPreview: MemberAvatarPreview[];
   instructors: CourseInstructorSummary[];
 }
 
@@ -174,4 +183,39 @@ export interface CourseLessonDetailResponse {
   };
   viewer: CourseViewerState;
   lesson: CourseLessonDetail;
+}
+
+export type CourseEnrollmentParams = {
+  q?: string
+  status?: string
+  page?: string
+  limit?: string
+}
+
+export type EnrolledStudentItem = {
+  enrollmentId: string
+  membershipId: string
+  status: string
+  enrolledAt: string
+  dueDate: string | null
+  startedAt: string | null
+  lastAccessedAt: string | null
+  completedAt: string | null
+  progressPercent: number | null
+  completedLessons: number | null
+  totalLessons: number | null
+  displayName: string | null
+  admissionNo: string | null
+  avatarUrl: string | null
+  email: string
+}
+
+export type CourseEnrollmentsResponse = {
+  data: EnrolledStudentItem[]
+  meta: {
+    page: number
+    limit: number
+    total: number
+    totalPages: number
+  }
 }

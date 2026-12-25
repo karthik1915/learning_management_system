@@ -1,10 +1,12 @@
-import { ColumnDef } from '@tanstack/react-table'
-import { features } from '../data-table-features'
+import type { ColumnDef } from '@tanstack/react-table'
+import type { features } from '../data-table-features'
+import type { CourseListItem } from '@lms/types/courses'
 
-import { CourseListItem } from '@lms/types/courses'
 import { Link } from '@tanstack/react-router'
-import { buttonVariants } from '#/components/ui/button.tsx'
-import { ChartBar, ExternalLink, EyeIcon, Pencil } from 'lucide-react'
+import { Button, buttonVariants } from '#/components/ui/button.tsx'
+import { AvatarStack } from '#/components/ui/avatar-stack'
+import { ChartBar, EyeIcon, Pencil } from 'lucide-react'
+import { openEnrolledStudentsSheet } from '../../blocks/sheets/enrolled-students-sheet'
 
 export const coursesColumn: Array<ColumnDef<typeof features, CourseListItem>> =
   [
@@ -13,17 +15,34 @@ export const coursesColumn: Array<ColumnDef<typeof features, CourseListItem>> =
       header: 'Title',
     },
     {
-      id: 'enrolledCount',
       header: 'Enrollment',
       cell: ({ row }) => {
+        const course = row.original
+        const hasEnrollments =
+          course.enrolledCount > 0 || course.enrolledPreview.length > 0
+
+        const openSheet = () => {
+          openEnrolledStudentsSheet({
+            courseId: course.id,
+            courseTitle: course.title,
+          })
+        }
+
+        if (!hasEnrollments) {
+          return (
+            <Button variant={'outline'} onClick={openSheet}>
+              Enroll
+            </Button>
+          )
+        }
+
         return (
-          <div className="flex items-center justify-start gap-2">
-            <p>{row.original.enrolledCount}</p>
-            <Link to={'/app/members'}>
-              {/* Later need to filter the course wise app members */}
-              <ExternalLink className="size-4 text-muted-foreground mb-0.5" />
-            </Link>
-          </div>
+          <AvatarStack
+            onClick={openSheet}
+            max={4}
+            totalCount={course.enrolledCount}
+            items={course.enrolledPreview}
+          />
         )
       },
     },

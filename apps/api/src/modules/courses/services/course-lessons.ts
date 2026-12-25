@@ -293,7 +293,7 @@ export class CourseLessonService {
     const resolved = await this.access.resolveAccess(viewer, input.courseId);
     if (!resolved) return null;
 
-    if (!resolved.manager && !resolved.canEdit) {
+    if (!resolved.manager) {
       throw new Error("FORBIDDEN_COURSE_EDIT");
     }
 

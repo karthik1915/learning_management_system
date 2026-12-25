@@ -1,17 +1,30 @@
+import { lazy, Suspense } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 
-import {
-  AdminDashboardOverview,
-  type MePayload,
-} from '#/components/dashboard/pages/admin-overview'
-import { Badge } from '#/components/ui/badge.tsx'
+const AdminDashboardPage = lazy(() => import('./-pages/admin'))
+const StudentDashboardPage = lazy(() => import('./-pages/student'))
+
+export function DashboardLoading() {
+  return (
+    <div className="space-y-4 rounded-xl border border-border bg-card p-6">
+      <div className="h-7 w-48 animate-pulse rounded-md bg-muted" />
+      <div className="h-4 w-72 animate-pulse rounded-md bg-muted" />
+      <div className="grid gap-4 pt-2 sm:grid-cols-3">
+        <div className="h-24 animate-pulse rounded-lg bg-muted" />
+        <div className="h-24 animate-pulse rounded-lg bg-muted" />
+        <div className="h-24 animate-pulse rounded-lg bg-muted" />
+      </div>
+    </div>
+  )
+}
 
 export const Route = createFileRoute('/_authenticated/app/')({
+  pendingComponent: DashboardLoading,
   component: RouteComponent,
 })
 
 function RouteComponent() {
-  const { me } = Route.useRouteContext() as { me: MePayload }
+  const { me } = Route.useRouteContext()
 
   const isAdmin = me.roles.some(
     (role) => role.code === 'ADMIN' || role.code === 'OWNER',
@@ -19,22 +32,14 @@ function RouteComponent() {
 
   return (
     <section className="w-full p-4">
-      <div className="mx-auto w-full max-w-7xl">
-        {isAdmin ? (
-          <AdminDashboardOverview me={me} />
-        ) : (
-          <div className="space-y-2 rounded-xl border border-border bg-card p-4">
-            <div className="flex items-center gap-2">
-              <h1 className="text-2xl font-bold tracking-tight">
-                Hi {me.user.name}
-              </h1>
-              <Badge variant="outline">{me.tenant.name}</Badge>
-            </div>
-            <p className="text-muted-foreground">
-              Role-specific overview for your account can be added here.
-            </p>
-          </div>
-        )}
+      <div>
+        <Suspense fallback={<DashboardLoading />}>
+          {isAdmin ? (
+            <AdminDashboardPage me={me} />
+          ) : (
+            <StudentDashboardPage me={me} />
+          )}
+        </Suspense>
       </div>
     </section>
   )

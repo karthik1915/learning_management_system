@@ -1,7 +1,7 @@
 import { DataTable } from '..'
 import { coursesColumn } from './column'
 
-import { CourseListItem } from '@lms/types/courses'
+import type { CourseListItem } from '@lms/types/courses'
 
 export const CoursesTable = ({ data }: { data: CourseListItem[] }) => {
   return <DataTable columns={coursesColumn} data={data} />

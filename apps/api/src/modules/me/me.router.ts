@@ -85,7 +85,7 @@ export const meRouter = new Elysia({ prefix: "/me" })
     "/courses",
     ({ scope, tenantId, member, permissions }) =>
       scope((tx) =>
-        coursesService(tx).mine({
+        coursesService(tx).myCourses({
           tenantId,
           membershipId: member.id,
           permissions,
