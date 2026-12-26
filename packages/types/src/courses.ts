@@ -66,6 +66,8 @@ export interface CourseListItem {
   isSequentialUnlock: boolean;
   estimatedMinutes: number | null;
 
+  progressPercentage: number | null;
+
   // metadata
   metadata?: CourseMetadata | null;
   publishedAt: string | null;

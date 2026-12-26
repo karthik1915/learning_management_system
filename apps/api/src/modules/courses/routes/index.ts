@@ -1,7 +1,7 @@
 import { Elysia } from "elysia";
 import { session } from "@/plugins/session";
 
-import { listCoursesRoute } from "./get-course-list";
+import { getCoursesList } from "./get-course-list";
 import { getCourseRoute } from "./get-course";
 import { listCourseLessonsRoute } from "./get-course-lessons-list";
 import { getLessonRoute } from "./get-lesson";
@@ -16,8 +16,8 @@ import { postEnrollStudent } from "./post-enroll-student";
 
 export const coursesRouter = new Elysia({ prefix: "/courses" })
   .use(session)
-  .use(listCoursesRoute)
   .use(getCourseRoute)
+  .use(getCoursesList)
   .use(listCourseLessonsRoute)
   .use(getLessonRoute)
 

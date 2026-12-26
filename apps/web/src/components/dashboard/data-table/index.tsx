@@ -1,6 +1,7 @@
-'use client'
+"use client";
 
-import { useTable, type ColumnDef, type RowData } from '@tanstack/react-table'
+import { useTable } from "@tanstack/react-table";
+import type { ColumnDef, RowData } from "@tanstack/react-table";
 
 import {
   Table,
@@ -9,26 +10,29 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '@/components/ui/table'
+} from "@/components/ui/table";
 
-import { features, type DataTableFeatures } from './data-table-features'
-import { Card, CardFooter } from '#/components/ui/card.tsx'
-import { Button } from '#/components/ui/button.tsx'
+import { features } from "./data-table-features";
+import type { DataTableFeatures } from "./data-table-features";
+
+import { Button } from "#/components/ui/button.tsx";
+import { Card, CardFooter } from "#/components/ui/card.tsx";
 
 interface DataTableProps<TData extends RowData> {
-  columns: ColumnDef<DataTableFeatures, TData>[]
-  data: TData[]
+  data: TData[];
+  columns: ColumnDef<DataTableFeatures, TData>[];
 }
 
 export function DataTable<TData extends RowData>({
-  columns,
   data,
+  columns,
 }: DataTableProps<TData>) {
   const table = useTable({
-    features,
     data,
     columns,
-  })
+    features,
+    manualFiltering: true,
+  });
 
   return (
     <Card className="py-0 shadow-xs gap-0">
@@ -43,7 +47,7 @@ export function DataTable<TData extends RowData>({
                       <table.FlexRender header={header} />
                     )}
                   </TableHead>
-                )
+                );
               })}
             </TableRow>
           ))}
@@ -53,7 +57,7 @@ export function DataTable<TData extends RowData>({
             table.getRowModel().rows.map((row) => (
               <TableRow
                 key={row.id}
-                data-state={row.getIsSelected() && 'selected'}
+                data-state={row.getIsSelected() && "selected"}
               >
                 {row.getVisibleCells().map((cell) => (
                   <TableCell key={cell.id}>
@@ -90,5 +94,5 @@ export function DataTable<TData extends RowData>({
         </Button>
       </CardFooter>
     </Card>
-  )
+  );
 }

@@ -1,8 +1,8 @@
-import { DataTable } from '..'
-import { coursesColumn } from './column'
+import { DataTable } from "..";
+import { coursesColumn } from "./column";
 
-import type { CourseListItem } from '@lms/types/courses'
+import type { AdminCourseListItem } from "@lms/contracts";
 
-export const CoursesTable = ({ data }: { data: CourseListItem[] }) => {
-  return <DataTable columns={coursesColumn} data={data} />
-}
+export const CoursesTable = ({ data }: { data: AdminCourseListItem[] }) => {
+  return <DataTable columns={coursesColumn} data={data} />;
+};

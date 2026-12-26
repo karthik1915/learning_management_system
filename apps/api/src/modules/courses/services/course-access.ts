@@ -24,13 +24,13 @@ export class CourseAccessService {
       this.repo.instructorLink(viewer.tenantId, courseId, viewer.membershipId),
       this.repo.activeEnrollment(
         viewer.tenantId,
-        courseId,
         viewer.membershipId,
+        courseId,
       ),
     ]);
 
     const manager = isAdmin(viewer) || !!teaching;
-    const student = !!enrollment && course.status === "PUBLISHED";
+    const student = !!enrollment
     if (!manager && !student) return null;
 
     return {

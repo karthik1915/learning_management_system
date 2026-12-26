@@ -6,6 +6,9 @@ import type {
 } from "../courses.repository";
 import { CourseAccessService } from "./course-access";
 
+import { adminCourseListResponseSchema } from "@lms/contracts";
+import { logger } from "@/observability/logger";
+
 export type UpdateCourseDataInput = {
   title: string;
   slug: string;
@@ -22,9 +25,27 @@ export class CourseService {
   }
 
   /** - Path: /courses
-   *  - Returns: All tenant courses and metadata */
-  listAllCourses(tenantId: string, filters: CourseListFilter) {
-    return this.repo.listTenantCourses(tenantId, filters);
+   *  - Returns: All tenant courses with metadata */
+  async listTenantCourses(tenantId: string, filters: CourseListFilter) {
+    const data = await this.repo.findAll(tenantId, filters);
+
+    // Parse the data from DB
+    const parsed = adminCourseListResponseSchema.safeParse({
+      items: data.items.map((row) => ({
+        ...row,
+        publishedAt: row.publishedAt ? row.publishedAt.toISOString() : null,
+        createdAt: row.createdAt.toISOString(),
+        updatedAt: row.updatedAt.toISOString(),
+      })),
+      meta: data.meta,
+    });
+
+    if (!parsed.success) {
+        logger?.warn({ issues: parsed.error.issues, tenantId }, 'Invalid admin course list payload')
+        throw new Error('COURSE_LIST_CONTRACT_MISMATCH')
+    }
+
+    return parsed.data
   }
 
   /** - Path: /me/courses

@@ -38,6 +38,7 @@ const otelStream: DestinationStream = {
         severityText: pino.levels.labels[level] ?? "",
         body: msg,
         attributes: flatten(attrs),
+        pre
       });
     } catch {
       /* logging must never throw */

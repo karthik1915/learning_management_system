@@ -80,7 +80,7 @@ export class LessonsRepository {
   constructor(private readonly tx: AppTx) {}
 
   /** Ordered lessons for a course; pass `publishedOnly = true` to hide drafts from students. */
-  listByCourse(tenantId: string, courseId: string, publishedOnly: boolean) {
+  listByCourse(tenantId: string, courseId: string) {
     return this.tx
       .select({
         id: lessonTable.id,
@@ -97,7 +97,6 @@ export class LessonsRepository {
           eq(lessonTable.tenantId, tenantId),
           eq(lessonTable.courseId, courseId),
           isNull(lessonTable.effectiveEndDate),
-          publishedOnly ? eq(lessonTable.status, "PUBLISHED") : undefined,
         ),
       )
       .orderBy(
@@ -112,7 +111,6 @@ export class LessonsRepository {
     tenantId: string,
     courseId: string,
     lessonId: string,
-    publishedOnly: boolean,
   ) {
     const [lessonRow] = await this.tx
       .select({
@@ -134,7 +132,6 @@ export class LessonsRepository {
           eq(lessonTable.courseId, courseId),
           eq(lessonTable.id, lessonId),
           isNull(lessonTable.effectiveEndDate),
-          publishedOnly ? eq(lessonTable.status, "PUBLISHED") : undefined,
         ),
       );
 

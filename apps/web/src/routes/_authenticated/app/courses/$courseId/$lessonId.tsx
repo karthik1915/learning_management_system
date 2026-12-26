@@ -1,5 +1,5 @@
-import { useQuery } from '@tanstack/react-query'
-import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
+import { useQuery } from "@tanstack/react-query";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import {
   CheckCircle2,
   ChevronLeft,
@@ -7,24 +7,24 @@ import {
   Clock,
   Edit,
   Lock,
-} from 'lucide-react'
+} from "lucide-react";
 
-import { Badge } from '#/components/ui/badge.tsx'
-import { Button, buttonVariants } from '#/components/ui/button.tsx'
-import { Skeleton } from '#/components/ui/skeleton.tsx'
-import { courseQueries } from '#/queries/courses.ts'
-import { RenderBlockContent } from '#/components/dashboard/courses/render-block-content'
+import { Badge } from "#/components/ui/badge.tsx";
+import { Button, buttonVariants } from "#/components/ui/button.tsx";
+import { Skeleton } from "#/components/ui/skeleton.tsx";
+import { courseQueries } from "#/queries/courses.ts";
+import { RenderBlockContent } from "#/components/dashboard/courses/render-block-content";
 
 export const Route = createFileRoute(
-  '/_authenticated/app/courses/$courseId/$lessonId',
+  "/_authenticated/app/courses/$courseId/$lessonId",
 )({
   loader: async ({ context, params }) => {
     await context.queryClient.query(
       courseQueries.lesson(params.courseId, params.lessonId),
-    )
+    );
   },
   component: LessonDetailPage,
-})
+});
 
 function LessonDetailSkeleton() {
   return (
@@ -40,24 +40,24 @@ function LessonDetailSkeleton() {
       <Skeleton className="h-36 w-full rounded-2xl" />
       <Skeleton className="h-36 w-full rounded-2xl" />
     </div>
-  )
+  );
 }
 
 function LessonDetailPage() {
-  const { courseId, lessonId } = Route.useParams()
-  const navigate = useNavigate()
+  const { courseId, lessonId } = Route.useParams();
+  const navigate = useNavigate();
 
-  const { data, status } = useQuery(courseQueries.lesson(courseId, lessonId))
+  const { data, status } = useQuery(courseQueries.lesson(courseId, lessonId));
   const { data: lessonsData } = useQuery({
     ...courseQueries.lessons(courseId),
     enabled: Boolean(courseId),
-  })
+  });
 
-  if (status === 'pending') {
-    return <LessonDetailSkeleton />
+  if (status === "pending") {
+    return <LessonDetailSkeleton />;
   }
 
-  if (status === 'error') {
+  if (status === "error") {
     return (
       <div className="space-y-3 rounded-2xl border border-destructive/30 bg-card p-6">
         <p className="text-sm font-medium text-destructive">
@@ -66,33 +66,33 @@ function LessonDetailPage() {
         <Link
           to="/app/courses/$courseId"
           params={{ courseId }}
-          className={buttonVariants({ variant: 'secondary', size: 'sm' })}
+          className={buttonVariants({ variant: "secondary", size: "sm" })}
         >
           <ChevronLeft className="mr-1 size-4" />
           Back to Course Overview
         </Link>
       </div>
-    )
+    );
   }
 
-  const { lesson, viewer } = data
+  const { lesson, viewer } = data;
   const sortedBlocks = [...lesson.blocks].sort(
     (a, b) => a.sortOrder - b.sortOrder,
-  )
+  );
 
   const orderedLessons = lessonsData?.lessons
     ? [...lessonsData.lessons].sort((a, b) => a.sortOrder - b.sortOrder)
-    : []
-  const currentIndex = orderedLessons.findIndex((item) => item.id === lessonId)
-  const prevLesson = currentIndex > 0 ? orderedLessons[currentIndex - 1] : null
+    : [];
+  const currentIndex = orderedLessons.findIndex((item) => item.id === lessonId);
+  const prevLesson = currentIndex > 0 ? orderedLessons[currentIndex - 1] : null;
   const nextLesson =
     currentIndex >= 0 && currentIndex < orderedLessons.length - 1
       ? orderedLessons[currentIndex + 1]
-      : null
+      : null;
 
   const isCompleted =
-    lesson.progress?.status === 'COMPLETED' ||
-    lesson.progress?.progressPercent === 100
+    lesson.progress?.status === "COMPLETED" ||
+    lesson.progress?.progressPercent === 100;
 
   // TODO: Swap this handler for optimistic TanStack Query mutation + cache update
   // when wiring the mark-complete endpoint.
@@ -101,24 +101,24 @@ function LessonDetailPage() {
     // 2. Navigate to target lesson or back to course overview if at the end
     if (targetLessonId) {
       await navigate({
-        to: '/app/courses/$courseId/$lessonId',
+        to: "/app/courses/$courseId/$lessonId",
         params: { courseId, lessonId: targetLessonId },
-      })
-      return
+      });
+      return;
     }
 
     await navigate({
-      to: '/app/courses/$courseId',
+      to: "/app/courses/$courseId",
       params: { courseId },
-    })
-  }
+    });
+  };
 
   return (
     <article className="space-y-2">
       {/* Top Navigation & Edit Action */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Link
-          className={buttonVariants({ variant: 'secondary', size: 'sm' })}
+          className={buttonVariants({ variant: "secondary", size: "sm" })}
           to="/app/courses/$courseId"
           params={{ courseId }}
         >
@@ -135,7 +135,7 @@ function LessonDetailPage() {
           )}
           {viewer.canEdit && (
             <Link
-              className={buttonVariants({ variant: 'secondary', size: 'sm' })}
+              className={buttonVariants({ variant: "secondary", size: "sm" })}
               to="/app/courses/$courseId/edit"
               params={{ courseId }}
               search={{ lessonId }}
@@ -209,8 +209,8 @@ function LessonDetailPage() {
             variant="outline"
             disabled={!prevLesson}
             onClick={() => {
-              if (!prevLesson) return
-              void handleCompleteAndNavigate(prevLesson.id)
+              if (!prevLesson) return;
+              void handleCompleteAndNavigate(prevLesson.id);
             }}
           >
             <ChevronLeft className="mr-1.5 size-4" />
@@ -221,14 +221,14 @@ function LessonDetailPage() {
             type="button"
             variant="default"
             onClick={() => {
-              void handleCompleteAndNavigate(nextLesson ? nextLesson.id : null)
+              void handleCompleteAndNavigate(nextLesson ? nextLesson.id : null);
             }}
           >
-            <span>{nextLesson ? 'Next' : 'Finish Module'}</span>
+            <span>{nextLesson ? "Next" : "Finish Module"}</span>
             <ChevronRight className="ml-1.5 size-4" />
           </Button>
         </nav>
       </div>
     </article>
-  )
+  );
 }

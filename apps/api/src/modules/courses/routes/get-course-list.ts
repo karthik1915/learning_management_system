@@ -1,6 +1,5 @@
 import { Elysia, t } from "elysia";
 import { doc } from "@/lib/openapi";
-import { can } from "@/lib/permissions";
 import { session } from "@/plugins/session";
 
 import { coursesService } from "../services";
@@ -10,7 +9,7 @@ import { coursesService } from "../services";
  *  Admin-only
  *  Used to get the list of courses for datatable.
  */
-export const listCoursesRoute = new Elysia({ name: "courses.list" })
+export const getCoursesList = new Elysia({ name: "courses.list" })
   .use(session)
   .get(
     "",
@@ -21,10 +20,9 @@ export const listCoursesRoute = new Elysia({ name: "courses.list" })
         return { message: "Forbidden" };
       }
 
-      return scope((tx) => coursesService(tx).course.listAllCourses(tenantId, query));
+      return scope(async (tx) => coursesService(tx).course.listTenantCourses(tenantId, query));
     },
     {
-      beforeHandle: can("courses.manage"),
       detail: doc("Courses", "List courses (datatable)", {
         description:
           "Page-based list with search, status filter and sorting. Admins see every course; instructors see only the courses they teach. Each row has lesson count, enrolled count and instructors.",

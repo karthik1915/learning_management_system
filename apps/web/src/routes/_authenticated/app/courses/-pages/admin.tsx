@@ -1,14 +1,15 @@
-import { useQuery } from '@tanstack/react-query'
-import { courseQueries } from '#/queries/courses'
+import { useQuery } from "@tanstack/react-query";
 
-import AddCourse from '#/components/dashboard/dialogs/add-course'
-import { CoursesTable } from '#/components/dashboard/data-table/courses'
+import { courses } from "#/queries/courses/index";
+
+import AddCourse from "#/components/dashboard/dialogs/add-course";
+import { CoursesTable } from "#/components/dashboard/data-table/courses";
 
 export const AdminCoursesPage = () => {
-  const { data: CourseListData, status } = useQuery(courseQueries.list())
+  const { data, status } = useQuery(courses.admin.list());
 
-  if (status === 'pending') return <div>Loading...</div>
-  if (status === 'error') return <div>Error</div>
+  if (status === "pending") return <div>Loading...</div>;
+  if (status === "error") return <div>Error</div>;
 
   return (
     <section id="courses-section" className="p-4 w-full h-full">
@@ -19,7 +20,7 @@ export const AdminCoursesPage = () => {
         <h1 className="font-semibold text-2xl">Academy Courses</h1>
         <AddCourse />
       </header>
-      <CoursesTable data={CourseListData.data} />
+      <CoursesTable data={data.items} />
     </section>
-  )
-}
+  );
+};

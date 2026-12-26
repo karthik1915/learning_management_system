@@ -17,6 +17,8 @@ import {
   tCourseInstructor,
 } from "@/db/schemas";
 
+import type { MemberAvatarPreview } from "@lms/contracts"
+
 const courseTable = tCourse;
 const enrollmentTable = tCourseEnrollment;
 const instructorTable = tCourseInstructor;
@@ -84,24 +86,15 @@ export function buildEnrolledCountSql() {
     where enrollment_row.course_id = ${OUTER_COURSE_ID}
       and enrollment_row.effective_end_date is null
   )`;
+}
 
-}export function buildInstructorsSql(limit = 4) {
-  return sql<
-    {
-      id: string;
-      displayName: string | null;
-      avatarUrl: string | null;
-      isPrimary: boolean;
-      canEdit: boolean;
-    }[]
-  >`coalesce((
+export function buildInstructorsSql(limit = 4) {
+  return sql<MemberAvatarPreview[]>`coalesce((
     select json_agg(
       json_build_object(
         'id', preview.membership_id,
         'displayName', preview.display_name,
-        'avatarUrl', preview.avatar_url,
-        'isPrimary', preview.is_primary,
-        'canEdit', preview.can_edit
+        'avatarUrl', preview.avatar_url
       )
       order by preview.is_primary desc, preview.display_name
     )
@@ -125,13 +118,7 @@ export function buildEnrolledCountSql() {
 
 
 export function buildEnrolledPreviewSql(limit = 4) {
-  return sql<
-    {
-      id: string;
-      displayName: string | null;
-      avatarUrl: string | null;
-    }[]
-  >`coalesce((
+  return sql<MemberAvatarPreview[]>`coalesce((
     select json_agg(
       json_build_object(
         'id', preview.membership_id,
@@ -161,7 +148,7 @@ export class CoursesRepository {
   constructor(private readonly tx: AppTx) {}
 
   /** Paginated course datatable for admins and scoped instructors. */
-  async listTenantCourses(tenantId: string, filter: CourseListFilter) {
+  async findAll(tenantId: string, filter: CourseListFilter) {
     const page = filter.page ?? 1;
     const limit = filter.limit ?? 20;
     const searchPattern = filter.q ? `%${filter.q}%` : undefined;
@@ -188,18 +175,18 @@ export class CoursesRepository {
           id: courseTable.id,
           title: courseTable.title,
           slug: courseTable.slug,
+          summary: courseTable.summary,
+          status: courseTable.status,
+          isSequentialUnlock: courseTable.isSequentialUnlock,
+          estimatedMinutes: courseTable.estimatedMinutes,
           publishedAt: courseTable.publishedAt,
           createdAt: courseTable.createdAt,
           updatedAt: courseTable.updatedAt,
 
-          // returns lesson count
           lessonCount: buildLessonCountSql(),
-          // returns total enrollment count for a lesson
           enrolledCount: buildEnrolledCountSql(),
-          // returns an obj with name and avatar_url for preview
-          enrolledPreview: buildEnrolledPreviewSql(4),
-          // returns an obj with name and avatar_url for preview
-          instructors: buildInstructorsSql(4),
+          enrolledStudents: buildEnrolledPreviewSql(4),
+          assignedInstructors: buildInstructorsSql(4),
         })
         .from(courseTable)
         .where(whereCondition)
@@ -213,7 +200,7 @@ export class CoursesRepository {
     ]);
 
     return {
-      data: rows,
+      items: rows,
       meta: {
         page,
         limit,
@@ -290,6 +277,7 @@ export class CoursesRepository {
 
         // Course fields
         course: {
+          id:courseTable.id,
           title: courseTable.title,
           slug: courseTable.slug,
           description: courseTable.description,

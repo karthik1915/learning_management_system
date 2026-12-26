@@ -54,7 +54,7 @@ export class CoursesService {
 
   /** /courses datatable. Admin sees every course; an instructor only the courses they teach. */
   list(v: Viewer, filter: CourseListFilter) {
-    return this.repo.listTenantCourses(v.tenantId, {
+    return this.repo.findAll(v.tenantId, {
       ...filter,
     });
   }

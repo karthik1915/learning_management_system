@@ -76,7 +76,6 @@ export class CourseLessonService {
     const rows = await this.lessonsRepo.listByCourse(
       viewer.tenantId,
       courseId,
-      !manager,
     );
 
     const progressList = enrollment
@@ -124,7 +123,6 @@ export class CourseLessonService {
       v.tenantId,
       courseId,
       lessonId,
-      !manager,
     );
     if (!lesson) return null;
 

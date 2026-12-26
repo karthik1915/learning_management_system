@@ -1,32 +1,62 @@
-import { tenantQueries } from '#/queries/tenant.ts'
-import { useQuery } from '@tanstack/react-query'
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute } from "@tanstack/react-router";
 
-export const Route = createFileRoute('/_authenticated/app/settings/')({
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "#/components/ui/tabs";
+
+import { GeneralTab } from "./-components/general-tab";
+import { BrandingTab } from "./-components/branding-tab";
+import { ContactsTab } from "./-components/contacts-tab";
+import { PreferencesTab } from "./-components/preferences-tab";
+import { BankAccountsTab } from "./-components/bank-accounts-tab";
+
+export const Route = createFileRoute("/_authenticated/app/settings/")({
   component: RouteComponent,
-})
+});
 
 function RouteComponent() {
-  const { data: tenantProfile } = useQuery(tenantQueries.profile())
-  const { data: tenantContacts } = useQuery(tenantQueries.contacts())
-  const { data: tenantSettings } = useQuery(tenantQueries.settings())
-  const { data: tenantBankAccounts } = useQuery(tenantQueries.bankAccounts())
-
   return (
-    <div>
-      <div>
-        <h2>Tenant Profile</h2> {JSON.stringify(tenantProfile, null, 2)}
+    <section className="space-y-6 p-4">
+      <div className="space-y-1">
+        <h1 className="text-2xl font-semibold tracking-tight">Settings</h1>
+        <p className="text-sm text-muted-foreground">
+          Manage your academy workspace configuration.
+        </p>
       </div>
+
       <div>
-        <h2>Tenant Contact</h2> {JSON.stringify(tenantContacts, null, 2)}
+        <Tabs
+          defaultValue="general"
+          orientation="horizontal"
+          className="flex flex-col items-start gap-6"
+        >
+          <TabsList>
+            <TabsTrigger value="general">General</TabsTrigger>
+            <TabsTrigger value="branding">Branding</TabsTrigger>
+            <TabsTrigger value="contacts">Contacts</TabsTrigger>
+            <TabsTrigger value="preferences">Preferences</TabsTrigger>
+            <TabsTrigger value="payouts">Bank Accounts</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="general">
+            <GeneralTab />
+          </TabsContent>
+
+          <TabsContent value="branding">
+            <BrandingTab />
+          </TabsContent>
+
+          <TabsContent value="contacts">
+            <ContactsTab />
+          </TabsContent>
+
+          <TabsContent value="preferences">
+            <PreferencesTab />
+          </TabsContent>
+
+          <TabsContent value="payouts">
+            <BankAccountsTab />
+          </TabsContent>
+        </Tabs>
       </div>
-      <div>
-        <h2>Tenant Settings</h2> {JSON.stringify(tenantSettings, null, 2)}
-      </div>
-      <div>
-        <h2>Tenant Bank Accounts</h2>{' '}
-        {JSON.stringify(tenantBankAccounts, null, 2)}
-      </div>
-    </div>
-  )
+    </section>
+  );
 }
