@@ -21,7 +21,7 @@ export interface FilterDefinition {
   defaultValue?: string;
 }
 
-export type FilterValues = Record<string, string | undefined>;
+export type FilterValues = Record<string, string | number | undefined>;
 
 interface DataTableFilterProps {
   filters: FilterDefinition[];

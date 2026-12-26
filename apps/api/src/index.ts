@@ -16,7 +16,9 @@ import { documentRouter } from "./modules/documents/routes";
 import { analyticsRouter } from "./modules/analytics/routes";
 import { tenantRouter } from "@/modules/tenant/tenant.router";
 import { quizRouter } from "@/modules/quiz/routes"
+
 import { membersRouter } from "@/modules/members/members.router";
+import { membersRouter as membersRouteNew } from "@/modules/members/routes";
 
 import { logger } from "@/observability/logger";
 import { observability } from "@/plugins/observability";
@@ -26,6 +28,7 @@ const api = new Elysia({ prefix: "/api/v1" })
   .use(quizRouter)
   .use(tenantRouter)
   .use(coursesRouter)
+  .use(membersRouteNew)
   .use(membersRouter)
   .use(executeRouter)
   .use(documentRouter)

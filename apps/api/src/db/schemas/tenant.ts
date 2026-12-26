@@ -387,7 +387,7 @@ export const tTenantInvitation = tenantSchema.table(
     tokenHash: text("token_hash").notNull(), // never store the raw token
     status: text("status").notNull().default("PENDING"),
     expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
-    invitedBy: text("invited_by").references(() => user.id),
+    invitedBy: uuid("invited_by").references(() => tTenantMembership.id),
     acceptedAt: timestamp("accepted_at", { withTimezone: true }),
     ...auditColumns(),
   },

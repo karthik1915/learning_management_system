@@ -1,19 +1,4 @@
-export type QueryParams = Record<string, string>;
-
-export function toQueryParams(
-  params: QueryParams = {},
-): Record<string, string> {
-  const normalized: Record<string, string> = {};
-
-  for (const [key, raw] of Object.entries(params)) {
-    const trimmed = raw.trim();
-    if (trimmed !== "") {
-      normalized[key] = trimmed;
-    }
-  }
-
-  return normalized;
-}
+import { QueryParams, toQueryParams } from "../lib";
 
 export const courseKeys = {
   all: ["courses"] as const,

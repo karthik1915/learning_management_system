@@ -1,148 +1,35 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute } from "@tanstack/react-router";
 
-import InviteMembers from '#/components/dashboard/dialogs/invite-members.tsx'
-import { StatusBadge } from '#/components/ui/status-badge.tsx'
-import { ImportMembersExcelButton } from '#/components/dashboard/members/invite-members-excel-button.tsx'
+import InviteMembers from "#/routes/_authenticated/app/members/-components/invite-members-dialog";
+
+import { ImportMembersExcelButton } from "#/routes/_authenticated/app/members/-components/invite-members-excel-sheet";
 import {
   Card,
   CardContent,
   CardFooter,
   CardHeader,
-} from '#/components/ui/card.tsx'
+} from "#/components/ui/card.tsx";
+import { useQuery } from "@tanstack/react-query";
+import { members } from "#/queries/members/index";
+import { MemberInvitesTable } from "#/components/dashboard/data-table/member-invites";
+import { InvitesListSummary } from "@lms/contracts";
 
-export const Route = createFileRoute('/_authenticated/app/members/invites')({
+export const Route = createFileRoute("/_authenticated/app/members/invites")({
   component: RouteComponent,
-})
-
-type InviteStatus = 'PENDING' | 'ACCEPTED' | 'EXPIRED' | 'REVOKED'
-type MemberRole = 'STUDENT' | 'INSTRUCTOR' | 'ADMIN'
-
-type DummyInviteRow = {
-  id: string
-  email: string
-  role: MemberRole
-  admissionNo: string
-  status: InviteStatus
-  invitedBy: string
-  sentAt: string
-  expiresAt: string
-}
-
-const DUMMY_INVITES: DummyInviteRow[] = [
-  {
-    id: 'inv-01',
-    email: 'kavya.nair@aahrbitx-academy.test',
-    role: 'STUDENT',
-    admissionNo: 'AC-014',
-    status: 'PENDING',
-    invitedBy: 'Admin User',
-    sentAt: '2026-12-04',
-    expiresAt: '2026-12-11',
-  },
-  {
-    id: 'inv-02',
-    email: 'rohan.desai@aahrbitx-academy.test',
-    role: 'STUDENT',
-    admissionNo: 'AC-015',
-    status: 'ACCEPTED',
-    invitedBy: 'Admin User',
-    sentAt: '2026-12-02',
-    expiresAt: '2026-12-09',
-  },
-  {
-    id: 'inv-03',
-    email: 'meera.iyer@aahrbitx-academy.test',
-    role: 'INSTRUCTOR',
-    admissionNo: 'ST-006',
-    status: 'PENDING',
-    invitedBy: 'Owner Account',
-    sentAt: '2026-12-03',
-    expiresAt: '2026-12-10',
-  },
-  {
-    id: 'inv-04',
-    email: 'vikram.sharma@aahrbitx-academy.test',
-    role: 'STUDENT',
-    admissionNo: 'AC-016',
-    status: 'EXPIRED',
-    invitedBy: 'Admin User',
-    sentAt: '2026-11-18',
-    expiresAt: '2026-11-25',
-  },
-  {
-    id: 'inv-05',
-    email: 'ananya.menon@aahrbitx-academy.test',
-    role: 'STUDENT',
-    admissionNo: 'AC-017',
-    status: 'ACCEPTED',
-    invitedBy: 'Admin User',
-    sentAt: '2026-11-29',
-    expiresAt: '2026-12-06',
-  },
-  {
-    id: 'inv-06',
-    email: 'siddharth.rao@aahrbitx-academy.test',
-    role: 'ADMIN',
-    admissionNo: 'ST-007',
-    status: 'PENDING',
-    invitedBy: 'Owner Account',
-    sentAt: '2026-12-05',
-    expiresAt: '2026-12-12',
-  },
-  {
-    id: 'inv-07',
-    email: 'divya.krishnan@aahrbitx-academy.test',
-    role: 'STUDENT',
-    admissionNo: 'AC-018',
-    status: 'REVOKED',
-    invitedBy: 'Admin User',
-    sentAt: '2026-11-27',
-    expiresAt: '2026-12-04',
-  },
-  {
-    id: 'inv-08',
-    email: 'harish.verma@aahrbitx-academy.test',
-    role: 'STUDENT',
-    admissionNo: 'AC-019',
-    status: 'PENDING',
-    invitedBy: 'Admin User',
-    sentAt: '2026-12-04',
-    expiresAt: '2026-12-11',
-  },
-  {
-    id: 'inv-09',
-    email: 'sneha.kulkarni@aahrbitx-academy.test',
-    role: 'INSTRUCTOR',
-    admissionNo: 'ST-008',
-    status: 'ACCEPTED',
-    invitedBy: 'Owner Account',
-    sentAt: '2026-11-30',
-    expiresAt: '2026-12-07',
-  },
-  {
-    id: 'inv-10',
-    email: 'aditya.nair@aahrbitx-academy.test',
-    role: 'STUDENT',
-    admissionNo: 'AC-020',
-    status: 'PENDING',
-    invitedBy: 'Admin User',
-    sentAt: '2026-12-05',
-    expiresAt: '2026-12-12',
-  },
-]
-
-const INVITE_STATS = [
-  { label: 'Total Sent', value: '10', hint: 'All workspace invitations' },
-  { label: 'Pending', value: '5', hint: 'Awaiting member acceptance' },
-  { label: 'Accepted', value: '3', hint: 'Joined active workspace' },
-  {
-    label: 'Expired / Revoked',
-    value: '2',
-    hint: 'Requires resend or cleanup',
-  },
-]
+});
 
 function RouteComponent() {
+  const { data, status } = useQuery(
+    members.invites.list({ page: 1, limit: 20 }),
+  );
+
+  console.log(data);
+
+  if (status === "pending") return <p>loading</p>;
+  if (status === "error") return <p>error</p>;
+
+  const inviteStats = buildInviteStats(data.summary);
+
   return (
     <section className="@container min-h-full w-full p-4 font-sans text-foreground h-full">
       {/* Header + Primary Invite Triggers (Modal / Sheet triggers keep the table high above the fold) */}
@@ -162,7 +49,7 @@ function RouteComponent() {
 
       {/* Compact Top Stats Row */}
       <div className="mt-4 grid grid-cols-1 gap-4 @xl:grid-cols-2 @4xl:grid-cols-4">
-        {INVITE_STATS.map((stat) => (
+        {inviteStats.map((stat) => (
           <Card key={stat.label}>
             <CardHeader>{stat.label}</CardHeader>
             <CardContent className="mt-1 text-2xl font-semibold tracking-tight tabular-nums">
@@ -193,56 +80,33 @@ function RouteComponent() {
         </div>
 
         {/* Dummy 10-Row Invitations Table */}
-        <div className="overflow-x-auto rounded-xl border border-border bg-card">
-          <table className="w-full border-collapse text-left text-sm">
-            <thead className="border-b border-border bg-muted/60 text-sm font-medium text-muted-foreground">
-              <tr>
-                <th className="px-4 py-3">Email</th>
-                <th className="px-4 py-3">Role</th>
-                <th className="px-4 py-3">Admission No</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3">Invited By</th>
-                <th className="px-4 py-3">Sent</th>
-                <th className="px-4 py-3">Expires</th>
-                <th className="px-4 py-3 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border">
-              {DUMMY_INVITES.map((row) => (
-                <tr
-                  key={row.id}
-                  className="transition-colors hover:bg-muted/40"
-                >
-                  <td className="px-4 py-3 font-medium">{row.email}</td>
-                  <td className="px-4 py-3">
-                    <span className="rounded-md bg-muted px-2.5 py-1 text-sm font-medium">
-                      {row.role}
-                    </span>
-                  </td>
-                  <td className="px-4 py-3 font-mono text-sm text-muted-foreground">
-                    {row.admissionNo}
-                  </td>
-                  <td className="px-4 py-3">
-                    <StatusBadge status={row.status} />
-                  </td>
-                  <td className="px-4 py-3 text-sm text-muted-foreground">
-                    {row.invitedBy}
-                  </td>
-                  <td className="px-4 py-3 text-sm tabular-nums text-muted-foreground">
-                    {row.sentAt}
-                  </td>
-                  <td className="px-4 py-3 text-sm tabular-nums text-muted-foreground">
-                    {row.expiresAt}
-                  </td>
-                  <td className="px-4 py-3 text-right text-sm font-medium text-muted-foreground">
-                    Resend · Revoke
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <MemberInvitesTable />
       </div>
     </section>
-  )
+  );
+}
+
+function buildInviteStats(summary: InvitesListSummary) {
+  return [
+    {
+      label: "Total Sent",
+      value: summary.total,
+      hint: "All workspace invitations",
+    },
+    {
+      label: "Pending",
+      value: summary.pending,
+      hint: "Awaiting member acceptance",
+    },
+    {
+      label: "Accepted",
+      value: summary.accepted,
+      hint: "Joined active workspace",
+    },
+    {
+      label: "Expired / Revoked",
+      value: summary.expired + summary.revoked,
+      hint: "Requires resend or cleanup",
+    },
+  ];
 }

@@ -1,9 +1,10 @@
 import { AdminCourseListResponse } from "@lms/contracts";
 
+import { QueryParams, toQueryParams } from "../lib";
 import { queryOptions } from "@tanstack/react-query";
 
 import { clientFetch } from "#/lib/api.client";
-import { courseKeys, QueryParams, toQueryParams } from "./keys";
+import { courseKeys } from "./keys";
 
 export const courses = {
   admin: {

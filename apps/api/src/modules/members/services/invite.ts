@@ -1,276 +1,110 @@
-import { appDb } from "@/db/app-client";
-import { and, eq, inArray } from "drizzle-orm";
-
-import { tTenant, tTenantInvitation, tTenantRole } from "@/db/schemas/tenant";
-
-import { emailTemplate } from "@/db/schemas/public";
-
-import { generateInvitationToken } from "@/lib/invitation";
-
+import { createHash, randomBytes } from "node:crypto";
 import {
-  buildInvitationTemplateVars,
-  interpolateTemplate,
-  invitationEmailConfig,
-  type InvitableMemberRole,
-  type InvitationEmailTemplateVars,
-} from "@/config/invitation-email";
+  bulkInviteResponseSchema,
+  invitesListResponseSchema,
+  type BulkInviteRequest,
+  type InvitesQueryParams,
+} from "@lms/contracts";
 
-export type MemberInvitationDetails = {
-  name: string;
-  email: string;
-  role: InvitableMemberRole;
-  expiresAt: Date;
-};
+import { InvitesRepository, type NewInvitationRow } from "../invite.repository";
 
-export type MemberInvitationOutcome =
-  | {
-      email: string;
-      name: string;
-      role: InvitableMemberRole;
-      status: "invited";
-      invitationId: string;
-    }
-  | {
-      email: string;
-      name: string;
-      role: InvitableMemberRole;
-      status: "skipped" | "failed";
-      reason: string;
-    };
-
-export type MemberInvitationResponse = {
-  total: number;
-  invitedCount: number;
-  skippedCount: number;
-  failedCount: number;
-  results: MemberInvitationOutcome[];
-};
-
-export interface PreparedInvitationEmail {
-  to: string;
-  toName: string;
-  templateKey: string;
-  subject: string;
-  html: string | null;
-  text: string | null;
-  variables: InvitationEmailTemplateVars;
+function generateTokenPair() {
+  const rawToken = randomBytes(32).toString("base64url");
+  const tokenHash = createHash("sha256").update(rawToken).digest("hex");
+  return { rawToken, tokenHash };
 }
 
-export interface InviteMembersContext {
-  tenantId: string;
-  invitedByUserId: string;
-  inviterName: string;
-  inviterEmail: string;
-  appBaseUrl: string;
-  resendExisting?: boolean;
-  /** Implement email transport later using the resolved subject, html/text, and variables */
-  onDispatchEmail?: (email: PreparedInvitationEmail) => Promise<void> | void;
-}
+export class InvitesService {
+  constructor(private readonly repo: InvitesRepository) {}
 
-export async function inviteMembers(
-  members: MemberInvitationDetails[],
-  ctx: InviteMembersContext,
-): Promise<MemberInvitationResponse> {
-  if (members.length === 0) {
-    return {
-      total: 0,
-      invitedCount: 0,
-      skippedCount: 0,
-      failedCount: 0,
-      results: [],
-    };
+  async list(tenantId: string, filters: InvitesQueryParams) {
+    const [result, summary] = await Promise.all([
+      this.repo.list(tenantId, filters),
+      this.repo.countSummary(tenantId),
+    ]);
+
+    const payload = {
+      invites: result.items,
+      meta: result.meta,
+      summary,
+    }
+
+    const parsed = invitesListResponseSchema.safeParse(payload)
+    if (parsed.error) {
+      throw new Error(parsed.error.name, {cause:parsed.error.cause})
+    }
+
+    return parsed.data;
   }
 
-  // 1. Load tenant, tenant roles, and active email template in parallel
-  const [tenantRows, roleRows, templateRows] = await Promise.all([
-    appDb
-      .select({ id: tTenant.id, name: tTenant.name })
-      .from(tTenant)
-      .where(eq(tTenant.id, ctx.tenantId))
-      .limit(1),
-    appDb
-      .select({ id: tTenantRole.id, key: tTenantRole.code }) // adjust `key` if column is `name` or `code`
-      .from(tTenantRole)
-      .where(eq(tTenantRole.tenantId, ctx.tenantId)),
-    appDb
-      .select()
-      .from(emailTemplate)
-      .where(
-        and(
-          eq(emailTemplate.key, invitationEmailConfig.templateKey),
-          eq(emailTemplate.isActive, true),
-        ),
-      )
-      .limit(1),
-  ]);
+  async createBulk(
+    tenantId: string,
+    body: BulkInviteRequest
+  ) {
+    const roleCodes = [...new Set(body.invites.map((i) => i.role.toUpperCase()))];
+    const emails = [...new Set(body.invites.map((i) => i.email))];
 
-  const tenant = tenantRows[0];
-  if (!tenant) {
-    throw new Error(`Tenant not found: ${ctx.tenantId}`);
+    const [roleMap, pendingEmails, summary] = await Promise.all([
+      this.repo.findRoleIdsByCode(tenantId, roleCodes),
+      this.repo.findPendingEmails(tenantId, emails),
+      this.repo.countSummary(tenantId)
+    ]);
+
+    const seenInBatch = new Set<string>();
+    const rows: NewInvitationRow[] = [];
+    const skipped: Array<{
+      email: string;
+      reason: "UNKNOWN_ROLE" | "DUPLICATE_IN_BATCH" | "ALREADY_PENDING";
+    }> = [];
+
+    for (const invite of body.invites) {
+      const roleId = roleMap.get(invite.role.toUpperCase());
+      if (!roleId) {
+        skipped.push({ email: invite.email, reason: "UNKNOWN_ROLE" });
+        continue;
+      }
+
+      if (seenInBatch.has(invite.email)) {
+        skipped.push({ email: invite.email, reason: "DUPLICATE_IN_BATCH" });
+        continue;
+      }
+
+      if (pendingEmails.has(invite.email)) {
+        skipped.push({ email: invite.email, reason: "ALREADY_PENDING" });
+        continue;
+      }
+
+      seenInBatch.add(invite.email);
+      const { tokenHash } = generateTokenPair();
+      const days = invite.expiresInDays ?? 7;
+
+      rows.push({
+        tenantId: tenantId,
+        email: invite.email,
+        roleId,
+        tokenHash,
+        status: "PENDING",
+        expiresAt: new Date(Date.now() + days * 24 * 60 * 60 * 1000),
+        invitedBy: body.invitedBy,
+      });
+    }
+
+    const created = await this.repo.insertManyChunked(rows);
+    const payload = {
+       createdCount: created.length,
+       skippedCount: skipped.length,
+       created,
+       skipped,
+     };
+
+     const parsed = bulkInviteResponseSchema.safeParse(payload);
+     if (!parsed.success) {
+       throw new Error(parsed.error.message);
+     }
+
+     return parsed.data;
   }
 
-  const template = templateRows[0];
-  const roleIdByKey = new Map<string, string>(
-    roleRows.map((r) => [r.key.toUpperCase(), r.id]),
-  );
 
-  // 2. Check existing PENDING invitations for these emails in this tenant
-  const normalizedEmails = Array.from(
-    new Set(members.map((m) => m.email.trim().toLowerCase())),
-  );
 
-  const existingPending = await appDb
-    .select({
-      id: tTenantInvitation.id,
-      email: tTenantInvitation.email,
-    })
-    .from(tTenantInvitation)
-    .where(
-      and(
-        eq(tTenantInvitation.tenantId, ctx.tenantId),
-        eq(tTenantInvitation.status, "PENDING"),
-        inArray(tTenantInvitation.email, normalizedEmails),
-      ),
-    );
-
-  const pendingByEmail = new Map(
-    existingPending.map((row) => [row.email.toLowerCase(), row.id]),
-  );
-
-  const results: MemberInvitationOutcome[] = [];
-  const seenInBatch = new Set<string>();
-
-  for (const member of members) {
-    const email = member.email.trim().toLowerCase();
-    const name = member.name.trim();
-
-    if (seenInBatch.has(email)) {
-      results.push({
-        email,
-        name,
-        role: member.role,
-        status: "skipped",
-        reason: "Duplicate email in request",
-      });
-      continue;
-    }
-    seenInBatch.add(email);
-
-    const roleId = roleIdByKey.get(member.role);
-    if (!roleId) {
-      results.push({
-        email,
-        name,
-        role: member.role,
-        status: "failed",
-        reason: `Role "${member.role}" is not configured for this tenant`,
-      });
-      continue;
-    }
-
-    const existingInviteId = pendingByEmail.get(email);
-    if (existingInviteId && !ctx.resendExisting) {
-      results.push({
-        email,
-        name,
-        role: member.role,
-        status: "skipped",
-        reason: "Pending invitation already exists",
-      });
-      continue;
-    }
-
-    try {
-      const { rawToken, tokenHash } = generateInvitationToken();
-
-      const invitation = await appDb.transaction(async (tx) => {
-        if (existingInviteId && ctx.resendExisting) {
-          await tx
-            .update(tTenantInvitation)
-            .set({ status: "REVOKED" })
-            .where(eq(tTenantInvitation.id, existingInviteId));
-        }
-
-        const [inserted] = await tx
-          .insert(tTenantInvitation)
-          .values({
-            tenantId: ctx.tenantId,
-            email,
-            roleId,
-            tokenHash,
-            status: "PENDING",
-            expiresAt: member.expiresAt,
-            invitedBy: ctx.invitedByUserId,
-          })
-          .returning({ id: tTenantInvitation.id });
-
-        return inserted;
-      });
-
-      const variables = buildInvitationTemplateVars({
-        appBaseUrl: ctx.appBaseUrl,
-        invitationId: invitation.id,
-        rawToken,
-        inviteeName: name,
-        inviteeEmail: email,
-        role: member.role,
-        tenantName: tenant.name,
-        inviterName: ctx.inviterName,
-        inviterEmail: ctx.inviterEmail,
-        expiresAt: member.expiresAt,
-      });
-
-      const varRecord = variables as unknown as Record<string, string | number>;
-      const subject = interpolateTemplate(
-        template?.subjectTemplate ??
-          invitationEmailConfig.defaultSubjectTemplate,
-        varRecord,
-      );
-      const html = template?.htmlTemplate
-        ? interpolateTemplate(template.htmlTemplate, varRecord)
-        : null;
-      const text = template?.textTemplate
-        ? interpolateTemplate(template.textTemplate, varRecord)
-        : null;
-
-      await ctx.onDispatchEmail?.({
-        to: email,
-        toName: name,
-        templateKey: invitationEmailConfig.templateKey,
-        subject,
-        html,
-        text,
-        variables,
-      });
-
-      results.push({
-        email,
-        name,
-        role: member.role,
-        status: "invited",
-        invitationId: invitation.id,
-      });
-    } catch (err) {
-      results.push({
-        email,
-        name,
-        role: member.role,
-        status: "failed",
-        reason:
-          err instanceof Error ? err.message : "Failed to create invitation",
-      });
-    }
-  }
-
-  const invitedCount = results.filter((r) => r.status === "invited").length;
-  const skippedCount = results.filter((r) => r.status === "skipped").length;
-  const failedCount = results.filter((r) => r.status === "failed").length;
-
-  return {
-    total: results.length,
-    invitedCount,
-    skippedCount,
-    failedCount,
-    results,
-  };
 }
