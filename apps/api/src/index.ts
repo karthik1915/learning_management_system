@@ -20,6 +20,8 @@ import { quizRouter } from "@/modules/quiz/routes"
 import { membersRouter } from "@/modules/members/members.router";
 import { membersRouter as membersRouteNew } from "@/modules/members/routes";
 
+import { publicRouter } from "@/modules/public/routes"
+
 import { logger } from "@/observability/logger";
 import { observability } from "@/plugins/observability";
 
@@ -33,6 +35,7 @@ const api = new Elysia({ prefix: "/api/v1" })
   .use(executeRouter)
   .use(documentRouter)
   .use(analyticsRouter)
+  .use(publicRouter)
   .use(auditRouter);
 
 export const app = new Elysia()

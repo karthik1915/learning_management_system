@@ -15,4 +15,5 @@ export const memberKeys = {
     [...memberKeys.invites(), toQueryParams(params)] as const,
   inviteMutations: () => [...memberKeys.invites(), "mutations"] as const,
   addInvite: () => [...memberKeys.inviteMutations(), "add"] as const,
+  acceptInvite: () => [...memberKeys.inviteMutations(), "accept"] as const,
 };

@@ -1,18 +1,23 @@
 import { createHash, randomBytes } from "node:crypto";
 import {
   bulkInviteResponseSchema,
+  GetInvitationResponse,
+  getInvitationResponseSchema,
   invitesListResponseSchema,
-  type BulkInviteRequest,
+  type BulkInviteRequestBody,
   type InvitesQueryParams,
 } from "@lms/contracts";
 
 import { InvitesRepository, type NewInvitationRow } from "../invite.repository";
+import { OnboardRepository } from "../onboard.repository";
 
-function generateTokenPair() {
+function generateTokenPair(): { rawToken: string; tokenHash: string; } {
   const rawToken = randomBytes(32).toString("base64url");
   const tokenHash = createHash("sha256").update(rawToken).digest("hex");
   return { rawToken, tokenHash };
 }
+
+const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
 export class InvitesService {
   constructor(private readonly repo: InvitesRepository) {}
@@ -39,15 +44,14 @@ export class InvitesService {
 
   async createBulk(
     tenantId: string,
-    body: BulkInviteRequest
+    body: BulkInviteRequestBody
   ) {
     const roleCodes = [...new Set(body.invites.map((i) => i.role.toUpperCase()))];
     const emails = [...new Set(body.invites.map((i) => i.email))];
 
-    const [roleMap, pendingEmails, summary] = await Promise.all([
+    const [roleMap, pendingEmails] = await Promise.all([
       this.repo.findRoleIdsByCode(tenantId, roleCodes),
-      this.repo.findPendingEmails(tenantId, emails),
-      this.repo.countSummary(tenantId)
+      this.repo.findPendingEmails(tenantId, emails)
     ]);
 
     const seenInBatch = new Set<string>();
@@ -81,6 +85,7 @@ export class InvitesService {
       rows.push({
         tenantId: tenantId,
         email: invite.email,
+        name: invite.name,
         roleId,
         tokenHash,
         status: "PENDING",
@@ -106,5 +111,66 @@ export class InvitesService {
   }
 
 
+  async getInvitation(token: string): Promise<GetInvitationResponse> {
+    const normalizedToken = token.trim();
 
+    const row = await this.repo.getPublicByToken(normalizedToken);
+    if (!row) {
+      throw new Error("Invitation Not found")
+    }
+
+    const now = Date.now();
+    const expiresAtDate =
+      row.expiresAt instanceof Date ? row.expiresAt : new Date(row.expiresAt);
+    const createdAtDate =
+      row.createdAt instanceof Date ? row.createdAt : new Date(row.createdAt);
+
+    const effectiveStatus =
+      row.status === "PENDING" && expiresAtDate.getTime() <= now
+        ? "EXPIRED"
+        : row.status;
+
+    const expiresInDays = Math.max(
+      1,
+      Math.round((expiresAtDate.getTime() - createdAtDate.getTime()) / MS_PER_DAY),
+    );
+    const daysRemaining = Math.max(
+      0,
+      Math.ceil((expiresAtDate.getTime() - now) / MS_PER_DAY),
+    );
+
+    const payload = {
+      id: row.id,
+      name:row.name,
+      email: row.email,
+      status: effectiveStatus,
+      expiresAt: expiresAtDate.toISOString(),
+      expiresInDays,
+      daysRemaining,
+      workspace: {
+        id: row.workspaceId,
+        name: row.workspaceName,
+        logoUrl: null,
+      },
+      inviter: {
+        name: row.inviterName ?? "Workspace Admin",
+        email: null,
+        avatarUrl: row.inviterAvatarUrl ?? null,
+      },
+      role: {
+        code: row.roleCode,
+        label: row.roleLabel ?? row.roleCode,
+        permissions: Array.isArray(row.rolePermissions)
+          ? row.rolePermissions
+          : [],
+      },
+    };
+
+    const parsed = getInvitationResponseSchema.safeParse(payload);
+    if (!parsed.success) {
+      throw new Error(parsed.error.name)
+    }
+
+    return parsed.data;
+  }
 }

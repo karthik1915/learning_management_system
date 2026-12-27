@@ -1,7 +1,7 @@
 import { Elysia, status } from "elysia";
 import { session } from "@/plugins/session";
 
-import { bulkInviteRequestSchema } from "@lms/contracts";
+import { bulkInviteRequestBodySchema } from "@lms/contracts";
 import { membersService } from "../services";
 
 export const postMemberInvite = new Elysia({
@@ -20,6 +20,6 @@ export const postMemberInvite = new Elysia({
       );
     },
     {
-      body: bulkInviteRequestSchema,
+      body: bulkInviteRequestBodySchema,
     },
   );

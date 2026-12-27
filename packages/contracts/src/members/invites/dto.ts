@@ -9,7 +9,7 @@ export const invitationStatusSchema = z.enum([
 
 export const inviteItemSchema = z.object({
   email: z.email().transform((v) => v.toLowerCase()),
-  // name: z.string().trim().min(1).max(40).nonempty(),
+  name: z.string().trim().min(1).max(40).nonempty(),
   role: z.string().trim().min(1).max(20).nonempty(),
   expiresInDays: z.number().int().min(1).max(90).optional(),
 });
@@ -17,7 +17,7 @@ export type InviteItemType = z.infer<typeof inviteItemSchema>
 
 const isoDateOrDateSchema = z.union([z.iso.datetime(), z.date()]);
 
-export const bulkInviteRequestSchema = z.object({
+export const bulkInviteRequestBodySchema = z.object({
   invites: z.array(inviteItemSchema).min(1).max(500),
   invitedBy: z.uuid(),
 });
@@ -31,7 +31,7 @@ export const listInvitesQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(100).default(20),
 });
 
-export type BulkInviteRequest = z.infer<typeof bulkInviteRequestSchema>;
+export type BulkInviteRequestBody = z.infer<typeof bulkInviteRequestBodySchema>;
 export type InvitesQueryParams = z.infer<typeof listInvitesQuerySchema>;
 
 export const skippedInviteReasonSchema = z.enum([
@@ -69,6 +69,7 @@ export type BulkInviteResponse = z.infer<typeof bulkInviteResponseSchema>;
 
 export const inviteListItemSchema = z.object({
   id: z.uuid(),
+  name:z.string().nonempty(),
   email: z.email(),
   roleId: z.uuid(),
   roleCode: z.string().nullable(),
@@ -104,3 +105,32 @@ export type InviteListItem = z.infer<typeof inviteListItemSchema>;
 export type InvitesListMeta = z.infer<typeof invitesListMetaSchema>;
 export type InvitesListSummary = z.infer<typeof invitesSummarySchema>;
 export type InvitesListResponse = z.infer<typeof invitesListResponseSchema>;
+
+
+
+export const getInvitationResponseSchema = z.object({
+  id: z.uuid(),
+  name: z.string().nonempty(),
+  email: z.email(),
+  status: invitationStatusSchema,
+  expiresAt: z.iso.datetime(),
+  expiresInDays: z.number().int().min(0),
+  daysRemaining: z.number().int().min(0),
+  workspace: z.object({
+    id: z.uuid(),
+    name: z.string().min(1),
+    logoUrl: z.url().nullable().optional(),
+  }),
+  inviter: z.object({
+    name: z.string().min(1),
+    email: z.email().nullable().optional(),
+    avatarUrl: z.url().nullable().optional(),
+  }),
+  role: z.object({
+    code: z.string().min(1),
+    label: z.string().min(1),
+    permissions: z.array(z.string()),
+  }),
+});
+
+export type GetInvitationResponse = z.infer<typeof getInvitationResponseSchema>;

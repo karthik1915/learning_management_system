@@ -18,8 +18,10 @@ export const membersFilters: FilterDefinition[] = [
     defaultValue: "ACTIVE",
     options: [
       { label: "All statuses", value: "" },
-      { label: "Active", value: "ACTIVE" },
-      { label: "Inactive", value: "INACTIVE" },
+      { label: "Accepted", value: "ACCEPTED" },
+      { label: "Pending", value: "PENDING" },
+      { label: "Revoked", value: "REVOKED" },
+      { label: "Expired", value: "EXPIRED" },
     ],
   },
 ];

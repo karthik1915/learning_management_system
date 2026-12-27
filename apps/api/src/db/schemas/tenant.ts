@@ -359,7 +359,7 @@ export const tTenantMemberProfile = tenantSchema.table(
     displayName: text("display_name").notNull(),
     phone: text("phone"),
     avatarUrl: text("avatar_url"),
-    admissionNo: text("admission_no"), // roll / admission number
+    admissionNo: text("admission_no").notNull(), // roll / admission number
     joinedOn: date("joined_on"),
     attributes: jsonb("attributes")
       .notNull()
@@ -382,12 +382,13 @@ export const tTenantInvitation = tenantSchema.table(
   {
     id: pk(),
     tenantId: tenantIdCol().references(() => tTenant.id),
+    name: text("name").notNull(),
     email: text("email").notNull(),
     roleId: uuid("role_id").notNull(),
     tokenHash: text("token_hash").notNull(), // never store the raw token
     status: text("status").notNull().default("PENDING"),
     expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
-    invitedBy: uuid("invited_by").references(() => tTenantMembership.id),
+    invitedBy: text("invited_by").references(() => user.id),
     acceptedAt: timestamp("accepted_at", { withTimezone: true }),
     ...auditColumns(),
   },
