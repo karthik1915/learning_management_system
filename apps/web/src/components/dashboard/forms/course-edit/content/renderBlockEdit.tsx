@@ -1,101 +1,101 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from "react";
 
-import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { Pencil } from 'lucide-react'
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { Pencil } from "lucide-react";
 import type {
   CourseLessonBlockDetail,
   LessonBlockType,
   ResourceProvider,
-} from '@lms/types/courses'
+} from "@lms/types/courses";
 
-import { clientFetch } from '@/lib/api.client'
-import { courseKeys } from '#/queries/courses'
-import { useRightSheet } from '#/context/right-sheet.tsx'
-import { Badge } from '#/components/ui/badge.tsx'
-import { Button } from '#/components/ui/button.tsx'
+import { clientFetch } from "@/lib/api.client";
+import { courseKeys } from "#/queries/courses";
+import { useRightSheet } from "#/context/right-sheet.tsx";
+import { Badge } from "#/components/ui/badge.tsx";
+import { Button } from "#/components/ui/button.tsx";
 import {
   Card,
   CardContent,
   CardHeader,
   CardTitle,
-} from '#/components/ui/card.tsx'
-import { Checkbox } from '#/components/ui/checkbox.tsx'
-import { Field, FieldLabel } from '#/components/ui/field.tsx'
-import { Input } from '#/components/ui/input.tsx'
-import { Label } from '#/components/ui/label.tsx'
+} from "#/components/ui/card.tsx";
+import { Checkbox } from "#/components/ui/checkbox.tsx";
+import { Field, FieldLabel } from "#/components/ui/field.tsx";
+import { Input } from "#/components/ui/input.tsx";
+import { Label } from "#/components/ui/label.tsx";
 import {
   NativeSelect,
   NativeSelectOption,
-} from '#/components/ui/native-select.tsx'
-import { Textarea } from '#/components/ui/textarea.tsx'
-import { toast } from '#/components/ui/toast.tsx'
+} from "#/components/ui/native-select.tsx";
+import { Textarea } from "#/components/ui/textarea.tsx";
+import { toast } from "#/components/ui/toast.tsx";
 
-import Markdown from 'react-markdown'
-import remarkGfm from 'remark-gfm'
-import { EditorX } from '#/components/dashboard/blocks/rich-text-editor'
-import { RenderQuizEdit } from '#/components/dashboard/courses/render-quiz-edit'
+import Markdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+import { EditorX } from "#/components/dashboard/blocks/rich-text-editor";
+import { RenderQuizEdit } from "#/components/dashboard/courses/render-quiz-edit";
 
 export type UpdateLessonBlockPatch = Partial<{
-  blockType: LessonBlockType
-  title: string | null
-  bodyMarkdown: string | null
-  resourceProvider: ResourceProvider | null
-  resourceUrl: string | null
-  resourceName: string | null
-  mimeType: string | null
-  sizeBytes: number | null
-  durationSeconds: number | null
-  refId: string | null
-  config: Record<string, unknown>
-  isRequired: boolean
-}>
+  blockType: LessonBlockType;
+  title: string | null;
+  bodyMarkdown: string | null;
+  resourceProvider: ResourceProvider | null;
+  resourceUrl: string | null;
+  resourceName: string | null;
+  mimeType: string | null;
+  sizeBytes: number | null;
+  durationSeconds: number | null;
+  refId: string | null;
+  config: Record<string, unknown>;
+  isRequired: boolean;
+}>;
 
 export type BlockFormDraft = {
-  blockType: LessonBlockType
-  title: string
-  isRequired: boolean
-  bodyMarkdown: string
-  resourceProvider: ResourceProvider | ''
-  resourceUrl: string
-  resourceName: string
-  mimeType: string
-  durationSeconds: string
-  refId: string
-}
+  blockType: LessonBlockType;
+  title: string;
+  isRequired: boolean;
+  bodyMarkdown: string;
+  resourceProvider: ResourceProvider | "";
+  resourceUrl: string;
+  resourceName: string;
+  mimeType: string;
+  durationSeconds: string;
+  refId: string;
+};
 
 const BLOCK_TYPES: LessonBlockType[] = [
-  'TEXT',
-  'VIDEO',
-  'DOCUMENT',
-  'LINK',
-  'CODING',
-  'QUIZ',
-]
+  "TEXT",
+  "VIDEO",
+  "DOCUMENT",
+  "LINK",
+  "CODING",
+  "QUIZ",
+];
 
 function toDraft(block: CourseLessonBlockDetail): BlockFormDraft {
   return {
     blockType: block.blockType,
-    title: block.title ?? '',
+    title: block.title ?? "",
     isRequired: block.isRequired,
-    bodyMarkdown: block.bodyMarkdown ?? '',
-    resourceProvider: block.resourceProvider ?? '',
-    resourceUrl: block.resourceUrl ?? '',
-    resourceName: block.resourceName ?? '',
-    mimeType: block.mimeType ?? '',
+    bodyMarkdown: block.bodyMarkdown ?? "",
+    resourceProvider: block.resourceProvider ?? "",
+    resourceUrl: block.resourceUrl ?? "",
+    resourceName: block.resourceName ?? "",
+    mimeType: block.mimeType ?? "",
     durationSeconds:
-      block.durationSeconds != null ? String(block.durationSeconds) : '',
-    refId: block.refId ?? '',
-  }
+      block.durationSeconds != null ? String(block.durationSeconds) : "",
+    refId: block.refId ?? "",
+  };
 }
 
 type BlockFieldsProps = {
-  blockId: string
-  draft: BlockFormDraft
+  blockId: string;
+  draft: BlockFormDraft;
   onChange: <T extends keyof BlockFormDraft>(
     field: T,
     value: BlockFormDraft[T],
-  ) => void
-}
+  ) => void;
+};
 
 function TextBlockFields({ blockId, draft, onChange }: BlockFieldsProps) {
   return (
@@ -106,10 +106,10 @@ function TextBlockFields({ blockId, draft, onChange }: BlockFieldsProps) {
       {/* Swap this Textarea with your Rich Text / Markdown editor later */}
       <EditorX
         value={draft.bodyMarkdown}
-        onChange={(markdown) => onChange('bodyMarkdown', markdown)}
+        onChange={(markdown) => onChange("bodyMarkdown", markdown)}
       />
     </Field>
-  )
+  );
 }
 
 function VideoBlockFields({ blockId, draft, onChange }: BlockFieldsProps) {
@@ -125,8 +125,8 @@ function VideoBlockFields({ blockId, draft, onChange }: BlockFieldsProps) {
             value={draft.resourceProvider}
             onChange={(e) =>
               onChange(
-                'resourceProvider',
-                e.target.value as ResourceProvider | '',
+                "resourceProvider",
+                e.target.value as ResourceProvider | "",
               )
             }
           >
@@ -147,7 +147,7 @@ function VideoBlockFields({ blockId, draft, onChange }: BlockFieldsProps) {
             type="number"
             min={0}
             value={draft.durationSeconds}
-            onChange={(e) => onChange('durationSeconds', e.target.value)}
+            onChange={(e) => onChange("durationSeconds", e.target.value)}
             placeholder="e.g. 420"
           />
         </Field>
@@ -160,12 +160,12 @@ function VideoBlockFields({ blockId, draft, onChange }: BlockFieldsProps) {
           type="url"
           required
           value={draft.resourceUrl}
-          onChange={(e) => onChange('resourceUrl', e.target.value)}
+          onChange={(e) => onChange("resourceUrl", e.target.value)}
           placeholder="https://..."
         />
       </Field>
     </div>
-  )
+  );
 }
 
 function DocumentBlockFields({ blockId, draft, onChange }: BlockFieldsProps) {
@@ -178,7 +178,7 @@ function DocumentBlockFields({ blockId, draft, onChange }: BlockFieldsProps) {
           type="url"
           required
           value={draft.resourceUrl}
-          onChange={(e) => onChange('resourceUrl', e.target.value)}
+          onChange={(e) => onChange("resourceUrl", e.target.value)}
           placeholder="https://..."
         />
       </Field>
@@ -191,7 +191,7 @@ function DocumentBlockFields({ blockId, draft, onChange }: BlockFieldsProps) {
           <Input
             id={`block-filename-${blockId}`}
             value={draft.resourceName}
-            onChange={(e) => onChange('resourceName', e.target.value)}
+            onChange={(e) => onChange("resourceName", e.target.value)}
             placeholder="e.g. architecture-guide.pdf"
           />
         </Field>
@@ -201,7 +201,7 @@ function DocumentBlockFields({ blockId, draft, onChange }: BlockFieldsProps) {
           <Input
             id={`block-mime-${blockId}`}
             value={draft.mimeType}
-            onChange={(e) => onChange('mimeType', e.target.value)}
+            onChange={(e) => onChange("mimeType", e.target.value)}
             placeholder="e.g. application/pdf"
           />
         </Field>
@@ -214,12 +214,12 @@ function DocumentBlockFields({ blockId, draft, onChange }: BlockFieldsProps) {
         <Textarea
           id={`block-caption-${blockId}`}
           value={draft.bodyMarkdown}
-          onChange={(e) => onChange('bodyMarkdown', e.target.value)}
+          onChange={(e) => onChange("bodyMarkdown", e.target.value)}
           placeholder="Optional description or instructions for this file..."
         />
       </Field>
     </div>
-  )
+  );
 }
 
 function LinkBlockFields({ blockId, draft, onChange }: BlockFieldsProps) {
@@ -234,7 +234,7 @@ function LinkBlockFields({ blockId, draft, onChange }: BlockFieldsProps) {
           type="url"
           required
           value={draft.resourceUrl}
-          onChange={(e) => onChange('resourceUrl', e.target.value)}
+          onChange={(e) => onChange("resourceUrl", e.target.value)}
           placeholder="https://..."
         />
       </Field>
@@ -246,50 +246,50 @@ function LinkBlockFields({ blockId, draft, onChange }: BlockFieldsProps) {
         <Textarea
           id={`block-note-${blockId}`}
           value={draft.bodyMarkdown}
-          onChange={(e) => onChange('bodyMarkdown', e.target.value)}
+          onChange={(e) => onChange("bodyMarkdown", e.target.value)}
           placeholder="Optional context for learners..."
         />
       </Field>
     </div>
-  )
+  );
 }
 
 function BlockFieldsByType({ blockId, draft, onChange }: BlockFieldsProps) {
   switch (draft.blockType) {
-    case 'TEXT':
+    case "TEXT":
       return (
         <TextBlockFields blockId={blockId} draft={draft} onChange={onChange} />
-      )
-    case 'VIDEO':
+      );
+    case "VIDEO":
       return (
         <VideoBlockFields blockId={blockId} draft={draft} onChange={onChange} />
-      )
-    case 'DOCUMENT':
+      );
+    case "DOCUMENT":
       return (
         <DocumentBlockFields
           blockId={blockId}
           draft={draft}
           onChange={onChange}
         />
-      )
-    case 'LINK':
+      );
+    case "LINK":
       return (
         <LinkBlockFields blockId={blockId} draft={draft} onChange={onChange} />
-      )
-    case 'CODING':
-    case 'QUIZ':
+      );
+    case "CODING":
+    case "QUIZ":
       return (
         <RenderQuizEdit blockId={blockId} draft={draft} onChange={onChange} />
-      )
+      );
   }
 }
 
 type BlockSheetEditorProps = {
-  courseId: string
-  lessonId: string
-  block: CourseLessonBlockDetail
-  onSaved?: () => void
-}
+  courseId: string;
+  lessonId: string;
+  block: CourseLessonBlockDetail;
+  onSaved?: () => void;
+};
 
 function BlockSheetEditor({
   courseId,
@@ -297,65 +297,65 @@ function BlockSheetEditor({
   block,
   onSaved,
 }: BlockSheetEditorProps) {
-  const queryClient = useQueryClient()
-  const { closeRightSheet } = useRightSheet()
-  const [draft, setDraft] = useState<BlockFormDraft>(() => toDraft(block))
+  const queryClient = useQueryClient();
+  const { closeRightSheet } = useRightSheet();
+  const [draft, setDraft] = useState<BlockFormDraft>(() => toDraft(block));
 
   useEffect(() => {
-    setDraft(toDraft(block))
-  }, [block])
+    setDraft(toDraft(block));
+  }, [block]);
 
   const updateBlockMutation = useMutation({
     mutationKey: [
       ...courseKeys.lesson(courseId, lessonId),
-      'update-block',
+      "update-block",
       block.id,
     ],
     mutationFn: (patch: UpdateLessonBlockPatch) =>
       clientFetch<CourseLessonBlockDetail>(
         `/api/v1/courses/${courseId}/lessons/${lessonId}/blocks/${block.id}`,
         {
-          method: 'PATCH',
+          method: "PATCH",
           body: patch,
         },
       ),
     onSuccess: async () => {
       await queryClient.invalidateQueries({
         queryKey: courseKeys.lesson(courseId, lessonId),
-      })
+      });
       toast.add({
-        title: 'Block saved',
+        title: "Block saved",
         description: `Updated ${draft.blockType.toLowerCase()} block.`,
-        type: 'success',
-      })
-      onSaved?.()
-      closeRightSheet()
+        type: "success",
+      });
+      onSaved?.();
+      closeRightSheet();
     },
     onError: () => {
       toast.add({
-        title: 'Failed to save block',
-        description: 'Please check your inputs and try again.',
-        type: 'error',
-      })
+        title: "Failed to save block",
+        description: "Please check your inputs and try again.",
+        type: "error",
+      });
     },
-  })
+  });
 
   const setField = <T extends keyof BlockFormDraft>(
     field: T,
     value: BlockFormDraft[T],
   ) => {
-    setDraft((prev) => ({ ...prev, [field]: value }))
-  }
+    setDraft((prev) => ({ ...prev, [field]: value }));
+  };
 
   const buildPatch = (): UpdateLessonBlockPatch => {
     const base: UpdateLessonBlockPatch = {
       blockType: draft.blockType,
       title: draft.title.trim() || null,
       isRequired: draft.isRequired,
-    }
+    };
 
     switch (draft.blockType) {
-      case 'TEXT':
+      case "TEXT":
         return {
           ...base,
           bodyMarkdown: draft.bodyMarkdown,
@@ -365,13 +365,13 @@ function BlockSheetEditor({
           mimeType: null,
           durationSeconds: null,
           refId: null,
-        }
+        };
 
-      case 'VIDEO': {
+      case "VIDEO": {
         const parsedDuration =
-          draft.durationSeconds.trim() === ''
+          draft.durationSeconds.trim() === ""
             ? null
-            : Number(draft.durationSeconds)
+            : Number(draft.durationSeconds);
         return {
           ...base,
           resourceProvider: draft.resourceProvider || null,
@@ -382,42 +382,42 @@ function BlockSheetEditor({
               : null,
           bodyMarkdown: null,
           refId: null,
-        }
+        };
       }
 
-      case 'DOCUMENT':
+      case "DOCUMENT":
         return {
           ...base,
-          resourceProvider: draft.resourceProvider || 'UPLOAD',
+          resourceProvider: draft.resourceProvider || "UPLOAD",
           resourceUrl: draft.resourceUrl.trim() || null,
           resourceName: draft.resourceName.trim() || null,
           mimeType: draft.mimeType.trim() || null,
           bodyMarkdown: draft.bodyMarkdown.trim() || null,
           refId: null,
-        }
+        };
 
-      case 'LINK':
+      case "LINK":
         return {
           ...base,
-          resourceProvider: draft.resourceProvider || 'EXTERNAL',
+          resourceProvider: draft.resourceProvider || "EXTERNAL",
           resourceUrl: draft.resourceUrl.trim() || null,
           bodyMarkdown: draft.bodyMarkdown.trim() || null,
           refId: null,
-        }
+        };
 
-      case 'CODING':
-      case 'QUIZ':
+      case "CODING":
+      case "QUIZ":
         return {
           ...base,
           refId: draft.refId.trim() || null,
-        }
+        };
     }
-  }
+  };
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault()
-    await updateBlockMutation.mutateAsync(buildPatch())
-  }
+    e.preventDefault();
+    await updateBlockMutation.mutateAsync(buildPatch());
+  };
 
   return (
     <form onSubmit={handleSubmit} className="flex h-full flex-col gap-4">
@@ -429,7 +429,7 @@ function BlockSheetEditor({
           <Input
             id={`block-title-${block.id}`}
             value={draft.title}
-            onChange={(e) => setField('title', e.target.value)}
+            onChange={(e) => setField("title", e.target.value)}
             placeholder="Optional section heading"
           />
         </Field>
@@ -440,7 +440,7 @@ function BlockSheetEditor({
             id={`block-type-${block.id}`}
             value={draft.blockType}
             onChange={(e) =>
-              setField('blockType', e.target.value as LessonBlockType)
+              setField("blockType", e.target.value as LessonBlockType)
             }
           >
             {BLOCK_TYPES.map((type) => (
@@ -466,7 +466,7 @@ function BlockSheetEditor({
             id={`block-required-${block.id}`}
             checked={draft.isRequired}
             onCheckedChange={(checked) =>
-              setField('isRequired', checked === true)
+              setField("isRequired", checked === true)
             }
           />
           <Label htmlFor={`block-required-${block.id}`}>
@@ -492,16 +492,16 @@ function BlockSheetEditor({
             Cancel
           </Button>
           <Button type="submit" disabled={updateBlockMutation.isPending}>
-            {updateBlockMutation.isPending ? 'Saving...' : 'Save Block'}
+            {updateBlockMutation.isPending ? "Saving..." : "Save Block"}
           </Button>
         </div>
       </div>
     </form>
-  )
+  );
 }
 
 function BlockPreviewContent({ block }: { block: CourseLessonBlockDetail }) {
-  if (block.blockType === 'TEXT') {
+  if (block.blockType === "TEXT") {
     return block.bodyMarkdown?.trim() ? (
       <div className="prose prose-sm dark:prose-invert max-w-none line-clamp-6 text-muted-foreground prose-headings:my-1 prose-p:my-1 prose-pre:my-2">
         <Markdown remarkPlugins={[remarkGfm]}>{block.bodyMarkdown}</Markdown>
@@ -510,46 +510,46 @@ function BlockPreviewContent({ block }: { block: CourseLessonBlockDetail }) {
       <p className="text-sm italic text-muted-foreground">
         No content yet. Click Edit to add markdown content.
       </p>
-    )
+    );
   }
 
   if (
-    block.blockType === 'VIDEO' ||
-    block.blockType === 'DOCUMENT' ||
-    block.blockType === 'LINK'
+    block.blockType === "VIDEO" ||
+    block.blockType === "DOCUMENT" ||
+    block.blockType === "LINK"
   ) {
     return (
       <p className="truncate text-sm text-muted-foreground">
-        {block.resourceUrl || 'No resource URL configured yet.'}
+        {block.resourceUrl || "No resource URL configured yet."}
       </p>
-    )
+    );
   }
 
   return (
     <p className="text-sm text-muted-foreground">
-      {block.blockType} reference: {block.refId || 'unlinked'}
+      {block.blockType} reference: {block.refId || "unlinked"}
     </p>
-  )
+  );
 }
 
 type RenderBlockEditProps = {
-  courseId: string
-  lessonId: string
-  block: CourseLessonBlockDetail
-}
+  courseId: string;
+  lessonId: string;
+  block: CourseLessonBlockDetail;
+};
 
 export function RenderBlockEdit({
   courseId,
   lessonId,
   block,
 }: RenderBlockEditProps) {
-  const { openRightSheet } = useRightSheet()
+  const { openRightSheet } = useRightSheet();
 
   const handleOpenEditor = () => {
     openRightSheet({
       title: `Edit ${block.blockType} Block`,
-      description: block.title || 'Modify block content and save changes.',
-      size: block.blockType === 'TEXT' ? 'xl' : 'lg',
+      description: block.title || "Modify block content and save changes.",
+      size: block.blockType === "TEXT" ? "xl" : "lg",
       body: (
         <BlockSheetEditor
           courseId={courseId}
@@ -557,8 +557,8 @@ export function RenderBlockEdit({
           block={block}
         />
       ),
-    })
-  }
+    });
+  };
 
   return (
     <Card className="mb-4">
@@ -566,7 +566,7 @@ export function RenderBlockEdit({
         <div className="flex min-w-0 items-center gap-2">
           <Badge variant="secondary">{block.blockType}</Badge>
           <CardTitle className="truncate text-sm font-medium">
-            {block.title || 'Untitled block'}
+            {block.title || "Untitled block"}
           </CardTitle>
           {block.isRequired && (
             <Badge variant="outline" className="text-xs">
@@ -590,19 +590,19 @@ export function RenderBlockEdit({
         <BlockPreviewContent block={block} />
       </CardContent>
     </Card>
-  )
+  );
 }
 
 type LessonBlocksEditorProps = {
-  courseId: string
+  courseId: string;
   lesson: {
-    id: string
-    sortOrder: number
-    title: string
-    blocks: CourseLessonBlockDetail[]
-  }
-  onAddBlock?: () => void
-}
+    id: string;
+    sortOrder: number;
+    title: string;
+    blocks: CourseLessonBlockDetail[];
+  };
+  onAddBlock?: () => void;
+};
 
 export function LessonBlocksEditor({
   courseId,
@@ -632,5 +632,5 @@ export function LessonBlocksEditor({
         ))}
       </ul>
     </section>
-  )
+  );
 }

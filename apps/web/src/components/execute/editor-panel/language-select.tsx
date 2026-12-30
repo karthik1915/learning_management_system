@@ -1,15 +1,18 @@
-'use client'
+"use client";
 
-import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
+import {
+  NativeSelect,
+  NativeSelectOption,
+} from "@/components/ui/native-select";
 
-import type { ExecLanguage } from '@/lib/execute/languages'
+import type { ExecLanguage } from "@/lib/execute/languages";
 
 type Props = {
-  languages: readonly ExecLanguage[]
-  value: string
-  onChange: (id: string) => void
-  disabled?: boolean
-}
+  languages: readonly ExecLanguage[];
+  value: string;
+  onChange: (id: string) => void;
+  disabled?: boolean;
+};
 
 export function LanguageSelect({
   languages,
@@ -32,5 +35,5 @@ export function LanguageSelect({
         </NativeSelectOption>
       ))}
     </NativeSelect>
-  )
+  );
 }

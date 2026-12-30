@@ -1,28 +1,28 @@
-import { useQuery } from '@tanstack/react-query'
+import { useQuery } from "@tanstack/react-query";
 import {
   BookOpen,
   GraduationCap,
   TrendingUp,
   Users,
   type LucideIcon,
-} from 'lucide-react'
+} from "lucide-react";
 
-import type { MePayload } from '#/components/dashboard/pages/admin-overview'
-import { Button, buttonVariants } from '#/components/ui/button'
-import { Card, CardContent } from '#/components/ui/card'
-import { analytics } from '#/queries/analytics'
-import { Link } from '@tanstack/react-router'
+import type { MePayload } from "#/components/dashboard/pages/admin-overview";
+import { Button, buttonVariants } from "#/components/ui/button";
+import { Card, CardContent } from "#/components/ui/card";
+import { analytics } from "#/queries/analytics";
+import { Link } from "@tanstack/react-router";
 
 export interface AdminDashboardPageProps {
-  me: MePayload
+  me: MePayload;
 }
 
 interface KpiCardProps {
-  label: string
-  value: number | string
-  caption: string
-  icon: LucideIcon
-  toneClassName: string
+  label: string;
+  value: number | string;
+  caption: string;
+  icon: LucideIcon;
+  toneClassName: string;
 }
 
 function AdminKpiCard({
@@ -51,13 +51,13 @@ function AdminKpiCard({
         </div>
       </CardContent>
     </Card>
-  )
+  );
 }
 
 export default function AdminDashboardPage({ me }: AdminDashboardPageProps) {
   const { data, isPending, isError, refetch } = useQuery(
     analytics.dashboard.adminOverview(),
-  )
+  );
 
   if (isPending) {
     return (
@@ -69,10 +69,10 @@ export default function AdminDashboardPage({ me }: AdminDashboardPageProps) {
           />
         ))}
       </div>
-    )
+    );
   }
 
-  if (isError || !data || data.role !== 'ADMIN') {
+  if (isError || !data || data.role !== "ADMIN") {
     return (
       <div className="flex flex-col items-start justify-between gap-4 rounded-xl border border-border bg-card p-6 sm:flex-row sm:items-center">
         <div className="space-y-1">
@@ -88,10 +88,10 @@ export default function AdminDashboardPage({ me }: AdminDashboardPageProps) {
           Retry
         </Button>
       </div>
-    )
+    );
   }
 
-  const { summary } = data
+  const { summary } = data;
 
   return (
     <div className="flex flex-col gap-4">
@@ -102,14 +102,14 @@ export default function AdminDashboardPage({ me }: AdminDashboardPageProps) {
         <div>
           <h1 className="text-3xl tracking-tight">Hello {me.user.name}</h1>
           <p className="text-sm text-muted-foreground">
-            Track active members, published courses, and enrollments across{' '}
+            Track active members, published courses, and enrollments across{" "}
             {me.tenant.name}
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           <Link
-            className={buttonVariants({ variant: 'outline' })}
+            className={buttonVariants({ variant: "outline" })}
             to="/app/members/invites"
           >
             <BookOpen className="size-4" aria-hidden />
@@ -156,5 +156,5 @@ export default function AdminDashboardPage({ me }: AdminDashboardPageProps) {
         />
       </section>
     </div>
-  )
+  );
 }

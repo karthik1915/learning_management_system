@@ -14,7 +14,9 @@ function normalizePermissions(permissions: unknown): string[] {
   return permissions.filter((p): p is string => typeof p === "string");
 }
 
-export const postQuizAnswerRoute = new Elysia({ name: "courses.post-quiz-answer" })
+export const postQuizAnswerRoute = new Elysia({
+  name: "courses.post-quiz-answer",
+})
   .use(session)
   .post(
     "/:courseId/lessons/:lessonId/quizzes/:quizId/attempts",

@@ -3,16 +3,13 @@ import type { OnboardRepository } from "../onboard.repository";
 
 import { auth } from "@/lib/auth";
 
-
 interface OnboardInput {
   token: string;
   password: string;
 }
 
 export class OnboardService {
-  constructor(
-    private readonly repo: OnboardRepository,
-  ) {}
+  constructor(private readonly repo: OnboardRepository) {}
 
   async onboard(input: OnboardInput) {
     // const tokenHash = createHash("sha256")
@@ -53,5 +50,4 @@ export class OnboardService {
       },
     };
   }
-
 }

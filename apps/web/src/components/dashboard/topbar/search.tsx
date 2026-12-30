@@ -1,19 +1,19 @@
-'use client'
+"use client";
 
-import * as React from 'react'
+import * as React from "react";
 
-import { Button } from '@/components/ui/button'
+import { Button } from "@/components/ui/button";
 import {
   Command,
   CommandDialog,
   CommandEmpty,
   CommandInput,
   CommandList,
-} from '@/components/ui/command'
-import { SearchIcon } from 'lucide-react'
+} from "@/components/ui/command";
+import { SearchIcon } from "lucide-react";
 
 export function Search() {
-  const [open, setOpen] = React.useState(false)
+  const [open, setOpen] = React.useState(false);
 
   return (
     <div className="flex flex-col gap-4">
@@ -29,5 +29,5 @@ export function Search() {
         </Command>
       </CommandDialog>
     </div>
-  )
+  );
 }

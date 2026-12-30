@@ -4,4 +4,4 @@ import { postAcceptInvitation } from "./accept-invitation";
 
 export const publicRouter = new Elysia({ prefix: "/public" })
   .use(getPublicInvitationRoute)
-  .use(postAcceptInvitation)
+  .use(postAcceptInvitation);

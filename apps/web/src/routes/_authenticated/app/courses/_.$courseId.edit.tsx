@@ -1,8 +1,8 @@
-import { useMemo } from 'react'
+import { useMemo } from "react";
 
-import { cn } from '#/lib/utils'
-import { useQuery } from '@tanstack/react-query'
-import { createFileRoute, Link } from '@tanstack/react-router'
+import { cn } from "#/lib/utils";
+import { useQuery } from "@tanstack/react-query";
+import { createFileRoute, Link } from "@tanstack/react-router";
 
 import {
   ArrowLeft,
@@ -11,83 +11,83 @@ import {
   ListChecks,
   Plus,
   Settings,
-} from 'lucide-react'
+} from "lucide-react";
 
-import { courseQueries } from '#/queries/courses.ts'
-import { Button, buttonVariants } from '#/components/ui/button.tsx'
+import { courseQueries } from "#/queries/courses.ts";
+import { Button, buttonVariants } from "#/components/ui/button.tsx";
 import {
   Card,
   CardContent,
   CardHeader,
   CardTitle,
-} from '#/components/ui/card.tsx'
+} from "#/components/ui/card.tsx";
 
-import { Tabs } from '#/components/ui/animated/tabs'
-import type { TabItem } from '#/components/ui/animated/tabs'
+import { Tabs } from "#/components/ui/animated/tabs";
+import type { TabItem } from "#/components/ui/animated/tabs";
 
-import { CourseDataCard } from '#/components/dashboard/forms/course-edit/settings/course-data-form.tsx'
-import { CourseSummaryCard } from '#/components/dashboard/forms/course-edit/summary/course-summary-card.tsx'
-import { CourseMetaDataCard } from '#/components/dashboard/forms/course-edit/settings/course-metadata-form.tsx'
-import { CourseLessonContent } from '#/components/dashboard/forms/course-edit/content/course-lesson-content.tsx'
+import { CourseDataCard } from "#/components/dashboard/forms/course-edit/settings/course-data-form.tsx";
+import { CourseSummaryCard } from "#/components/dashboard/forms/course-edit/summary/course-summary-card.tsx";
+import { CourseMetaDataCard } from "#/components/dashboard/forms/course-edit/settings/course-metadata-form.tsx";
+import { CourseLessonContent } from "#/components/dashboard/forms/course-edit/content/course-lesson-content.tsx";
 
-import { AddLessonDialog } from '#/components/dashboard/dialogs/add-lesson'
+import { AddLessonDialog } from "#/components/dashboard/dialogs/add-lesson";
 
-export type EditCourseTab = 'settings' | 'details' | 'outcomes' | 'content'
+export type EditCourseTab = "settings" | "details" | "outcomes" | "content";
 
 export type EditCourseSearch = {
-  tab?: EditCourseTab
-  lessonId?: string
-}
+  tab?: EditCourseTab;
+  lessonId?: string;
+};
 
 const VALID_TABS = new Set<EditCourseTab>([
-  'settings',
-  'details',
-  'outcomes',
-  'content',
-])
+  "settings",
+  "details",
+  "outcomes",
+  "content",
+]);
 
 export const Route = createFileRoute(
-  '/_authenticated/app/courses/_/$courseId/edit',
+  "/_authenticated/app/courses/_/$courseId/edit",
 )({
   validateSearch: (search: Record<string, unknown>): EditCourseSearch => {
-    const rawTab = typeof search.tab === 'string' ? search.tab : undefined
+    const rawTab = typeof search.tab === "string" ? search.tab : undefined;
     const tab =
       rawTab && VALID_TABS.has(rawTab as EditCourseTab)
         ? (rawTab as EditCourseTab)
-        : undefined
+        : undefined;
 
     const lessonId =
-      typeof search.lessonId === 'string' && search.lessonId.length > 0
+      typeof search.lessonId === "string" && search.lessonId.length > 0
         ? search.lessonId
-        : undefined
+        : undefined;
 
-    return { tab, lessonId }
+    return { tab, lessonId };
   },
   component: CourseEditPage,
-})
+});
 
 function CourseEditPage() {
-  const { courseId } = Route.useParams()
-  const { tab, lessonId } = Route.useSearch()
-  const navigate = Route.useNavigate()
+  const { courseId } = Route.useParams();
+  const { tab, lessonId } = Route.useSearch();
+  const navigate = Route.useNavigate();
 
-  const activeTab: EditCourseTab = tab ?? (lessonId ? 'content' : 'settings')
+  const activeTab: EditCourseTab = tab ?? (lessonId ? "content" : "settings");
 
   const detailQuery = useQuery({
     ...courseQueries.detail(courseId),
     enabled: Boolean(courseId),
-  })
+  });
 
   const lessonsQuery = useQuery({
     ...courseQueries.lessons(courseId),
     enabled: Boolean(courseId),
-  })
+  });
 
   const editorTabs = useMemo<TabItem[]>(
     () => [
       {
-        value: 'settings',
-        label: 'Settings',
+        value: "settings",
+        label: "Settings",
         icon: <Settings className="size-4" />,
         content: (
           <section className="flex flex-col gap-4 md:flex-row md:flex-wrap md:items-start">
@@ -101,8 +101,8 @@ function CourseEditPage() {
         ),
       },
       {
-        value: 'details',
-        label: 'Details',
+        value: "details",
+        label: "Details",
         icon: <FileText className="size-4" />,
         content: (
           <section className="grid grid-cols-1 gap-4">
@@ -113,8 +113,8 @@ function CourseEditPage() {
         ),
       },
       {
-        value: 'outcomes',
-        label: 'Learning outcomes',
+        value: "outcomes",
+        label: "Learning outcomes",
         icon: <ListChecks className="size-4" />,
         content: (
           <section className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -128,37 +128,37 @@ function CourseEditPage() {
         ),
       },
       {
-        value: 'content',
-        label: 'Content',
+        value: "content",
+        label: "Content",
         icon: <BookOpen className="size-4" />,
         count: lessonsQuery.data?.lessons.length,
         content: <CourseLessonContent />,
       },
     ],
     [lessonsQuery.data?.lessons.length],
-  )
+  );
 
-  const course = detailQuery.data?.course
-  const lessons = lessonsQuery.data?.lessons ?? []
+  const course = detailQuery.data?.course;
+  const lessons = lessonsQuery.data?.lessons ?? [];
 
-  if (detailQuery.status === 'pending') {
-    return <div>Loading editor...</div>
+  if (detailQuery.status === "pending") {
+    return <div>Loading editor...</div>;
   }
 
-  if (detailQuery.status === 'error' || !course) {
-    return <div>Failed to load course.</div>
+  if (detailQuery.status === "error" || !course) {
+    return <div>Failed to load course.</div>;
   }
 
   const handleTabChange = (nextValue: string) => {
-    const nextTab = nextValue as EditCourseTab
+    const nextTab = nextValue as EditCourseTab;
     void navigate({
       search: (prev) => ({
         ...prev,
         tab: nextTab,
-        lessonId: nextTab === 'content' ? prev.lessonId : undefined,
+        lessonId: nextTab === "content" ? prev.lessonId : undefined,
       }),
-    })
-  }
+    });
+  };
 
   return (
     <section className="h-full w-full p-4 pt-0">
@@ -168,7 +168,7 @@ function CourseEditPage() {
             <Link
               to="/app/courses/$courseId"
               params={{ courseId }}
-              className={buttonVariants({ variant: 'secondary' })}
+              className={buttonVariants({ variant: "secondary" })}
             >
               <ArrowLeft className="size-3.5" />
               Course
@@ -197,7 +197,7 @@ function CourseEditPage() {
               <CardTitle>Quick Lesson Jump</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
-              {lessonsQuery.status === 'pending' ? (
+              {lessonsQuery.status === "pending" ? (
                 <p className="text-sm text-muted-foreground">
                   Loading lessons...
                 </p>
@@ -206,24 +206,24 @@ function CourseEditPage() {
               ) : (
                 <ul className="space-y-1">
                   {lessons.map((item) => {
-                    const selected = item.id === lessonId
+                    const selected = item.id === lessonId;
                     return (
                       <li key={item.id}>
                         <Link
                           to="/app/courses/$courseId/edit"
                           params={{ courseId }}
-                          search={{ tab: 'content', lessonId: item.id }}
+                          search={{ tab: "content", lessonId: item.id }}
                           className={cn(
-                            'block truncate rounded-lg px-2.5 py-1.5 text-sm transition-colors',
+                            "block truncate rounded-lg px-2.5 py-1.5 text-sm transition-colors",
                             selected
-                              ? 'bg-primary/10 font-medium text-primary'
-                              : 'hover:bg-accent',
+                              ? "bg-primary/10 font-medium text-primary"
+                              : "hover:bg-accent",
                           )}
                         >
                           {item.sortOrder}. {item.title}
                         </Link>
                       </li>
-                    )
+                    );
                   })}
                 </ul>
               )}
@@ -242,5 +242,5 @@ function CourseEditPage() {
         </aside>
       </div>
     </section>
-  )
+  );
 }

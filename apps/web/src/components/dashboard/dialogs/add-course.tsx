@@ -1,8 +1,8 @@
-import { useState } from 'react'
+import { useState } from "react";
 
-import { useNavigate } from '@tanstack/react-router'
-import { Input } from '#/components/ui/input.tsx'
-import { Button } from '#/components/ui/button.tsx'
+import { useNavigate } from "@tanstack/react-router";
+import { Input } from "#/components/ui/input.tsx";
+import { Button } from "#/components/ui/button.tsx";
 import {
   Dialog,
   DialogClose,
@@ -12,80 +12,80 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '#/components/ui/dialog.tsx'
-import { Field, FieldLabel } from '#/components/ui/field.tsx'
+} from "#/components/ui/dialog.tsx";
+import { Field, FieldLabel } from "#/components/ui/field.tsx";
 
-import { courseKeys, courseMutations } from '#/queries/courses.ts'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { courseKeys, courseMutations } from "#/queries/courses.ts";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 
-export type CourseLevel = 'BEGINNER' | 'INTERMEDIATE' | 'ADVANCED'
-export type CourseDeliveryMode = 'SELF_PACED' | 'INSTRUCTOR_LED'
+export type CourseLevel = "BEGINNER" | "INTERMEDIATE" | "ADVANCED";
+export type CourseDeliveryMode = "SELF_PACED" | "INSTRUCTOR_LED";
 
 export type CreateCourseValues = {
-  title: string
-  slug: string
-  level?: CourseLevel
-  deliveryMode: CourseDeliveryMode
-}
+  title: string;
+  slug: string;
+  level?: CourseLevel;
+  deliveryMode: CourseDeliveryMode;
+};
 
 function toSlug(value: string) {
   return value
     .toLowerCase()
     .trim()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
 }
 
 function AddCourse() {
-  const [open, setOpen] = useState(false)
-  const [title, setTitle] = useState('')
-  const [slug, setSlug] = useState('')
-  const [slugTouched, setSlugTouched] = useState(false)
-  const [formError, setFormError] = useState<string | null>(null)
+  const [open, setOpen] = useState(false);
+  const [title, setTitle] = useState("");
+  const [slug, setSlug] = useState("");
+  const [slugTouched, setSlugTouched] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
 
-  const navigate = useNavigate()
-  const queryClient = useQueryClient()
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
 
   const resetForm = () => {
-    setTitle('')
-    setSlug('')
-    setSlugTouched(false)
-    setFormError(null)
-  }
+    setTitle("");
+    setSlug("");
+    setSlugTouched(false);
+    setFormError(null);
+  };
 
   const createDraftMutation = useMutation({
     ...courseMutations.createDraft(),
     onSuccess: async (created) => {
-      await queryClient.invalidateQueries({ queryKey: courseKeys.lists() })
-      setOpen(false)
-      resetForm()
+      await queryClient.invalidateQueries({ queryKey: courseKeys.lists() });
+      setOpen(false);
+      resetForm();
       await navigate({
-        to: '/app/courses/$courseId/edit',
+        to: "/app/courses/$courseId/edit",
         params: { courseId: created.id },
-      })
+      });
     },
     onError: (err: Error) => {
-      setFormError(err.message)
+      setFormError(err.message);
     },
-  })
+  });
 
   const handleSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
-    e.preventDefault()
-    if (!title.trim() || !slug.trim() || createDraftMutation.isPending) return
+    e.preventDefault();
+    if (!title.trim() || !slug.trim() || createDraftMutation.isPending) return;
 
-    setFormError(null)
+    setFormError(null);
     createDraftMutation.mutate({
       title: title.trim(),
       slug: slug.trim(),
-    })
-  }
+    });
+  };
 
   return (
     <Dialog
       open={open}
       onOpenChange={(nextOpen) => {
-        setOpen(nextOpen)
-        if (!nextOpen) resetForm()
+        setOpen(nextOpen);
+        if (!nextOpen) resetForm();
       }}
     >
       <DialogTrigger render={<Button>Add Course</Button>} />
@@ -113,9 +113,9 @@ function AddCourse() {
               minLength={2}
               value={title}
               onChange={(e) => {
-                const next = e.target.value
-                setTitle(next)
-                if (!slugTouched) setSlug(toSlug(next))
+                const next = e.target.value;
+                setTitle(next);
+                if (!slugTouched) setSlug(toSlug(next));
               }}
               placeholder="e.g. Essentials of UX Design"
               autoFocus
@@ -131,8 +131,8 @@ function AddCourse() {
               pattern="^[a-z0-9]+(?:-[a-z0-9]+)*$"
               value={slug}
               onChange={(e) => {
-                setSlugTouched(true)
-                setSlug(toSlug(e.target.value))
+                setSlugTouched(true);
+                setSlug(toSlug(e.target.value));
               }}
               placeholder="essentials-of-ux-design"
               className="font-mono text-xs"
@@ -157,12 +157,12 @@ function AddCourse() {
               !slug.trim()
             }
           >
-            {createDraftMutation.isPending ? 'Creating...' : 'Create & Edit'}
+            {createDraftMutation.isPending ? "Creating..." : "Create & Edit"}
           </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
-  )
+  );
 }
 
-export default AddCourse
+export default AddCourse;

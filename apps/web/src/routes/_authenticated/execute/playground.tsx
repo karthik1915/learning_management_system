@@ -1,38 +1,38 @@
-import { useState } from 'react'
-import { createFileRoute } from '@tanstack/react-router'
+import { useState } from "react";
+import { createFileRoute } from "@tanstack/react-router";
 
-import { EditorPanel } from '#/components/execute/editor-panel/index.tsx'
-import { ConsolePanel } from '#/components/execute/panels/console-panel.tsx'
-import { ProblemPanel } from '#/components/execute/panels/problem-panel.tsx'
-import Topbar from '#/components/execute/topbar.tsx'
+import { EditorPanel } from "#/components/execute/editor-panel/index.tsx";
+import { ConsolePanel } from "#/components/execute/panels/console-panel.tsx";
+import { ProblemPanel } from "#/components/execute/panels/problem-panel.tsx";
+import Topbar from "#/components/execute/topbar.tsx";
 import {
   ResizableHandle,
   ResizablePanel,
   ResizablePanelGroup,
-} from '#/components/ui/resizable.tsx'
+} from "#/components/ui/resizable.tsx";
 import {
   createExecuteStore,
   ExecuteStoreProvider,
   type ExecuteProblemData,
-} from '#/context/execute.tsx'
+} from "#/context/execute.tsx";
 
-export const Route = createFileRoute('/_authenticated/execute/playground')({
+export const Route = createFileRoute("/_authenticated/execute/playground")({
   component: PlaygroundRouteComponent,
-})
+});
 
 const PLAYGROUND_DATA: ExecuteProblemData = {
-  title: 'Playground',
-  description: 'Sandbox for testing code and inspecting output.',
-  language: 'typescript',
-}
+  title: "Playground",
+  description: "Sandbox for testing code and inspecting output.",
+  language: "typescript",
+};
 
 function PlaygroundRouteComponent() {
   const [store] = useState(() =>
     createExecuteStore({
-      mode: 'playground',
+      mode: "playground",
       problem: PLAYGROUND_DATA,
     }),
-  )
+  );
 
   return (
     <ExecuteStoreProvider store={store}>
@@ -61,5 +61,5 @@ function PlaygroundRouteComponent() {
         </ResizablePanelGroup>
       </div>
     </ExecuteStoreProvider>
-  )
+  );
 }

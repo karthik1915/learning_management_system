@@ -1,43 +1,43 @@
-'use client'
+"use client";
 
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { cn } from '@/lib/utils'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { cn } from "@/lib/utils";
 import {
   useExecuteSelector,
   type ProblemSubmission,
-} from '#/context/execute.tsx'
+} from "#/context/execute.tsx";
 
 const DIFFICULTY_STYLE = {
-  EASY: 'bg-emerald-500/10 text-emerald-700 border-emerald-500/20 dark:text-emerald-400',
+  EASY: "bg-emerald-500/10 text-emerald-700 border-emerald-500/20 dark:text-emerald-400",
   MEDIUM:
-    'bg-amber-500/10 text-amber-700 border-amber-500/20 dark:text-amber-400',
-  HARD: 'bg-rose-500/10 text-rose-700 border-rose-500/20 dark:text-rose-400',
-}
+    "bg-amber-500/10 text-amber-700 border-amber-500/20 dark:text-amber-400",
+  HARD: "bg-rose-500/10 text-rose-700 border-rose-500/20 dark:text-rose-400",
+};
 
-const SUBMISSION_STATUS_STYLE: Record<ProblemSubmission['status'], string> = {
+const SUBMISSION_STATUS_STYLE: Record<ProblemSubmission["status"], string> = {
   ACCEPTED:
-    'bg-emerald-500/10 text-emerald-700 border-emerald-500/20 dark:text-emerald-400',
+    "bg-emerald-500/10 text-emerald-700 border-emerald-500/20 dark:text-emerald-400",
   WRONG_ANSWER:
-    'bg-rose-500/10 text-rose-700 border-rose-500/20 dark:text-rose-400',
+    "bg-rose-500/10 text-rose-700 border-rose-500/20 dark:text-rose-400",
   RUNTIME_ERROR:
-    'bg-rose-500/10 text-rose-700 border-rose-500/20 dark:text-rose-400',
+    "bg-rose-500/10 text-rose-700 border-rose-500/20 dark:text-rose-400",
   TIME_LIMIT:
-    'bg-amber-500/10 text-amber-700 border-amber-500/20 dark:text-amber-400',
-}
+    "bg-amber-500/10 text-amber-700 border-amber-500/20 dark:text-amber-400",
+};
 
 export function ProblemPanel() {
-  const mode = useExecuteSelector((state) => state.mode)
-  const problem = useExecuteSelector((state) => state.problem)
+  const mode = useExecuteSelector((state) => state.mode);
+  const problem = useExecuteSelector((state) => state.problem);
 
-  const examples = problem.examples ?? []
-  const constraints = problem.constraints ?? []
-  const submissions = problem.submissions ?? []
+  const examples = problem.examples ?? [];
+  const constraints = problem.constraints ?? [];
+  const submissions = problem.submissions ?? [];
 
   return (
     <Tabs defaultValue="description" className="flex h-full flex-col gap-0">
       <TabsList className="m-2 w-fit shrink-0">
         <TabsTrigger value="description">Description</TabsTrigger>
-        {mode === 'course' ? (
+        {mode === "course" ? (
           <TabsTrigger value="submissions">
             Submissions ({submissions.length})
           </TabsTrigger>
@@ -59,12 +59,12 @@ export function ProblemPanel() {
 
           <div className="flex flex-wrap items-center gap-2.5">
             <h1 className="text-xl font-semibold tracking-tight">
-              {problem.title || 'Untitled'}
+              {problem.title || "Untitled"}
             </h1>
             {problem.difficulty ? (
               <span
                 className={cn(
-                  'inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-medium',
+                  "inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-medium",
                   DIFFICULTY_STYLE[problem.difficulty],
                 )}
               >
@@ -76,7 +76,7 @@ export function ProblemPanel() {
 
         {/* Statement */}
         <div className="whitespace-pre-line text-sm leading-relaxed text-foreground/90">
-          {problem.description || 'No description provided.'}
+          {problem.description || "No description provided."}
         </div>
 
         {/* Sample Cases */}
@@ -94,13 +94,13 @@ export function ProblemPanel() {
                 <div className="space-y-1 font-mono text-xs">
                   <div>
                     <span className="font-semibold text-muted-foreground">
-                      Input:{' '}
+                      Input:{" "}
                     </span>
                     <span>{ex.input}</span>
                   </div>
                   <div>
                     <span className="font-semibold text-muted-foreground">
-                      Output:{' '}
+                      Output:{" "}
                     </span>
                     <span>{ex.output}</span>
                   </div>
@@ -108,7 +108,7 @@ export function ProblemPanel() {
                 {ex.explanation ? (
                   <p className="pt-1 text-xs text-muted-foreground">
                     <span className="font-semibold text-foreground">
-                      Explanation:{' '}
+                      Explanation:{" "}
                     </span>
                     {ex.explanation}
                   </p>
@@ -134,7 +134,7 @@ export function ProblemPanel() {
       </TabsContent>
 
       {/* Submissions Tab (Course mode) */}
-      {mode === 'course' ? (
+      {mode === "course" ? (
         <TabsContent
           value="submissions"
           className="min-h-0 flex-1 overflow-auto p-4"
@@ -163,18 +163,18 @@ export function ProblemPanel() {
                       <td className="px-3 py-2.5">
                         <span
                           className={cn(
-                            'inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-medium',
+                            "inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-medium",
                             SUBMISSION_STATUS_STYLE[sub.status],
                           )}
                         >
-                          {sub.status.replace('_', ' ')}
+                          {sub.status.replace("_", " ")}
                         </span>
                       </td>
                       <td className="px-3 py-2.5 font-mono text-xs text-muted-foreground">
                         {sub.language}
                       </td>
                       <td className="px-3 py-2.5 font-mono text-xs tabular-nums text-muted-foreground">
-                        {sub.runtimeMs != null ? `${sub.runtimeMs} ms` : '—'}
+                        {sub.runtimeMs != null ? `${sub.runtimeMs} ms` : "—"}
                       </td>
                       <td className="px-3 py-2.5 text-right text-xs tabular-nums text-muted-foreground">
                         {sub.submittedAt}
@@ -188,5 +188,5 @@ export function ProblemPanel() {
         </TabsContent>
       ) : null}
     </Tabs>
-  )
+  );
 }

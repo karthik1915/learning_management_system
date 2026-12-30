@@ -1,12 +1,12 @@
-import { defineConfig, searchForWorkspaceRoot } from 'vite'
-import { devtools } from '@tanstack/devtools-vite'
-import { tanstackStart } from '@tanstack/react-start/plugin/vite'
-import { fileURLToPath, URL } from 'node:url'
-import viteReact, { reactCompilerPreset } from '@vitejs/plugin-react'
-import babel from '@rolldown/plugin-babel'
-import tailwindcss from '@tailwindcss/vite'
+import { defineConfig, searchForWorkspaceRoot } from "vite";
+import { devtools } from "@tanstack/devtools-vite";
+import { tanstackStart } from "@tanstack/react-start/plugin/vite";
+import { fileURLToPath, URL } from "node:url";
+import viteReact, { reactCompilerPreset } from "@vitejs/plugin-react";
+import babel from "@rolldown/plugin-babel";
+import tailwindcss from "@tailwindcss/vite";
 
-const rootDir = fileURLToPath(new URL('.', import.meta.url))
+const rootDir = fileURLToPath(new URL(".", import.meta.url));
 
 const config = defineConfig({
   server: {
@@ -14,22 +14,22 @@ const config = defineConfig({
     fs: {
       allow: [
         searchForWorkspaceRoot(rootDir),
-        fileURLToPath(new URL('../..', import.meta.url)),
+        fileURLToPath(new URL("../..", import.meta.url)),
       ],
     },
   },
   optimizeDeps: {
-    exclude: ['@lms/types', '@lms/validators', '@lms/config'],
+    exclude: ["@lms/types", "@lms/validators", "@lms/config"],
   },
   ssr: {
-    noExternal: ['@lms/types', '@lms/validators', '@lms/config'],
+    noExternal: ["@lms/types", "@lms/validators", "@lms/config"],
   },
   resolve: {
     tsconfigPaths: true,
     alias: {
-      '~': fileURLToPath(new URL('./src', import.meta.url)),
-      '@': fileURLToPath(new URL('./src', import.meta.url)),
-      '#': fileURLToPath(new URL('./src', import.meta.url)),
+      "~": fileURLToPath(new URL("./src", import.meta.url)),
+      "@": fileURLToPath(new URL("./src", import.meta.url)),
+      "#": fileURLToPath(new URL("./src", import.meta.url)),
     },
   },
   plugins: [
@@ -39,6 +39,6 @@ const config = defineConfig({
     viteReact(),
     babel({ presets: [reactCompilerPreset()] }),
   ],
-})
+});
 
-export default config
+export default config;

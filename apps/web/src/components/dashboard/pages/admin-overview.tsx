@@ -1,5 +1,5 @@
-import React from 'react'
-import { Link } from '@tanstack/react-router'
+import React from "react";
+import { Link } from "@tanstack/react-router";
 import {
   Activity,
   Award,
@@ -11,144 +11,144 @@ import {
   Sparkles,
   UserCheck,
   Users,
-} from 'lucide-react'
+} from "lucide-react";
 
-import { Badge } from '#/components/ui/badge.tsx'
-import { buttonVariants } from '#/components/ui/button.tsx'
+import { Badge } from "#/components/ui/badge.tsx";
+import { buttonVariants } from "#/components/ui/button.tsx";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from '#/components/ui/card.tsx'
-import { cn } from '#/lib/utils'
+} from "#/components/ui/card.tsx";
+import { cn } from "#/lib/utils";
 
 export interface MePayload {
   user: {
-    id: string
-    name: string
-    email: string
-  }
+    id: string;
+    name: string;
+    email: string;
+  };
   tenant: {
-    id: string
-    slug: string
-    name: string
-    status: string
-    timezone: string
-    locale: string
-    logoUrl: string | null
-    primaryColor: string | null
-  }
+    id: string;
+    slug: string;
+    name: string;
+    status: string;
+    timezone: string;
+    locale: string;
+    logoUrl: string | null;
+    primaryColor: string | null;
+  };
   member: {
-    id: string
-    status: string
-    joinedAt: string
-    displayName: string
-    phone?: string | null
-    admissionNo?: string | null
-  }
-  roles: Array<{ code: string; name: string }>
-  permissions: string[]
+    id: string;
+    status: string;
+    joinedAt: string;
+    displayName: string;
+    phone?: string | null;
+    admissionNo?: string | null;
+  };
+  roles: Array<{ code: string; name: string }>;
+  permissions: string[];
 }
 
 interface AdminDashboardOverviewProps {
-  me: MePayload
+  me: MePayload;
 }
 
 const MOCK_ADMIN_KPIS = [
   {
-    label: 'Active Members',
-    value: '248',
-    detail: '214 students • 18 instructors • 16 staff',
+    label: "Active Members",
+    value: "248",
+    detail: "214 students • 18 instructors • 16 staff",
     icon: Users,
-    iconClass: 'text-emerald-500',
+    iconClass: "text-emerald-500",
   },
   {
-    label: 'Published Courses',
-    value: '14',
-    detail: '3 drafts in review',
+    label: "Published Courses",
+    value: "14",
+    detail: "3 drafts in review",
     icon: BookOpen,
-    iconClass: 'text-violet-500',
+    iconClass: "text-violet-500",
   },
   {
-    label: 'Pending Invitations',
-    value: '19',
-    detail: 'Awaiting acceptance',
+    label: "Pending Invitations",
+    value: "19",
+    detail: "Awaiting acceptance",
     icon: MailPlus,
-    iconClass: 'text-purple-500',
+    iconClass: "text-purple-500",
   },
   {
-    label: 'Certificates Issued',
-    value: '1,284',
-    detail: 'Stored in academy bucket',
+    label: "Certificates Issued",
+    value: "1,284",
+    detail: "Stored in academy bucket",
     icon: Award,
-    iconClass: 'text-pink-500',
+    iconClass: "text-pink-500",
   },
-] as const
+] as const;
 
 const MOCK_ACTION_QUEUE = [
   {
-    id: 'q-1',
-    label: 'Review pending student invitations',
-    badge: '19 pending',
-    to: '/app/members/invites' as const,
+    id: "q-1",
+    label: "Review pending student invitations",
+    badge: "19 pending",
+    to: "/app/members/invites" as const,
     icon: MailPlus,
-    iconClass: 'text-purple-500',
+    iconClass: "text-purple-500",
   },
   {
-    id: 'q-2',
-    label: 'Dispatch ready student certificates',
-    badge: '98 unsent',
-    to: '/app/file-manager/certificates' as const,
+    id: "q-2",
+    label: "Dispatch ready student certificates",
+    badge: "98 unsent",
+    to: "/app/file-manager/certificates" as const,
     icon: Award,
-    iconClass: 'text-rose-500',
+    iconClass: "text-rose-500",
   },
   {
-    id: 'q-3',
-    label: 'Inspect academy bucket & quota',
-    badge: '68.4 / 100 GB',
-    to: '/app/file-manager' as const,
+    id: "q-3",
+    label: "Inspect academy bucket & quota",
+    badge: "68.4 / 100 GB",
+    to: "/app/file-manager" as const,
     icon: FolderOpen,
-    iconClass: 'text-emerald-500',
+    iconClass: "text-emerald-500",
   },
-] as const
+] as const;
 
 const MOCK_RECENT_ACTIVITY = [
   {
-    id: 'act-1',
-    title: 'Bulk member batch uploaded',
-    meta: '24 student invites queued • 2 hours ago',
+    id: "act-1",
+    title: "Bulk member batch uploaded",
+    meta: "24 student invites queued • 2 hours ago",
     icon: UserCheck,
-    iconClass: 'text-emerald-500',
+    iconClass: "text-emerald-500",
   },
   {
-    id: 'act-2',
-    title: 'Course curriculum updated',
-    meta: 'Full-Stack TypeScript & Systems • Yesterday',
+    id: "act-2",
+    title: "Course curriculum updated",
+    meta: "Full-Stack TypeScript & Systems • Yesterday",
     icon: BookOpen,
-    iconClass: 'text-violet-500',
+    iconClass: "text-violet-500",
   },
   {
-    id: 'act-3',
-    title: 'Certificate batch verified',
-    meta: '12 PDFs synced to object storage • Dec 11, 2026',
+    id: "act-3",
+    title: "Certificate batch verified",
+    meta: "12 PDFs synced to object storage • Dec 11, 2026",
     icon: Award,
-    iconClass: 'text-pink-500',
+    iconClass: "text-pink-500",
   },
-] as const
+] as const;
 
 export const AdminDashboardOverview: React.FC<AdminDashboardOverviewProps> = ({
   me,
 }) => {
   const joinedDate = new Date(me.member.joinedAt).toLocaleDateString(
-    me.tenant.locale || 'en-IN',
+    me.tenant.locale || "en-IN",
     {
-      day: 'numeric',
-      month: 'short',
-      year: 'numeric',
+      day: "numeric",
+      month: "short",
+      year: "numeric",
     },
-  )
+  );
 
   return (
     <div className="flex flex-col gap-4">
@@ -175,14 +175,14 @@ export const AdminDashboardOverview: React.FC<AdminDashboardOverviewProps> = ({
           <div className="flex flex-wrap items-center gap-2 lg:shrink-0 lg:justify-end">
             <Link
               to="/app/members/invites"
-              className={cn(buttonVariants({ variant: 'outline' }))}
+              className={cn(buttonVariants({ variant: "outline" }))}
             >
               <MailPlus className="mr-1.5 size-4" />
               Invite Members
             </Link>
             <Link
               to="/app/courses"
-              className={cn(buttonVariants({ variant: 'default' }))}
+              className={cn(buttonVariants({ variant: "default" }))}
             >
               <Sparkles className="mr-1.5 size-4" />
               Manage Courses
@@ -197,14 +197,14 @@ export const AdminDashboardOverview: React.FC<AdminDashboardOverviewProps> = ({
         className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"
       >
         {MOCK_ADMIN_KPIS.map((kpi) => {
-          const Icon = kpi.icon
+          const Icon = kpi.icon;
           return (
             <Card key={kpi.label}>
               <CardHeader className="flex flex-row items-start justify-between gap-2 space-y-0 pb-2">
                 <CardDescription className="font-medium">
                   {kpi.label}
                 </CardDescription>
-                <Icon className={cn('size-5 shrink-0', kpi.iconClass)} />
+                <Icon className={cn("size-5 shrink-0", kpi.iconClass)} />
               </CardHeader>
               <CardContent className="space-y-1">
                 <p className="font-mono text-2xl font-semibold tracking-tight">
@@ -213,7 +213,7 @@ export const AdminDashboardOverview: React.FC<AdminDashboardOverviewProps> = ({
                 <p className="text-muted-foreground">{kpi.detail}</p>
               </CardContent>
             </Card>
-          )
+          );
         })}
       </section>
 
@@ -234,7 +234,7 @@ export const AdminDashboardOverview: React.FC<AdminDashboardOverviewProps> = ({
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
             {MOCK_ACTION_QUEUE.map((item) => {
-              const Icon = item.icon
+              const Icon = item.icon;
               return (
                 <Link
                   key={item.id}
@@ -242,14 +242,14 @@ export const AdminDashboardOverview: React.FC<AdminDashboardOverviewProps> = ({
                   className="flex items-center justify-between gap-4 py-1 transition-opacity hover:opacity-80"
                 >
                   <span className="flex items-center gap-2.5 font-medium">
-                    <Icon className={cn('size-4 shrink-0', item.iconClass)} />
+                    <Icon className={cn("size-4 shrink-0", item.iconClass)} />
                     <span>{item.label}</span>
                   </span>
                   <Badge variant="outline" className="font-mono">
                     {item.badge}
                   </Badge>
                 </Link>
-              )
+              );
             })}
           </CardContent>
         </Card>
@@ -264,18 +264,18 @@ export const AdminDashboardOverview: React.FC<AdminDashboardOverviewProps> = ({
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
             {MOCK_RECENT_ACTIVITY.map((entry) => {
-              const Icon = entry.icon
+              const Icon = entry.icon;
               return (
                 <div key={entry.id} className="flex items-start gap-2.5">
                   <Icon
-                    className={cn('mt-0.5 size-4 shrink-0', entry.iconClass)}
+                    className={cn("mt-0.5 size-4 shrink-0", entry.iconClass)}
                   />
                   <div className="space-y-0.5">
                     <p className="font-medium">{entry.title}</p>
                     <p className="text-muted-foreground">{entry.meta}</p>
                   </div>
                 </div>
-              )
+              );
             })}
           </CardContent>
         </Card>
@@ -301,11 +301,11 @@ export const AdminDashboardOverview: React.FC<AdminDashboardOverviewProps> = ({
               </div>
               <div className="space-y-1">
                 <dt className="text-muted-foreground">Admission No</dt>
-                <dd className="font-mono">{me.member.admissionNo ?? '—'}</dd>
+                <dd className="font-mono">{me.member.admissionNo ?? "—"}</dd>
               </div>
               <div className="space-y-1">
                 <dt className="text-muted-foreground">Phone</dt>
-                <dd className="font-mono">{me.member.phone ?? '—'}</dd>
+                <dd className="font-mono">{me.member.phone ?? "—"}</dd>
               </div>
               <div className="space-y-1">
                 <dt className="text-muted-foreground">Joined</dt>
@@ -337,5 +337,5 @@ export const AdminDashboardOverview: React.FC<AdminDashboardOverviewProps> = ({
         </Card>
       </section>
     </div>
-  )
-}
+  );
+};

@@ -1,17 +1,17 @@
-import { useQuery } from '@tanstack/react-query'
-import { ChevronLeft, Clock, Edit, GraduationCap, Layers } from 'lucide-react'
-import { createFileRoute, Link } from '@tanstack/react-router'
+import { useQuery } from "@tanstack/react-query";
+import { ChevronLeft, Clock, Edit, GraduationCap, Layers } from "lucide-react";
+import { createFileRoute, Link } from "@tanstack/react-router";
 
-import { Badge } from '#/components/ui/badge.tsx'
-import { buttonVariants } from '#/components/ui/button.tsx'
-import { Skeleton } from '#/components/ui/skeleton.tsx'
-import { Empty } from '#/components/ui/empty'
+import { Badge } from "#/components/ui/badge.tsx";
+import { buttonVariants } from "#/components/ui/button.tsx";
+import { Skeleton } from "#/components/ui/skeleton.tsx";
+import { Empty } from "#/components/ui/empty";
 
-import { courseQueries } from '#/queries/courses.ts'
+import { courseQueries } from "#/queries/courses.ts";
 
-export const Route = createFileRoute('/_authenticated/app/courses/$courseId/')({
+export const Route = createFileRoute("/_authenticated/app/courses/$courseId/")({
   component: RouteComponent,
-})
+});
 
 function CourseDetailSkeleton() {
   return (
@@ -31,31 +31,31 @@ function CourseDetailSkeleton() {
       <Skeleton className="aspect-video w-full rounded-2xl" />
       <Skeleton className="h-40 w-full rounded-2xl" />
     </div>
-  )
+  );
 }
 
 function RouteComponent() {
-  const { courseId } = Route.useParams()
-  const { data, status } = useQuery(courseQueries.detail(courseId))
+  const { courseId } = Route.useParams();
+  const { data, status } = useQuery(courseQueries.detail(courseId));
 
-  if (status === 'pending') return <CourseDetailSkeleton />
+  if (status === "pending") return <CourseDetailSkeleton />;
 
-  if (status === 'error') {
+  if (status === "error") {
     return (
       <div className="rounded-2xl border border-destructive/30 bg-card p-6 text-sm text-destructive">
         Failed to load course details.
       </div>
-    )
+    );
   }
 
-  const { course, viewer } = data
+  const { course, viewer } = data;
 
   return (
     <section className="min-w-0 space-y-6" id="course-lession-content">
       {/* Top Action Bar */}
       <nav className="flex flex-wrap items-center justify-between gap-3">
         <Link
-          className={buttonVariants({ variant: 'secondary', size: 'sm' })}
+          className={buttonVariants({ variant: "secondary", size: "sm" })}
           to="/app/courses"
         >
           <ChevronLeft className="mr-1 size-4" />
@@ -64,7 +64,7 @@ function RouteComponent() {
 
         {viewer.canEdit && (
           <Link
-            className={buttonVariants({ variant: 'outline', size: 'sm' })}
+            className={buttonVariants({ variant: "outline", size: "sm" })}
             to="/app/courses/$courseId/edit"
             params={{ courseId }}
           >
@@ -137,9 +137,9 @@ function RouteComponent() {
         </section>
       )}
     </section>
-  )
+  );
 }
 
 function BookOpenIcon() {
-  return <GraduationCap className="size-8 opacity-40" />
+  return <GraduationCap className="size-8 opacity-40" />;
 }

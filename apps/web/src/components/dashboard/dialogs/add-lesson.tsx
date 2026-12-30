@@ -1,7 +1,7 @@
-import { useState, type ReactElement } from 'react'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { Plus } from 'lucide-react'
-import { Button } from '#/components/ui/button.tsx'
+import { useState, type ReactElement } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { Plus } from "lucide-react";
+import { Button } from "#/components/ui/button.tsx";
 import {
   Dialog,
   DialogClose,
@@ -11,25 +11,25 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '#/components/ui/dialog.tsx'
-import { Field, FieldLabel } from '#/components/ui/field.tsx'
-import { Input } from '#/components/ui/input.tsx'
-import { toast } from '#/components/ui/toast.tsx'
-import { courseMutations } from '#/queries/courses'
+} from "#/components/ui/dialog.tsx";
+import { Field, FieldLabel } from "#/components/ui/field.tsx";
+import { Input } from "#/components/ui/input.tsx";
+import { toast } from "#/components/ui/toast.tsx";
+import { courseMutations } from "#/queries/courses";
 
 export type CreateLessonInput = {
-  title: string
-  description?: string
-}
+  title: string;
+  description?: string;
+};
 
 export interface AddLessonDialogProps {
-  courseId: string
+  courseId: string;
   /** Optional controlled open state (e.g. triggered from outside). */
-  open?: boolean
-  onOpenChange?: (open: boolean) => void
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
   /** Optional custom trigger; defaults to an "Add Lesson" button when uncontrolled. */
-  trigger?: ReactElement
-  onSuccess?: (lessonId?: string) => void
+  trigger?: ReactElement;
+  onSuccess?: (lessonId?: string) => void;
 }
 
 export function AddLessonDialog({
@@ -38,42 +38,42 @@ export function AddLessonDialog({
   onOpenChange: setControlledOpen,
   trigger,
 }: AddLessonDialogProps) {
-  const [uncontrolledOpen, setUncontrolledOpen] = useState(false)
-  const [title, setTitle] = useState('')
-  const [description, setDescription] = useState('')
+  const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
 
-  const isOpen = controlledOpen ?? uncontrolledOpen
+  const isOpen = controlledOpen ?? uncontrolledOpen;
 
   const resetForm = () => {
-    setTitle('')
-    setDescription('')
-  }
+    setTitle("");
+    setDescription("");
+  };
 
   const setOpen = (nextOpen: boolean) => {
-    setControlledOpen?.(nextOpen)
+    setControlledOpen?.(nextOpen);
     if (controlledOpen === undefined) {
-      setUncontrolledOpen(nextOpen)
+      setUncontrolledOpen(nextOpen);
     }
     if (!nextOpen) {
-      resetForm()
+      resetForm();
     }
-  }
+  };
 
   const mutation = useMutation({
     ...courseMutations.addLesson(),
     onSettled: () => setOpen(false),
     onError: () => {
       toast.add({
-        title: 'Failed to create lesson',
-        description: 'Please check your input and try again.',
-      })
+        title: "Failed to create lesson",
+        description: "Please check your input and try again.",
+      });
     },
-  })
+  });
 
   const handleSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
-    e.preventDefault()
-    const trimmedTitle = title.trim()
-    if (!courseId || !trimmedTitle || mutation.isPending) return
+    e.preventDefault();
+    const trimmedTitle = title.trim();
+    if (!courseId || !trimmedTitle || mutation.isPending) return;
 
     mutation.mutate({
       courseId,
@@ -81,8 +81,8 @@ export function AddLessonDialog({
         title: trimmedTitle,
         ...(description.trim() ? { description: description.trim() } : {}),
       },
-    })
-  }
+    });
+  };
 
   return (
     <Dialog open={isOpen} onOpenChange={setOpen}>
@@ -147,10 +147,10 @@ export function AddLessonDialog({
             form="create-lesson-form"
             disabled={mutation.isPending || !title.trim()}
           >
-            {mutation.isPending ? 'Creating...' : 'Create Lesson'}
+            {mutation.isPending ? "Creating..." : "Create Lesson"}
           </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
-  )
+  );
 }

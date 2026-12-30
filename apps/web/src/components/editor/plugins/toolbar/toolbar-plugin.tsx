@@ -1,16 +1,16 @@
-import { cn } from 'cn'
+import { cn } from "cn";
 
-import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area'
+import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 
 export function Toolbar({
   className,
   children,
   ...props
-}: React.ComponentProps<'div'>) {
+}: React.ComponentProps<"div">) {
   return (
     <ScrollArea
       data-slot="toolbar"
-      className={cn('w-full border-b border-border bg-card', className)}
+      className={cn("w-full border-b border-border bg-card", className)}
       {...props}
     >
       <div
@@ -24,5 +24,5 @@ export function Toolbar({
         className="opacity-0 transition-opacity data-hovering:opacity-100 data-scrolling:opacity-100"
       />
     </ScrollArea>
-  )
+  );
 }

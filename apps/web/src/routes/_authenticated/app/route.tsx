@@ -1,11 +1,11 @@
-import { createFileRoute, Outlet } from '@tanstack/react-router'
+import { createFileRoute, Outlet } from "@tanstack/react-router";
 
-import Topbar from '#/components/dashboard/topbar/index.tsx'
-import Sidebar from '#/components/dashboard/sidebar/index.tsx'
+import Topbar from "#/components/dashboard/topbar/index.tsx";
+import Sidebar from "#/components/dashboard/sidebar/index.tsx";
 
-export const Route = createFileRoute('/_authenticated/app')({
+export const Route = createFileRoute("/_authenticated/app")({
   component: RouteComponent,
-})
+});
 
 function RouteComponent() {
   return (
@@ -15,5 +15,5 @@ function RouteComponent() {
         <Outlet />
       </Sidebar>
     </div>
-  )
+  );
 }

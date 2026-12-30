@@ -1,8 +1,8 @@
-import { lazy, Suspense } from 'react'
-import { createFileRoute } from '@tanstack/react-router'
+import { lazy, Suspense } from "react";
+import { createFileRoute } from "@tanstack/react-router";
 
-const AdminDashboardPage = lazy(() => import('./-pages/admin'))
-const StudentDashboardPage = lazy(() => import('./-pages/student'))
+const AdminDashboardPage = lazy(() => import("./-pages/admin"));
+const StudentDashboardPage = lazy(() => import("./-pages/student"));
 
 export function DashboardLoading() {
   return (
@@ -15,20 +15,20 @@ export function DashboardLoading() {
         <div className="h-24 animate-pulse rounded-lg bg-muted" />
       </div>
     </div>
-  )
+  );
 }
 
-export const Route = createFileRoute('/_authenticated/app/')({
+export const Route = createFileRoute("/_authenticated/app/")({
   pendingComponent: DashboardLoading,
   component: RouteComponent,
-})
+});
 
 function RouteComponent() {
-  const { me } = Route.useRouteContext()
+  const { me } = Route.useRouteContext();
 
   const isAdmin = me.roles.some(
-    (role) => role.code === 'ADMIN' || role.code === 'OWNER',
-  )
+    (role) => role.code === "ADMIN" || role.code === "OWNER",
+  );
 
   return (
     <section className="w-full p-4">
@@ -42,5 +42,5 @@ function RouteComponent() {
         </Suspense>
       </div>
     </section>
-  )
+  );
 }

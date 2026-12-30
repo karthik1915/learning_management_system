@@ -35,7 +35,7 @@ export const postAcceptInvitation = new Elysia({
       set.headers["set-cookie"] = setCookies;
     }
 
-    return { success:true };
+    return { success: true };
   },
   {
     detail: doc("People", "Accept invitation by token", {
@@ -44,7 +44,10 @@ export const postAcceptInvitation = new Elysia({
     }),
     body: t.Object({
       token: t.String({ minLength: 1 }),
-      password: t.String({ minLength: 8, error: "Password must be minimum of 8 characters" }),
+      password: t.String({
+        minLength: 8,
+        error: "Password must be minimum of 8 characters",
+      }),
     }),
   },
 );

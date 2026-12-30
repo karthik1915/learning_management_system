@@ -1,21 +1,21 @@
-import { useQuery } from '@tanstack/react-query'
-import { createFileRoute } from '@tanstack/react-router'
-import { memberQueries } from '#/queries/members.ts'
+import { useQuery } from "@tanstack/react-query";
+import { createFileRoute } from "@tanstack/react-router";
+import { memberQueries } from "#/queries/members.ts";
 
-export const Route = createFileRoute('/_authenticated/app/members/$id')({
+export const Route = createFileRoute("/_authenticated/app/members/$id")({
   component: RouteComponent,
-})
+});
 
 function GridPlaceholder({
   title,
   fields,
   description,
-  minHeight = 'min-h-[180px]',
+  minHeight = "min-h-[180px]",
 }: {
-  title: string
-  fields?: string
-  description: string
-  minHeight?: string
+  title: string;
+  fields?: string;
+  description: string;
+  minHeight?: string;
 }) {
   return (
     <div
@@ -38,15 +38,15 @@ function GridPlaceholder({
         Slot ready — component pending
       </div>
     </div>
-  )
+  );
 }
 
 function RouteComponent() {
-  const { id } = Route.useParams()
-  const { data: memberDetails, status } = useQuery(memberQueries.detail(id))
+  const { id } = Route.useParams();
+  const { data: memberDetails, status } = useQuery(memberQueries.detail(id));
 
-  if (status === 'pending') return <div className="p-4">Loading...</div>
-  if (status === 'error') return <div className="p-4">Error</div>
+  if (status === "pending") return <div className="p-4">Loading...</div>;
+  if (status === "error") return <div className="p-4">Error</div>;
 
   return (
     <section className="@container min-h-full w-full bg-muted p-4 font-sans text-foreground dark:bg-background">
@@ -109,7 +109,7 @@ function RouteComponent() {
           <GridPlaceholder
             title="R1 · Role & Access Scope"
             fields="roles · status · admissionNo"
-            description={`Vertical key-value summary of assigned roles (${memberDetails.roles.join(', ')}), account status (${memberDetails.status}), tenant seat permissions, and role badge icon box.`}
+            description={`Vertical key-value summary of assigned roles (${memberDetails.roles.join(", ")}), account status (${memberDetails.status}), tenant seat permissions, and role badge icon box.`}
             minHeight="min-h-[240px]"
           />
 
@@ -139,5 +139,5 @@ function RouteComponent() {
         </div>
       </div>
     </section>
-  )
+  );
 }

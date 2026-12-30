@@ -1,38 +1,38 @@
-import { useQuery } from '@tanstack/react-query'
-import { BookOpen, CheckCircle2, Clock, Flame, TrendingUp } from 'lucide-react'
+import { useQuery } from "@tanstack/react-query";
+import { BookOpen, CheckCircle2, Clock, Flame, TrendingUp } from "lucide-react";
 
-import type { MePayload } from '#/components/dashboard/pages/admin-overview'
-import { Badge } from '#/components/ui/badge.tsx'
-import { Button } from '#/components/ui/button.tsx'
+import type { MePayload } from "#/components/dashboard/pages/admin-overview";
+import { Badge } from "#/components/ui/badge.tsx";
+import { Button } from "#/components/ui/button.tsx";
 import {
   Card,
   CardContent,
   CardHeader,
   CardTitle,
-} from '#/components/ui/card.tsx'
-import { analytics } from '#/queries/analytics'
-import GitHubActivity from '#/components/dashboard/blocks/activity-kpi-card'
+} from "#/components/ui/card.tsx";
+import { analytics } from "#/queries/analytics";
+import GitHubActivity from "#/components/dashboard/blocks/activity-kpi-card";
 
 export interface StudentDashboardPageProps {
-  me: MePayload
+  me: MePayload;
 }
 
 // 14 weeks x 7 days placeholder matrix for GitHub-style activity grid
 const CONTRIBUTION_CELLS = Array.from({ length: 14 * 7 }, (_, i) => {
-  const level = (i * 7) % 5
-  if (level === 0) return 'bg-muted/70'
-  if (level === 1) return 'bg-chart-2/25'
-  if (level === 2) return 'bg-chart-2/50'
-  if (level === 3) return 'bg-chart-2/75'
-  return 'bg-chart-2'
-})
+  const level = (i * 7) % 5;
+  if (level === 0) return "bg-muted/70";
+  if (level === 1) return "bg-chart-2/25";
+  if (level === 2) return "bg-chart-2/50";
+  if (level === 3) return "bg-chart-2/75";
+  return "bg-chart-2";
+});
 
 function formatStudyTime(minutes: number) {
-  const hours = Math.floor(minutes / 60)
-  const mins = minutes % 60
-  if (hours === 0) return `${mins}m`
-  if (mins === 0) return `${hours}h`
-  return `${hours}h ${mins}m`
+  const hours = Math.floor(minutes / 60);
+  const mins = minutes % 60;
+  if (hours === 0) return `${mins}m`;
+  if (mins === 0) return `${hours}h`;
+  return `${hours}h ${mins}m`;
 }
 
 export default function StudentDashboardPage({
@@ -40,7 +40,7 @@ export default function StudentDashboardPage({
 }: StudentDashboardPageProps) {
   const { data, isPending, isError, refetch } = useQuery(
     analytics.dashboard.studentOverview(),
-  )
+  );
 
   if (isPending) {
     return (
@@ -52,7 +52,7 @@ export default function StudentDashboardPage({
           />
         ))}
       </div>
-    )
+    );
   }
 
   if (isError || !data) {
@@ -70,16 +70,16 @@ export default function StudentDashboardPage({
           Retry
         </Button>
       </div>
-    )
+    );
   }
 
-  const { summary } = data
-  const studyTimeLabel = formatStudyTime(summary.studyMinutesLast7Days)
+  const { summary } = data;
+  const studyTimeLabel = formatStudyTime(summary.studyMinutesLast7Days);
 
   const courseContributions = data.courses.slice(0, 3).map((course) => ({
     name: course.title,
     count: course.completedLessons,
-  }))
+  }));
 
   return (
     <section
@@ -94,7 +94,7 @@ export default function StudentDashboardPage({
               Hello {me.user.name}
             </h1>
             <p className="text-sm text-muted-foreground">
-              Track active courses, completion, and study momentum in{' '}
+              Track active courses, completion, and study momentum in{" "}
               {me.tenant.name}.
             </p>
           </div>
@@ -202,5 +202,5 @@ export default function StudentDashboardPage({
         </CardContent>
       </Card>
     </section>
-  )
+  );
 }

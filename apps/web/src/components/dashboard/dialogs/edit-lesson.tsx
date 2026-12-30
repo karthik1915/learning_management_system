@@ -1,9 +1,9 @@
-import { useEffect, useState, type FormEvent, type ReactElement } from 'react'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { Pencil } from 'lucide-react'
-import { clientFetch } from '@/lib/api.client'
-import { courseKeys } from '#/queries/courses'
-import { Button } from '#/components/ui/button.tsx'
+import { useEffect, useState, type FormEvent, type ReactElement } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { Pencil } from "lucide-react";
+import { clientFetch } from "@/lib/api.client";
+import { courseKeys } from "#/queries/courses";
+import { Button } from "#/components/ui/button.tsx";
 import {
   Dialog,
   DialogClose,
@@ -13,28 +13,28 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '#/components/ui/dialog.tsx'
-import { Field, FieldLabel } from '#/components/ui/field.tsx'
-import { Input } from '#/components/ui/input.tsx'
-import { Textarea } from '#/components/ui/textarea.tsx'
-import { toast } from '#/components/ui/toast.tsx'
+} from "#/components/ui/dialog.tsx";
+import { Field, FieldLabel } from "#/components/ui/field.tsx";
+import { Input } from "#/components/ui/input.tsx";
+import { Textarea } from "#/components/ui/textarea.tsx";
+import { toast } from "#/components/ui/toast.tsx";
 
 export type UpdateLessonPayload = {
-  title: string
-  description?: string | null
-}
+  title: string;
+  description?: string | null;
+};
 
 export interface EditLessonDialogProps {
-  courseId: string
-  lessonId: string
-  title: string
-  description?: string | null
+  courseId: string;
+  lessonId: string;
+  title: string;
+  description?: string | null;
   /** Optional controlled open state (e.g. triggered from outside). */
-  open?: boolean
-  onOpenChange?: (open: boolean) => void
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
   /** Optional custom trigger; defaults to an "Edit Lesson" button when uncontrolled. */
-  trigger?: ReactElement
-  onSuccess?: (lessonId: string) => void
+  trigger?: ReactElement;
+  onSuccess?: (lessonId: string) => void;
 }
 
 export function EditLessonDialog({
@@ -47,41 +47,41 @@ export function EditLessonDialog({
   trigger,
   onSuccess,
 }: EditLessonDialogProps) {
-  const queryClient = useQueryClient()
-  const [uncontrolledOpen, setUncontrolledOpen] = useState(false)
-  const [title, setTitle] = useState(initialTitle)
-  const [description, setDescription] = useState(initialDescription ?? '')
+  const queryClient = useQueryClient();
+  const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
+  const [title, setTitle] = useState(initialTitle);
+  const [description, setDescription] = useState(initialDescription ?? "");
 
-  const isOpen = controlledOpen ?? uncontrolledOpen
+  const isOpen = controlledOpen ?? uncontrolledOpen;
 
   const syncForm = () => {
-    setTitle(initialTitle)
-    setDescription(initialDescription ?? '')
-  }
+    setTitle(initialTitle);
+    setDescription(initialDescription ?? "");
+  };
 
   useEffect(() => {
     if (isOpen) {
-      syncForm()
+      syncForm();
     }
-  }, [isOpen, initialTitle, initialDescription])
+  }, [isOpen, initialTitle, initialDescription]);
 
   const setOpen = (nextOpen: boolean) => {
-    setControlledOpen?.(nextOpen)
+    setControlledOpen?.(nextOpen);
     if (controlledOpen === undefined) {
-      setUncontrolledOpen(nextOpen)
+      setUncontrolledOpen(nextOpen);
     }
     if (!nextOpen) {
-      syncForm()
+      syncForm();
     }
-  }
+  };
 
   const mutation = useMutation({
-    mutationKey: [...courseKeys.lesson(courseId, lessonId), 'update'],
+    mutationKey: [...courseKeys.lesson(courseId, lessonId), "update"],
     mutationFn: (payload: UpdateLessonPayload) =>
       clientFetch<{ id: string }>(
         `/api/v1/courses/${courseId}/lessons/${lessonId}`,
         {
-          method: 'PATCH',
+          method: "PATCH",
           body: payload,
         },
       ),
@@ -96,34 +96,34 @@ export function EditLessonDialog({
         queryClient.invalidateQueries({
           queryKey: courseKeys.detail(courseId),
         }),
-      ])
+      ]);
       toast.add({
-        title: 'Lesson updated',
-        description: 'Title and description were saved.',
-        type: 'success',
-      })
-      onSuccess?.(lessonId)
-      setOpen(false)
+        title: "Lesson updated",
+        description: "Title and description were saved.",
+        type: "success",
+      });
+      onSuccess?.(lessonId);
+      setOpen(false);
     },
     onError: () => {
       toast.add({
-        title: 'Failed to update lesson',
-        description: 'Please check your input and try again.',
-        type: 'error',
-      })
+        title: "Failed to update lesson",
+        description: "Please check your input and try again.",
+        type: "error",
+      });
     },
-  })
+  });
 
   const handleSubmit = (e: any) => {
-    e.preventDefault()
-    const trimmedTitle = title.trim()
-    if (!courseId || !lessonId || !trimmedTitle || mutation.isPending) return
+    e.preventDefault();
+    const trimmedTitle = title.trim();
+    if (!courseId || !lessonId || !trimmedTitle || mutation.isPending) return;
 
     mutation.mutate({
       title: trimmedTitle,
       description: description.trim() || null,
-    })
-  }
+    });
+  };
 
   return (
     <Dialog open={isOpen} onOpenChange={setOpen}>
@@ -189,10 +189,10 @@ export function EditLessonDialog({
             form={`edit-lesson-form-${lessonId}`}
             disabled={mutation.isPending || !title.trim()}
           >
-            {mutation.isPending ? 'Saving...' : 'Save Changes'}
+            {mutation.isPending ? "Saving..." : "Save Changes"}
           </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
-  )
+  );
 }

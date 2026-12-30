@@ -13,9 +13,9 @@ import {
   createCommand,
   defineExtension,
   mergeRegister,
-} from 'lexical'
+} from "lexical";
 
-import { $insertNodeToNearestRoot } from '@lexical/utils'
+import { $insertNodeToNearestRoot } from "@lexical/utils";
 
 import {
   $createLayoutContainerNode,
@@ -24,18 +24,18 @@ import {
   $isLayoutItemNode,
   LayoutContainerNode,
   LayoutItemNode,
-} from '@/components/editor/nodes/layout-node'
+} from "@/components/editor/nodes/layout-node";
 
 export const INSERT_LAYOUT_COMMAND: LexicalCommand<string> = createCommand(
-  'INSERT_LAYOUT_COMMAND',
-)
+  "INSERT_LAYOUT_COMMAND",
+);
 
 function getItemsCountFromTemplate(templateColumns: string): number {
-  return templateColumns.trim().split(/\s+/).filter(Boolean).length
+  return templateColumns.trim().split(/\s+/).filter(Boolean).length;
 }
 
 function $onEscape(before: boolean): boolean {
-  const selection = $getSelection()
+  const selection = $getSelection();
   if (
     $isRangeSelection(selection) &&
     selection.isCollapsed() &&
@@ -44,69 +44,69 @@ function $onEscape(before: boolean): boolean {
     const container = $findMatchingParent(
       selection.anchor.getNode(),
       $isLayoutContainerNode,
-    )
+    );
     if ($isLayoutContainerNode(container)) {
-      const parent = container.getParent()
+      const parent = container.getParent();
       const child =
-        parent && (before ? parent.getFirstChild() : parent.getLastChild())
+        parent && (before ? parent.getFirstChild() : parent.getLastChild());
       const descendant = before
         ? container.getFirstDescendant()?.getKey()
-        : container.getLastDescendant()?.getKey()
+        : container.getLastDescendant()?.getKey();
       if (
         parent !== null &&
         child === container &&
         descendant === selection.anchor.key
       ) {
         if (before) {
-          container.insertBefore($createParagraphNode())
+          container.insertBefore($createParagraphNode());
         } else {
-          container.insertAfter($createParagraphNode())
+          container.insertAfter($createParagraphNode());
         }
       }
     }
   }
-  return false
+  return false;
 }
 
 export const LayoutExtension = defineExtension({
-  name: '@shadcn-editor/editor/Layout',
+  name: "@shadcn-editor/editor/Layout",
   nodes: () => [LayoutContainerNode, LayoutItemNode],
   register: (editor) => {
     return mergeRegister(
       editor.registerCommand(
         INSERT_LAYOUT_COMMAND,
         (templateColumns) => {
-          const container = $createLayoutContainerNode(templateColumns)
-          const itemsCount = getItemsCountFromTemplate(templateColumns)
+          const container = $createLayoutContainerNode(templateColumns);
+          const itemsCount = getItemsCountFromTemplate(templateColumns);
           for (let i = 0; i < itemsCount; i++) {
             container.append(
               $createLayoutItemNode().append($createParagraphNode()),
-            )
+            );
           }
-          $insertNodeToNearestRoot(container)
-          container.selectStart()
-          return true
+          $insertNodeToNearestRoot(container);
+          container.selectStart();
+          return true;
         },
         COMMAND_PRIORITY_EDITOR,
       ),
       editor.registerNodeTransform(LayoutItemNode, (node) => {
-        const parent = node.getParent()
+        const parent = node.getParent();
         if (!$isLayoutContainerNode(parent)) {
           for (const child of node.getChildren()) {
-            node.insertBefore(child)
+            node.insertBefore(child);
           }
-          node.remove()
+          node.remove();
         }
       }),
       editor.registerNodeTransform(LayoutContainerNode, (node) => {
-        const children = node.getChildren()
+        const children = node.getChildren();
         if (!children.every($isLayoutItemNode)) {
           for (const child of children) {
             if (!$isLayoutItemNode(child)) {
-              node.insertBefore(child)
+              node.insertBefore(child);
             }
           }
-          node.remove()
+          node.remove();
         }
       }),
       editor.registerCommand(
@@ -129,6 +129,6 @@ export const LayoutExtension = defineExtension({
         () => $onEscape(true),
         COMMAND_PRIORITY_LOW,
       ),
-    )
+    );
   },
-})
+});

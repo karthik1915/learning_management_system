@@ -8,4 +8,4 @@ export const quizRouter = new Elysia()
   .use(getQuizRoute)
   .use(postLessonQuizRoute)
   .use(postQuizAnswerRoute)
-  .use(patchLessonQuizRoute)
+  .use(patchLessonQuizRoute);

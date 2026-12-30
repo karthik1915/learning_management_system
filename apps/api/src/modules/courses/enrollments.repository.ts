@@ -1,12 +1,19 @@
-import { and, asc, desc, eq, ilike, isNull, or, sql, type SQL } from "drizzle-orm";
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  ilike,
+  isNull,
+  or,
+  sql,
+  type SQL,
+} from "drizzle-orm";
 
 import { AppTx } from "@/db/app-client";
 import { tCourseEnrollment } from "@/db/schemas/learning";
-import {
-  tTenantMembership,
-  tTenantMemberProfile,
-} from "@/db/schemas/tenant";
-import { user } from "@/db/schemas/auth"
+import { tTenantMembership, tTenantMemberProfile } from "@/db/schemas/tenant";
+import { user } from "@/db/schemas/auth";
 
 export interface EnrollmentListFilter {
   q?: string;
@@ -24,15 +31,14 @@ export interface CreateEnrollmentInput {
   dueDate?: string | null;
 }
 
-const userTable = user
+const userTable = user;
 
-const tenantMembershipTable = tTenantMembership
-const courseEnrollmentTable = tCourseEnrollment
-const tenantMemberProfileTable = tTenantMemberProfile
-
+const tenantMembershipTable = tTenantMembership;
+const courseEnrollmentTable = tCourseEnrollment;
+const tenantMemberProfileTable = tTenantMemberProfile;
 
 export class EnrollmentsRepository {
-  constructor(private readonly tx: AppTx) { }
+  constructor(private readonly tx: AppTx) {}
 
   async findCurrent(tenantId: string, courseId: string, membershipId: string) {
     const [row] = await this.tx

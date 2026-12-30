@@ -1,4 +1,4 @@
-import type { ComponentProps } from 'react'
+import type { ComponentProps } from "react";
 
 import {
   AlignCenter as AlignCenterLucide,
@@ -96,7 +96,7 @@ import {
   User as UserLucide,
   WandSparkles as WandSparklesLucide,
   X as XLucide,
-} from 'lucide-react'
+} from "lucide-react";
 
 // Icons used by the registry, keyed by their name in the library.
 // Add new names here when you add an <IconPlaceholder /> to the registry.
@@ -195,13 +195,13 @@ const ICONS: Record<string, LucideIcon> = {
   User: UserLucide,
   WandSparkles: WandSparklesLucide,
   X: XLucide,
-}
+};
 
 export function IconLucide({
   name,
   ...props
-}: { name: string } & ComponentProps<'svg'>) {
-  const Icon = ICONS[name]
-  if (!Icon) return null
-  return <Icon {...props} />
+}: { name: string } & ComponentProps<"svg">) {
+  const Icon = ICONS[name];
+  if (!Icon) return null;
+  return <Icon {...props} />;
 }

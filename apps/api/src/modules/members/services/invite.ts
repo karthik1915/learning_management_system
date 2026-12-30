@@ -11,7 +11,7 @@ import {
 import { InvitesRepository, type NewInvitationRow } from "../invite.repository";
 import { OnboardRepository } from "../onboard.repository";
 
-function generateTokenPair(): { rawToken: string; tokenHash: string; } {
+function generateTokenPair(): { rawToken: string; tokenHash: string } {
   const rawToken = randomBytes(32).toString("base64url");
   const tokenHash = createHash("sha256").update(rawToken).digest("hex");
   return { rawToken, tokenHash };
@@ -32,26 +32,25 @@ export class InvitesService {
       invites: result.items,
       meta: result.meta,
       summary,
-    }
+    };
 
-    const parsed = invitesListResponseSchema.safeParse(payload)
+    const parsed = invitesListResponseSchema.safeParse(payload);
     if (parsed.error) {
-      throw new Error(parsed.error.name, {cause:parsed.error.cause})
+      throw new Error(parsed.error.name, { cause: parsed.error.cause });
     }
 
     return parsed.data;
   }
 
-  async createBulk(
-    tenantId: string,
-    body: BulkInviteRequestBody
-  ) {
-    const roleCodes = [...new Set(body.invites.map((i) => i.role.toUpperCase()))];
+  async createBulk(tenantId: string, body: BulkInviteRequestBody) {
+    const roleCodes = [
+      ...new Set(body.invites.map((i) => i.role.toUpperCase())),
+    ];
     const emails = [...new Set(body.invites.map((i) => i.email))];
 
     const [roleMap, pendingEmails] = await Promise.all([
       this.repo.findRoleIdsByCode(tenantId, roleCodes),
-      this.repo.findPendingEmails(tenantId, emails)
+      this.repo.findPendingEmails(tenantId, emails),
     ]);
 
     const seenInBatch = new Set<string>();
@@ -96,27 +95,26 @@ export class InvitesService {
 
     const created = await this.repo.insertManyChunked(rows);
     const payload = {
-       createdCount: created.length,
-       skippedCount: skipped.length,
-       created,
-       skipped,
-     };
+      createdCount: created.length,
+      skippedCount: skipped.length,
+      created,
+      skipped,
+    };
 
-     const parsed = bulkInviteResponseSchema.safeParse(payload);
-     if (!parsed.success) {
-       throw new Error(parsed.error.message);
-     }
+    const parsed = bulkInviteResponseSchema.safeParse(payload);
+    if (!parsed.success) {
+      throw new Error(parsed.error.message);
+    }
 
-     return parsed.data;
+    return parsed.data;
   }
-
 
   async getInvitation(token: string): Promise<GetInvitationResponse> {
     const normalizedToken = token.trim();
 
     const row = await this.repo.getPublicByToken(normalizedToken);
     if (!row) {
-      throw new Error("Invitation Not found")
+      throw new Error("Invitation Not found");
     }
 
     const now = Date.now();
@@ -132,7 +130,9 @@ export class InvitesService {
 
     const expiresInDays = Math.max(
       1,
-      Math.round((expiresAtDate.getTime() - createdAtDate.getTime()) / MS_PER_DAY),
+      Math.round(
+        (expiresAtDate.getTime() - createdAtDate.getTime()) / MS_PER_DAY,
+      ),
     );
     const daysRemaining = Math.max(
       0,
@@ -141,7 +141,7 @@ export class InvitesService {
 
     const payload = {
       id: row.id,
-      name:row.name,
+      name: row.name,
       email: row.email,
       status: effectiveStatus,
       expiresAt: expiresAtDate.toISOString(),
@@ -168,7 +168,7 @@ export class InvitesService {
 
     const parsed = getInvitationResponseSchema.safeParse(payload);
     if (!parsed.success) {
-      throw new Error(parsed.error.name)
+      throw new Error(parsed.error.name);
     }
 
     return parsed.data;

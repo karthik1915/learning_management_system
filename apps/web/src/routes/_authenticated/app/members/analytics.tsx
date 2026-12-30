@@ -1,8 +1,8 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute } from "@tanstack/react-router";
 
-export const Route = createFileRoute('/_authenticated/app/members/analytics')({
+export const Route = createFileRoute("/_authenticated/app/members/analytics")({
   component: RouteComponent,
-})
+});
 
 function RouteComponent() {
   return (
@@ -17,5 +17,5 @@ function RouteComponent() {
         </div>
       </header>
     </section>
-  )
+  );
 }

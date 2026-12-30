@@ -14,13 +14,15 @@ export const getCoursesList = new Elysia({ name: "courses.list" })
   .get(
     "",
     ({ scope, set, tenantId, roles, query }) => {
-      const isAdmin = roles.some((role:any) => role.code === "ADMIN");
+      const isAdmin = roles.some((role: any) => role.code === "ADMIN");
       if (!isAdmin) {
         set.status = 403;
         return { message: "Forbidden" };
       }
 
-      return scope(async (tx) => coursesService(tx).course.listTenantCourses(tenantId, query));
+      return scope(async (tx) =>
+        coursesService(tx).course.listTenantCourses(tenantId, query),
+      );
     },
     {
       detail: doc("Courses", "List courses (datatable)", {

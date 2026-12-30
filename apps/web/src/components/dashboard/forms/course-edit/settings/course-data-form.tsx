@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react'
-import { useParams } from '@tanstack/react-router'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useEffect, useState } from "react";
+import { useParams } from "@tanstack/react-router";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { Save } from 'lucide-react'
-import { Button } from '#/components/ui/button.tsx'
+import { Save } from "lucide-react";
+import { Button } from "#/components/ui/button.tsx";
 
 import {
   Card,
@@ -11,58 +11,58 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from '#/components/ui/card.tsx'
+} from "#/components/ui/card.tsx";
 
-import { Field } from '#/components/ui/field.tsx'
-import { Input } from '#/components/ui/input.tsx'
-import { Label } from '#/components/ui/label.tsx'
+import { Field } from "#/components/ui/field.tsx";
+import { Input } from "#/components/ui/input.tsx";
+import { Label } from "#/components/ui/label.tsx";
 
-import { Textarea } from '#/components/ui/textarea.tsx'
+import { Textarea } from "#/components/ui/textarea.tsx";
 
 import {
   NativeSelect,
   NativeSelectOption,
-} from '#/components/ui/native-select.tsx'
+} from "#/components/ui/native-select.tsx";
 
-import { courseMutations, courseQueries } from '#/queries/courses.ts'
+import { courseMutations, courseQueries } from "#/queries/courses.ts";
 
 export function CourseDataCard() {
-  const queryClient = useQueryClient()
+  const queryClient = useQueryClient();
 
   // Get the courseId from the URL parameters
   const { courseId } = useParams({
-    from: '/_authenticated/app/courses/_/$courseId/edit',
-  })
+    from: "/_authenticated/app/courses/_/$courseId/edit",
+  });
 
   // Fetch the course details using the courseId
-  const { data, status } = useQuery(courseQueries.detail(courseId))
+  const { data, status } = useQuery(courseQueries.detail(courseId));
 
   // Mutation to update the course data
   const updateCourseData = useMutation(
     courseMutations.updateCourseData(queryClient),
-  )
+  );
 
-  const [title, setTitle] = useState('')
-  const [slug, setSlug] = useState('')
-  const [summary, setSummary] = useState('')
-  const [description, setDescription] = useState('')
-  const [level, setLevel] = useState('')
+  const [title, setTitle] = useState("");
+  const [slug, setSlug] = useState("");
+  const [summary, setSummary] = useState("");
+  const [description, setDescription] = useState("");
+  const [level, setLevel] = useState("");
 
   useEffect(() => {
-    if (!data?.course) return
-    setTitle(data.course.title ?? '')
-    setSlug(data.course.slug ?? '')
-    setSummary(data.course.summary ?? '')
-    setDescription(data.course.description ?? '')
-    setLevel(data.course.level ?? 'BEGINNER')
-  }, [data?.course])
+    if (!data?.course) return;
+    setTitle(data.course.title ?? "");
+    setSlug(data.course.slug ?? "");
+    setSummary(data.course.summary ?? "");
+    setDescription(data.course.description ?? "");
+    setLevel(data.course.level ?? "BEGINNER");
+  }, [data?.course]);
 
   // !TODO
-  if (status === 'pending') return <div>Loading</div>
-  if (status === 'error') return <div>Error</div>
+  if (status === "pending") return <div>Loading</div>;
+  if (status === "error") return <div>Error</div>;
 
   const handleSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
-    e.preventDefault()
+    e.preventDefault();
 
     const payload = {
       title: title.trim(),
@@ -70,13 +70,13 @@ export function CourseDataCard() {
       summary: summary.trim(),
       description: description.trim(),
       level,
-    }
+    };
 
     updateCourseData.mutate({
       courseId: data.course.id ?? courseId,
       payload,
-    })
-  }
+    });
+  };
 
   return (
     <Card>
@@ -176,10 +176,10 @@ export function CourseDataCard() {
         <CardFooter className="mt-4 flex justify-end border-t border-border">
           <Button type="submit" disabled={updateCourseData.isPending}>
             <Save className="size-4" />
-            {updateCourseData.isPending ? 'Saving...' : 'Save'}
+            {updateCourseData.isPending ? "Saving..." : "Save"}
           </Button>
         </CardFooter>
       </form>
     </Card>
-  )
+  );
 }

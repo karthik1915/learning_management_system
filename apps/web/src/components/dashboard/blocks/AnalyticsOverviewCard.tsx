@@ -1,13 +1,16 @@
-'use client'
+"use client";
 
-import { useEffect, useMemo, useState } from 'react'
-import { Calendar, CalendarDays } from '@keyline-icons/react'
+import { useEffect, useMemo, useState } from "react";
+import { Calendar, CalendarDays } from "@keyline-icons/react";
 
-import { NativeSelect, NativeSelectOption } from '#/components/ui/native-select'
-import { cn } from '@/lib/utils'
+import {
+  NativeSelect,
+  NativeSelectOption,
+} from "#/components/ui/native-select";
+import { cn } from "@/lib/utils";
 
-import { Gauge, Heatmap, LineChart, Pie } from './charts'
-import * as sample from './data'
+import { Gauge, Heatmap, LineChart, Pie } from "./charts";
+import * as sample from "./data";
 import type {
   ActivityMetric,
   Channel,
@@ -15,7 +18,7 @@ import type {
   Granularity,
   Metric,
   Period,
-} from './data'
+} from "./data";
 import {
   CardHeader,
   compact,
@@ -27,72 +30,72 @@ import {
   OTHERS,
   Panel,
   SERIES,
-} from './parts'
-import { Card } from '#/components/ui/card.tsx'
+} from "./parts";
+import { Card } from "#/components/ui/card.tsx";
 
 export type CourseAnalyticsProps = {
-  title?: string
-  courses?: Record<Channel, sample.ChannelStats>
-  defaultPeriod?: Period
+  title?: string;
+  courses?: Record<Channel, sample.ChannelStats>;
+  defaultPeriod?: Period;
   /** Pin "now" (tests, screenshots). Otherwise the real clock, read after mount. */
-  now?: Date
-  className?: string
-}
+  now?: Date;
+  className?: string;
+};
 
 const COURSE_META: Record<
   Channel,
   { title: string; code: string; instructor: string }
 > = {
   facebook: {
-    title: 'Full-Stack TypeScript',
-    code: 'CS-101',
-    instructor: 'Core Track',
+    title: "Full-Stack TypeScript",
+    code: "CS-101",
+    instructor: "Core Track",
   },
   x: {
-    title: 'PostgreSQL Internals',
-    code: 'DB-204',
-    instructor: 'Systems',
+    title: "PostgreSQL Internals",
+    code: "DB-204",
+    instructor: "Systems",
   },
   instagram: {
-    title: 'Distributed Systems',
-    code: 'AR-310',
-    instructor: 'Advanced',
+    title: "Distributed Systems",
+    code: "AR-310",
+    instructor: "Advanced",
   },
-}
+};
 
 const METRIC_LABELS: Record<Metric, { label: string; noun: string }> = {
-  followers: { label: 'Enrollments', noun: 'new enrollments' },
-  likes: { label: 'Lessons', noun: 'lessons completed' },
-  comments: { label: 'Quizzes', noun: 'quizzes submitted' },
-}
+  followers: { label: "Enrollments", noun: "new enrollments" },
+  likes: { label: "Lessons", noun: "lessons completed" },
+  comments: { label: "Quizzes", noun: "quizzes submitted" },
+};
 
-const COHORT_LABELS = ['Unassigned', 'Self-Paced', 'Cohort A', 'Enterprise']
+const COHORT_LABELS = ["Unassigned", "Self-Paced", "Cohort A", "Enterprise"];
 
-const SERVER_NOW = new Date(2026, 11, 5, 10, 0)
+const SERVER_NOW = new Date(2026, 11, 5, 10, 0);
 const fmt = (d: Date, o: Intl.DateTimeFormatOptions) =>
-  d.toLocaleDateString('en-US', o)
-const hourLabel = (h: number) => `${h % 12 || 12} ${h < 12 ? 'AM' : 'PM'}`
+  d.toLocaleDateString("en-US", o);
+const hourLabel = (h: number) => `${h % 12 || 12} ${h < 12 ? "AM" : "PM"}`;
 
 export function CourseAnalytics({
-  title = 'Course Analytics',
+  title = "Course Analytics",
   courses = sample.channels,
   defaultPeriod = 30,
   now: nowProp,
   className,
 }: CourseAnalyticsProps) {
-  const [now, setNow] = useState(nowProp ?? SERVER_NOW)
-  const [period, setPeriod] = useState<Period>(defaultPeriod)
+  const [now, setNow] = useState(nowProp ?? SERVER_NOW);
+  const [period, setPeriod] = useState<Period>(defaultPeriod);
 
   useEffect(() => {
-    if (!nowProp) setNow(new Date())
-  }, [nowProp])
+    if (!nowProp) setNow(new Date());
+  }, [nowProp]);
 
-  const k = sample.periodScale(period)
+  const k = sample.periodScale(period);
 
   return (
     <div
       className={cn(
-        '@container min-h-full bg-muted p-4 font-sans text-foreground dark:bg-background',
+        "@container min-h-full bg-muted p-4 font-sans text-foreground dark:bg-background",
         className,
       )}
     >
@@ -130,7 +133,7 @@ export function CourseAnalytics({
         </div>
       </div>
     </div>
-  )
+  );
 }
 
 /* ----------------------------- Native Select ----------------------------- */
@@ -143,15 +146,15 @@ function FilterSelect<T extends string>({
   icon,
   className,
 }: {
-  label: string
-  value: T
-  onChange: (value: T) => void
-  options: { id: T; label: string }[]
-  icon?: React.ReactNode
-  className?: string
+  label: string;
+  value: T;
+  onChange: (value: T) => void;
+  options: { id: T; label: string }[];
+  icon?: React.ReactNode;
+  className?: string;
 }) {
   return (
-    <div className={cn('inline-flex items-center gap-2', className)}>
+    <div className={cn("inline-flex items-center gap-2", className)}>
       {icon ? (
         <span className="pointer-events-none shrink-0 text-foreground/70">
           {icon}
@@ -170,7 +173,7 @@ function FilterSelect<T extends string>({
         ))}
       </NativeSelect>
     </div>
-  )
+  );
 }
 
 function PeriodSelect({
@@ -178,17 +181,17 @@ function PeriodSelect({
   onPeriod,
   now,
 }: {
-  period: Period
-  onPeriod: (p: Period) => void
-  now: Date
+  period: Period;
+  onPeriod: (p: Period) => void;
+  now: Date;
 }) {
   const start = new Date(
     now.getFullYear(),
     now.getMonth(),
     now.getDate() - period,
-  )
-  const same = start.getFullYear() === now.getFullYear()
-  const rangeLabel = `${fmt(start, same ? { month: 'short', day: 'numeric' } : { month: 'short', day: 'numeric', year: 'numeric' })} - ${fmt(now, { month: 'short', day: 'numeric', year: 'numeric' })}`
+  );
+  const same = start.getFullYear() === now.getFullYear();
+  const rangeLabel = `${fmt(start, same ? { month: "short", day: "numeric" } : { month: "short", day: "numeric", year: "numeric" })} - ${fmt(now, { month: "short", day: "numeric", year: "numeric" })}`;
 
   return (
     <FilterSelect
@@ -201,7 +204,7 @@ function PeriodSelect({
         label: `${p.label} · ${rangeLabel}`,
       }))}
     />
-  )
+  );
 }
 
 /* ---------------------------------- Overview ---------------------------------- */
@@ -210,19 +213,19 @@ function EnrollmentOverviewCard({
   courses,
   k,
 }: {
-  courses: Record<Channel, ChannelStats>
-  k: number
+  courses: Record<Channel, ChannelStats>;
+  k: number;
 }) {
-  const [metric, setMetric] = useState<Metric>('followers')
-  const [focus, setFocus] = useState<Channel | null>(null)
+  const [metric, setMetric] = useState<Metric>("followers");
+  const [focus, setFocus] = useState<Channel | null>(null);
 
-  const m = sample.METRICS.find((x) => x.id === metric)!
-  const metaLabel = METRIC_LABELS[metric]
-  const values = sample.today[metric]
-  const total = Object.values(values).reduce((a, b) => a + b, 0)
+  const m = sample.METRICS.find((x) => x.id === metric)!;
+  const metaLabel = METRIC_LABELS[metric];
+  const values = sample.today[metric];
+  const total = Object.values(values).reduce((a, b) => a + b, 0);
   const lead = sample.CHANNELS.reduce((a, b) =>
     values[b.id] > values[a.id] ? b : a,
-  )
+  );
 
   return (
     <Card aria-label="Enrollment overview" className="p-4">
@@ -261,8 +264,8 @@ function EnrollmentOverviewCard({
         </h3>
         <div className="mt-3 grid snap-x auto-cols-[minmax(122px,1fr)] grid-flow-col gap-2 overflow-x-auto [scrollbar-width:none] p-1">
           {sample.CHANNELS.map((c) => {
-            const s = courses[c.id]
-            const course = COURSE_META[c.id]
+            const s = courses[c.id];
+            const course = COURSE_META[c.id];
             return (
               <button
                 key={c.id}
@@ -275,9 +278,9 @@ function EnrollmentOverviewCard({
                 onBlur={() => setFocus(null)}
                 onClick={() => setFocus(focus === c.id ? null : c.id)}
                 className={cn(
-                  'flex h-[96px] min-w-0 cursor-pointer snap-start flex-col rounded-[10px] bg-card p-2 text-start ring-1 ring-transparent transition-shadow',
+                  "flex h-[96px] min-w-0 cursor-pointer snap-start flex-col rounded-[10px] bg-card p-2 text-start ring-1 ring-transparent transition-shadow",
                   focus === c.id &&
-                    'ring-foreground/15 shadow-[0_2px_8px_-4px_rgb(0_0_0/0.18)]',
+                    "ring-foreground/15 shadow-[0_2px_8px_-4px_rgb(0_0_0/0.18)]",
                   focusRing,
                 )}
               >
@@ -318,12 +321,12 @@ function EnrollmentOverviewCard({
                   </span>
                 </span>
               </button>
-            )
+            );
           })}
         </div>
       </div>
     </Card>
-  )
+  );
 }
 
 /* ---------------------------------- Velocity ---------------------------------- */
@@ -333,22 +336,25 @@ function EnrollmentVelocityCard({
   k,
   now,
 }: {
-  courses: Record<Channel, ChannelStats>
-  k: number
-  now: Date
+  courses: Record<Channel, ChannelStats>;
+  k: number;
+  now: Date;
 }) {
-  const [granularity, setGranularity] = useState<Granularity>('monthly')
-  const [focus, setFocus] = useState<Channel | null>(null)
+  const [granularity, setGranularity] = useState<Granularity>("monthly");
+  const [focus, setFocus] = useState<Channel | null>(null);
 
   const data = useMemo(
     () => sample.engagementSeries(granularity, now),
     [granularity, +now],
-  )
-  const total = sample.CHANNELS.reduce((n, c) => n + courses[c.id].followers, 0)
+  );
+  const total = sample.CHANNELS.reduce(
+    (n, c) => n + courses[c.id].followers,
+    0,
+  );
   const format = (d: Date) =>
-    granularity === 'monthly'
-      ? fmt(d, { month: 'short' })
-      : fmt(d, { month: 'short', day: 'numeric' })
+    granularity === "monthly"
+      ? fmt(d, { month: "short" })
+      : fmt(d, { month: "short", day: "numeric" });
 
   return (
     <Card
@@ -362,8 +368,8 @@ function EnrollmentVelocityCard({
           onChange={setGranularity}
           icon={<Calendar className="size-4" aria-hidden />}
           options={[
-            { id: 'monthly', label: 'Monthly' },
-            { id: 'weekly', label: 'Weekly' },
+            { id: "monthly", label: "Monthly" },
+            { id: "weekly", label: "Weekly" },
           ]}
         />
       </CardHeader>
@@ -384,9 +390,9 @@ function EnrollmentVelocityCard({
 
           <ul className="flex flex-col gap-4 pt-4">
             {sample.CHANNELS.map((c) => {
-              const s = courses[c.id]
-              const course = COURSE_META[c.id]
-              const share = (s.followers / total) * 100
+              const s = courses[c.id];
+              const course = COURSE_META[c.id];
+              const share = (s.followers / total) * 100;
               return (
                 <li
                   key={c.id}
@@ -411,7 +417,7 @@ function EnrollmentVelocityCard({
                     style={{
                       backgroundImage: HATCH,
                       backgroundColor:
-                        'color-mix(in oklch, var(--foreground) 3%, var(--card))',
+                        "color-mix(in oklch, var(--foreground) 3%, var(--card))",
                     }}
                   >
                     <span
@@ -422,13 +428,13 @@ function EnrollmentVelocityCard({
                   <p className="mt-2 flex gap-3 text-[11.5px] leading-4 text-muted-foreground">
                     {(
                       [
-                        ['Lessons', s.likes],
-                        ['Quizzes', s.comments],
-                        ['Certs', s.shares],
+                        ["Lessons", s.likes],
+                        ["Quizzes", s.comments],
+                        ["Certs", s.shares],
                       ] as const
                     ).map(([label, v]) => (
                       <span key={label} className="whitespace-nowrap">
-                        {label}{' '}
+                        {label}{" "}
                         <span className="font-semibold text-foreground tabular-nums">
                           {compact(Math.round(v * k))}
                         </span>
@@ -436,7 +442,7 @@ function EnrollmentVelocityCard({
                     ))}
                   </p>
                 </li>
-              )
+              );
             })}
           </ul>
         </div>
@@ -451,30 +457,30 @@ function EnrollmentVelocityCard({
         />
       </div>
     </Card>
-  )
+  );
 }
 
 /* ---------------------------------- Activity ---------------------------------- */
 
 function StudyActivityCard({ k }: { k: number }) {
-  const [metric, setMetric] = useState<ActivityMetric>('engagement')
-  const [on, setOn] = useState<Channel[]>(['facebook', 'x', 'instagram'])
+  const [metric, setMetric] = useState<ActivityMetric>("engagement");
+  const [on, setOn] = useState<Channel[]>(["facebook", "x", "instagram"]);
 
-  const raw = useMemo(() => sample.activity(metric), [metric])
+  const raw = useMemo(() => sample.activity(metric), [metric]);
   const values = sample.SLOTS.map((_, s) =>
     sample.DAYS.map((_, d) =>
       Math.round(on.reduce((n, c) => n + raw[c][s][d], 0) * k),
     ),
-  )
+  );
 
-  let peak: [number, number] = [0, 0]
+  let peak: [number, number] = [0, 0];
   values.forEach((row, s) =>
     row.forEach((v, d) => v > values[peak[0]][peak[1]] && (peak = [s, d])),
-  )
+  );
 
   const slot = (s: number) =>
-    `${hourLabel(sample.SLOTS[s])} – ${hourLabel((sample.SLOTS[s] + 3) % 24)}`
-  const noun = metric === 'reach' ? 'active students' : 'lesson sessions'
+    `${hourLabel(sample.SLOTS[s])} – ${hourLabel((sample.SLOTS[s] + 3) % 24)}`;
+  const noun = metric === "reach" ? "active students" : "lesson sessions";
 
   const toggle = (c: Channel) =>
     setOn(
@@ -483,7 +489,7 @@ function StudyActivityCard({ k }: { k: number }) {
           ? on.filter((x) => x !== c)
           : on
         : [...on, c],
-    )
+    );
 
   return (
     <Card
@@ -492,15 +498,15 @@ function StudyActivityCard({ k }: { k: number }) {
     >
       <CardHeader
         title="Peak Study Hours"
-        sub={on.length ? `Peak: ${sample.DAYS[peak[1]]}, ${slot(peak[0])}` : ''}
+        sub={on.length ? `Peak: ${sample.DAYS[peak[1]]}, ${slot(peak[0])}` : ""}
       >
         <FilterSelect
           label="Study metric"
           value={metric}
           onChange={setMetric}
           options={[
-            { id: 'engagement', label: 'Sessions' },
-            { id: 'reach', label: 'Learners' },
+            { id: "engagement", label: "Sessions" },
+            { id: "reach", label: "Learners" },
           ]}
         />
       </CardHeader>
@@ -511,7 +517,7 @@ function StudyActivityCard({ k }: { k: number }) {
         className="mt-4 flex flex-wrap justify-center gap-2"
       >
         {sample.CHANNELS.map((c) => {
-          const active = on.includes(c.id)
+          const active = on.includes(c.id);
           return (
             <button
               key={c.id}
@@ -519,24 +525,24 @@ function StudyActivityCard({ k }: { k: number }) {
               aria-pressed={active}
               onClick={() => toggle(c.id)}
               className={cn(
-                'flex h-[22px] cursor-pointer items-center gap-1.5 rounded-[6px] border px-2 text-[12px] leading-4',
+                "flex h-[22px] cursor-pointer items-center gap-1.5 rounded-[6px] border px-2 text-[12px] leading-4",
                 active
-                  ? 'border-border/90 bg-card text-foreground/80'
-                  : 'border-dashed border-border text-muted-foreground/70',
+                  ? "border-border/90 bg-card text-foreground/80"
+                  : "border-dashed border-border text-muted-foreground/70",
                 focusRing,
               )}
             >
               <span
                 aria-hidden
                 className={cn(
-                  'size-2 rounded-[2px] transition-opacity',
-                  active ? '' : 'opacity-30',
+                  "size-2 rounded-[2px] transition-opacity",
+                  active ? "" : "opacity-30",
                 )}
                 style={{ background: SERIES[c.id] }}
               />
               {COURSE_META[c.id].code}
             </button>
-          )
+          );
         })}
       </div>
 
@@ -550,18 +556,18 @@ function StudyActivityCard({ k }: { k: number }) {
         className="mt-4 min-h-[260px] flex-1"
       />
     </Card>
-  )
+  );
 }
 
 /* ---------------------------------- Cohorts ---------------------------------- */
 
 function LearnerTrackCard({ period }: { period: Period }) {
-  const [courseFilter, setCourseFilter] = useState<Channel | 'all'>('all')
-  const [active, setActive] = useState<number | null>(null)
+  const [courseFilter, setCourseFilter] = useState<Channel | "all">("all");
+  const [active, setActive] = useState<number | null>(null);
 
-  const bands = sample.ages[courseFilter]
-  const colors = [OTHERS, SERIES.facebook, SERIES.x, SERIES.instagram]
-  const legend = [2, 3, 1, 0]
+  const bands = sample.ages[courseFilter];
+  const colors = [OTHERS, SERIES.facebook, SERIES.x, SERIES.instagram];
+  const legend = [2, 3, 1, 0];
 
   return (
     <Card
@@ -576,11 +582,11 @@ function LearnerTrackCard({ period }: { period: Period }) {
           label="Course filter"
           value={courseFilter}
           onChange={(v) => {
-            setCourseFilter(v)
-            setActive(null)
+            setCourseFilter(v);
+            setActive(null);
           }}
           options={[
-            { id: 'all' as const, label: 'All Courses' },
+            { id: "all" as const, label: "All Courses" },
             ...sample.CHANNELS.map((c) => ({
               id: c.id,
               label: COURSE_META[c.id].code,
@@ -603,7 +609,7 @@ function LearnerTrackCard({ period }: { period: Period }) {
 
       <ul className="mt-4 grid grid-cols-4 gap-1">
         {legend.map((i) => {
-          const label = COHORT_LABELS[i] ?? bands[i].label
+          const label = COHORT_LABELS[i] ?? bands[i].label;
           return (
             <li key={label}>
               <button
@@ -614,8 +620,8 @@ function LearnerTrackCard({ period }: { period: Period }) {
                 onBlur={() => setActive(null)}
                 aria-label={`${label}: ${bands[i].share}%`}
                 className={cn(
-                  'flex w-full cursor-default flex-col items-center gap-1 rounded-[6px] py-0.5 transition-opacity',
-                  active !== null && active !== i && 'opacity-45',
+                  "flex w-full cursor-default flex-col items-center gap-1 rounded-[6px] py-0.5 transition-opacity",
+                  active !== null && active !== i && "opacity-45",
                   focusRing,
                 )}
               >
@@ -629,16 +635,16 @@ function LearnerTrackCard({ period }: { period: Period }) {
                 </span>
               </button>
             </li>
-          )
+          );
         })}
       </ul>
     </Card>
-  )
+  );
 }
 
 /* ------------------------------ Course Breakdown ------------------------------ */
 
-type BreakdownMode = 'enrollments' | 'completions'
+type BreakdownMode = "enrollments" | "completions";
 
 function CourseBreakdownCard({
   courses,
@@ -646,34 +652,34 @@ function CourseBreakdownCard({
   k,
   now,
 }: {
-  courses: Record<Channel, ChannelStats>
-  period: Period
-  k: number
-  now: Date
+  courses: Record<Channel, ChannelStats>;
+  period: Period;
+  k: number;
+  now: Date;
 }) {
-  const [mode, setMode] = useState<BreakdownMode>('enrollments')
-  const [selected, setSelected] = useState<Channel | null>(null)
+  const [mode, setMode] = useState<BreakdownMode>("enrollments");
+  const [selected, setSelected] = useState<Channel | null>(null);
 
   const rows = useMemo(() => {
-    const series = sample.engagementSeries('weekly', now)
-    const latest = series[series.length - 1]?.values
-    const prev = series[series.length - 2]?.values ?? latest
+    const series = sample.engagementSeries("weekly", now);
+    const latest = series[series.length - 1]?.values;
+    const prev = series[series.length - 2]?.values ?? latest;
 
     return sample.CHANNELS.map((c) => {
-      const s = courses[c.id]
-      const meta = COURSE_META[c.id]
-      const enrolled = s.followers
-      const lessonsCompleted = Math.round(s.likes * k)
-      const quizzesPassed = Math.round(s.comments * k)
-      const certificates = Math.round(s.shares * k)
+      const s = courses[c.id];
+      const meta = COURSE_META[c.id];
+      const enrolled = s.followers;
+      const lessonsCompleted = Math.round(s.likes * k);
+      const quizzesPassed = Math.round(s.comments * k);
+      const certificates = Math.round(s.shares * k);
       const completionRate = Math.min(
         100,
         Math.max(12, Math.round((s.shares / Math.max(1, s.likes)) * 1000)),
-      )
+      );
       const weeklyDelta =
         latest && prev
           ? Number(((latest[c.id] ?? 0) - (prev[c.id] ?? 0)).toFixed(0))
-          : 0
+          : 0;
 
       return {
         id: c.id,
@@ -685,20 +691,20 @@ function CourseBreakdownCard({
         certificates,
         completionRate,
         weeklyDelta,
-      }
+      };
     }).sort((a, b) =>
-      mode === 'enrollments'
+      mode === "enrollments"
         ? b.enrolled - a.enrolled
         : b.completionRate - a.completionRate,
-    )
-  }, [courses, k, mode, +now])
+    );
+  }, [courses, k, mode, +now]);
 
   const maxVal = Math.max(
     1,
     ...rows.map((r) =>
-      mode === 'enrollments' ? r.enrolled : r.completionRate,
+      mode === "enrollments" ? r.enrolled : r.completionRate,
     ),
-  )
+  );
 
   return (
     <Card
@@ -714,23 +720,23 @@ function CourseBreakdownCard({
           value={mode}
           onChange={setMode}
           options={[
-            { id: 'enrollments', label: 'Enrollments' },
-            { id: 'completions', label: 'Completion %' },
+            { id: "enrollments", label: "Enrollments" },
+            { id: "completions", label: "Completion %" },
           ]}
         />
       </CardHeader>
 
       <ul className="mt-4 flex flex-1 flex-col justify-between gap-4">
         {rows.map((r) => {
-          const isSelected = selected === r.id
+          const isSelected = selected === r.id;
           const barPct = Math.min(
             100,
             Math.round(
-              ((mode === 'enrollments' ? r.enrolled : r.completionRate) /
+              ((mode === "enrollments" ? r.enrolled : r.completionRate) /
                 maxVal) *
                 100,
             ),
-          )
+          );
 
           return (
             <li key={r.id}>
@@ -739,10 +745,10 @@ function CourseBreakdownCard({
                 aria-pressed={isSelected}
                 onClick={() => setSelected(isSelected ? null : r.id)}
                 className={cn(
-                  'w-full cursor-pointer rounded-[10px] border p-3 text-start transition-colors',
+                  "w-full cursor-pointer rounded-[10px] border p-3 text-start transition-colors",
                   isSelected
-                    ? 'border-foreground/20 bg-muted/70'
-                    : 'border-border/70 bg-card hover:bg-muted/40',
+                    ? "border-foreground/20 bg-muted/70"
+                    : "border-border/70 bg-card hover:bg-muted/40",
                   focusRing,
                 )}
               >
@@ -766,7 +772,7 @@ function CourseBreakdownCard({
                   </span>
 
                   <span className="shrink-0 text-[13.5px] font-semibold tabular-nums">
-                    {mode === 'enrollments'
+                    {mode === "enrollments"
                       ? `${num(r.enrolled)} students`
                       : `${r.completionRate}%`}
                   </span>
@@ -787,16 +793,16 @@ function CourseBreakdownCard({
 
                 <div className="mt-2 flex items-center justify-between gap-2 text-[11.5px] text-muted-foreground tabular-nums">
                   <span>
-                    Lessons {compact(r.lessonsCompleted)} · Quizzes{' '}
+                    Lessons {compact(r.lessonsCompleted)} · Quizzes{" "}
                     {compact(r.quizzesPassed)} · Certs {compact(r.certificates)}
                   </span>
                   <Delta value={r.stats.change} short />
                 </div>
               </button>
             </li>
-          )
+          );
         })}
       </ul>
     </Card>
-  )
+  );
 }

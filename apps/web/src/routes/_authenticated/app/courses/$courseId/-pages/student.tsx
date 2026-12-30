@@ -1,3 +1,3 @@
 export const StudentCoursesPage = () => {
-  return <h1>Hi student</h1>
-}
+  return <h1>Hi student</h1>;
+};

@@ -2,12 +2,17 @@ import { and, eq, gt, sql } from "drizzle-orm";
 import type { AppTx } from "@/db/app-client";
 
 import { User as BetterAuthUser } from "better-auth";
-import { tTenantInvitation, tTenantMemberProfile, tTenantMembership, tTenantMembershipRole } from "@/db/schemas/tenant";
+import {
+  tTenantInvitation,
+  tTenantMemberProfile,
+  tTenantMembership,
+  tTenantMembershipRole,
+} from "@/db/schemas/tenant";
 
 type InvitationType = typeof tTenantInvitation.$inferSelect;
 
 export class OnboardRepository {
-  constructor(private readonly tx: AppTx) { }
+  constructor(private readonly tx: AppTx) {}
 
   async findPendingByTokenHash(tokenHash: string) {
     const [invitation] = await this.tx
@@ -43,7 +48,6 @@ export class OnboardRepository {
 
     return invitation ?? null;
   }
-
 
   async createNewTenantMember(
     user: BetterAuthUser,

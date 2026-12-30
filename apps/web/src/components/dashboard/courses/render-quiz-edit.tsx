@@ -1,82 +1,82 @@
-import { useEffect, useState } from 'react'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { CheckCircle2, HelpCircle, Loader2, Sparkles } from 'lucide-react'
-import { useParams, useSearch } from '@tanstack/react-router'
-import { clientFetch } from '@/lib/api.client'
-import { courseKeys } from '#/queries/courses'
-import { Badge } from '#/components/ui/badge.tsx'
-import { Button } from '#/components/ui/button.tsx'
+import { useEffect, useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { CheckCircle2, HelpCircle, Loader2, Sparkles } from "lucide-react";
+import { useParams, useSearch } from "@tanstack/react-router";
+import { clientFetch } from "@/lib/api.client";
+import { courseKeys } from "#/queries/courses";
+import { Badge } from "#/components/ui/badge.tsx";
+import { Button } from "#/components/ui/button.tsx";
 import {
   Card,
   CardContent,
   CardHeader,
   CardTitle,
-} from '#/components/ui/card.tsx'
-import { Checkbox } from '#/components/ui/checkbox.tsx'
-import { Field, FieldLabel } from '#/components/ui/field.tsx'
-import { Input } from '#/components/ui/input.tsx'
-import { Label } from '#/components/ui/label.tsx'
-import { Textarea } from '#/components/ui/textarea.tsx'
-import { toast } from '#/components/ui/toast.tsx'
-import type { BlockFormDraft } from '../forms/course-edit/content/renderBlockEdit'
+} from "#/components/ui/card.tsx";
+import { Checkbox } from "#/components/ui/checkbox.tsx";
+import { Field, FieldLabel } from "#/components/ui/field.tsx";
+import { Input } from "#/components/ui/input.tsx";
+import { Label } from "#/components/ui/label.tsx";
+import { Textarea } from "#/components/ui/textarea.tsx";
+import { toast } from "#/components/ui/toast.tsx";
+import type { BlockFormDraft } from "../forms/course-edit/content/renderBlockEdit";
 
-type QuizOptionKey = 'option1' | 'option2' | 'option3' | 'option4'
+type QuizOptionKey = "option1" | "option2" | "option3" | "option4";
 
 const OPTION_KEYS: QuizOptionKey[] = [
-  'option1',
-  'option2',
-  'option3',
-  'option4',
-]
+  "option1",
+  "option2",
+  "option3",
+  "option4",
+];
 
 type CreateQuizPayload = {
-  blockId: string
-  quizType: 'LESSON'
-  courseId?: string
-  lessonId?: string
-  title: string
-  question: string
-  options: Record<QuizOptionKey, string>
-  correctOption: QuizOptionKey
-  hint?: string | null
-}
+  blockId: string;
+  quizType: "LESSON";
+  courseId?: string;
+  lessonId?: string;
+  title: string;
+  question: string;
+  options: Record<QuizOptionKey, string>;
+  correctOption: QuizOptionKey;
+  hint?: string | null;
+};
 
 type UpdateQuizPayload = {
-  title: string
-  question: string
-  options: Record<QuizOptionKey, string>
-  correctOption: QuizOptionKey
-  hint?: string | null
-}
+  title: string;
+  question: string;
+  options: Record<QuizOptionKey, string>;
+  correctOption: QuizOptionKey;
+  hint?: string | null;
+};
 
 type QuizMutationResponse = {
-  id?: string
-  quizId?: string
-}
+  id?: string;
+  quizId?: string;
+};
 
 type GetQuizResponse = {
-  id: string
-  quizType: 'LESSON' | 'DAILY_CHALLENGE' | 'PRACTICE'
-  courseId: string | null
-  lessonId: string | null
-  title: string
-  question: string
-  options: Record<QuizOptionKey, string>
-  correctOption?: QuizOptionKey
-  hint: string | null
-}
+  id: string;
+  quizType: "LESSON" | "DAILY_CHALLENGE" | "PRACTICE";
+  courseId: string | null;
+  lessonId: string | null;
+  title: string;
+  question: string;
+  options: Record<QuizOptionKey, string>;
+  correctOption?: QuizOptionKey;
+  hint: string | null;
+};
 
 type QuizBlockFieldsProps = {
-  blockId: string
-  courseId?: string
-  lessonId?: string
-  refId?: string
-  draft: BlockFormDraft
+  blockId: string;
+  courseId?: string;
+  lessonId?: string;
+  refId?: string;
+  draft: BlockFormDraft;
   onChange: <T extends keyof BlockFormDraft>(
     field: T,
     value: BlockFormDraft[T],
-  ) => void
-}
+  ) => void;
+};
 
 export function RenderQuizEdit({
   blockId,
@@ -86,90 +86,90 @@ export function RenderQuizEdit({
   draft,
   onChange,
 }: QuizBlockFieldsProps) {
-  const queryClient = useQueryClient()
+  const queryClient = useQueryClient();
   const params = useParams({
-    from: '/_authenticated/app/courses/_/$courseId/edit',
-  })
+    from: "/_authenticated/app/courses/_/$courseId/edit",
+  });
   const search = useSearch({
-    from: '/_authenticated/app/courses/_/$courseId/edit',
-  })
+    from: "/_authenticated/app/courses/_/$courseId/edit",
+  });
 
-  const courseId = courseIdProp ?? params.courseId
-  const lessonId = lessonIdProp ?? search.lessonId
-  const linkedQuizId = (draft.refId || refId || '').trim()
+  const courseId = courseIdProp ?? params.courseId;
+  const lessonId = lessonIdProp ?? search.lessonId;
+  const linkedQuizId = (draft.refId || refId || "").trim();
 
-  const [question, setQuestion] = useState('')
+  const [question, setQuestion] = useState("");
   const [options, setOptions] = useState<Record<QuizOptionKey, string>>({
-    option1: '',
-    option2: '',
-    option3: '',
-    option4: '',
-  })
-  const [correctOption, setCorrectOption] = useState<QuizOptionKey>('option1')
-  const [hint, setHint] = useState('')
+    option1: "",
+    option2: "",
+    option3: "",
+    option4: "",
+  });
+  const [correctOption, setCorrectOption] = useState<QuizOptionKey>("option1");
+  const [hint, setHint] = useState("");
 
   const quizQuery = useQuery({
-    queryKey: [...courseKeys.lesson(courseId, lessonId!), 'quiz', linkedQuizId],
+    queryKey: [...courseKeys.lesson(courseId, lessonId!), "quiz", linkedQuizId],
     queryFn: () =>
       clientFetch<GetQuizResponse>(
         `/api/v1/courses/${courseId}/lessons/${lessonId}/quizzes/${linkedQuizId}`,
       ),
     enabled: Boolean(courseId && lessonId && linkedQuizId),
-  })
+  });
 
   useEffect(() => {
-    if (!quizQuery.data) return
-    setQuestion(quizQuery.data.question)
+    if (!quizQuery.data) return;
+    setQuestion(quizQuery.data.question);
     setOptions({
       option1: quizQuery.data.options.option1,
       option2: quizQuery.data.options.option2,
       option3: quizQuery.data.options.option3,
       option4: quizQuery.data.options.option4,
-    })
+    });
     if (quizQuery.data.correctOption) {
-      setCorrectOption(quizQuery.data.correctOption)
+      setCorrectOption(quizQuery.data.correctOption);
     }
-    setHint(quizQuery.data.hint ?? '')
-  }, [quizQuery.data])
+    setHint(quizQuery.data.hint ?? "");
+  }, [quizQuery.data]);
 
   const createQuizMutation = useMutation({
     mutationFn: (payload: CreateQuizPayload) =>
       clientFetch<QuizMutationResponse>(
         `/api/v1/courses/${courseId}/lessons/${lessonId}/quizzes`,
         {
-          method: 'POST',
+          method: "POST",
           body: payload,
         },
       ),
     onSuccess: async (data) => {
-      const quizId = data.quizId ?? data.id
+      const quizId = data.quizId ?? data.id;
       if (quizId) {
-        onChange('refId', quizId)
+        onChange("refId", quizId);
       }
       await queryClient.invalidateQueries({
         queryKey: courseKeys.lesson(courseId, lessonId!),
-      })
+      });
       toast.add({
-        title: 'Quiz created & linked',
+        title: "Quiz created & linked",
         description: `Linked quiz ID ${quizId}.`,
-        type: 'success',
-      })
+        type: "success",
+      });
     },
     onError: () => {
       toast.add({
-        title: 'Failed to create quiz',
-        description: 'Check the question and all 4 options, then try again.',
-        type: 'error',
-      })
+        title: "Failed to create quiz",
+        description: "Check the question and all 4 options, then try again.",
+        type: "error",
+      });
     },
-  })
+  });
 
   const updateQuizMutation = useMutation({
     mutationFn: (payload: UpdateQuizPayload) =>
       clientFetch<QuizMutationResponse>(
         `/api/v1/courses/${courseId}/lessons/${lessonId}/quizzes/${linkedQuizId}`,
         {
-          method: 'PATCH',
+          method: "PATCH",
           body: payload,
         },
       ),
@@ -178,48 +178,48 @@ export function RenderQuizEdit({
         queryClient.invalidateQueries({
           queryKey: [
             ...courseKeys.lesson(courseId, lessonId!),
-            'quiz',
+            "quiz",
             linkedQuizId,
           ],
         }),
         queryClient.invalidateQueries({
           queryKey: courseKeys.lesson(courseId, lessonId!),
         }),
-      ])
+      ]);
       toast.add({
-        title: 'Quiz updated',
+        title: "Quiz updated",
         description: `Updated quiz ${linkedQuizId}.`,
-        type: 'success',
-      })
+        type: "success",
+      });
     },
     onError: () => {
       toast.add({
-        title: 'Failed to update quiz',
-        description: 'Check the question and all 4 options, then try again.',
-        type: 'error',
-      })
+        title: "Failed to update quiz",
+        description: "Check the question and all 4 options, then try again.",
+        type: "error",
+      });
     },
-  })
+  });
 
-  const isSaving = createQuizMutation.isPending || updateQuizMutation.isPending
+  const isSaving = createQuizMutation.isPending || updateQuizMutation.isPending;
 
   const canSave =
     Boolean(courseId && lessonId) &&
     question.trim().length > 0 &&
-    OPTION_KEYS.every((key) => options[key].trim().length > 0)
+    OPTION_KEYS.every((key) => options[key].trim().length > 0);
 
   const handleSaveQuiz = () => {
-    if (!canSave || isSaving) return
+    if (!canSave || isSaving) return;
 
-    const trimmedTitle = draft.title.trim() || 'Lesson Quiz'
-    const trimmedQuestion = question.trim()
+    const trimmedTitle = draft.title.trim() || "Lesson Quiz";
+    const trimmedQuestion = question.trim();
     const trimmedOptions: Record<QuizOptionKey, string> = {
       option1: options.option1.trim(),
       option2: options.option2.trim(),
       option3: options.option3.trim(),
       option4: options.option4.trim(),
-    }
-    const normalizedHint = hint.trim() || null
+    };
+    const normalizedHint = hint.trim() || null;
 
     if (linkedQuizId) {
       updateQuizMutation.mutate({
@@ -228,12 +228,12 @@ export function RenderQuizEdit({
         options: trimmedOptions,
         correctOption,
         hint: normalizedHint,
-      })
-      return
+      });
+      return;
     }
 
     createQuizMutation.mutate({
-      quizType: 'LESSON',
+      quizType: "LESSON",
       blockId,
       courseId,
       lessonId,
@@ -242,8 +242,8 @@ export function RenderQuizEdit({
       options: trimmedOptions,
       correctOption,
       hint: normalizedHint,
-    })
-  }
+    });
+  };
 
   return (
     <div className="space-y-4">
@@ -278,7 +278,7 @@ export function RenderQuizEdit({
           <div className="flex items-center gap-2">
             <HelpCircle className="size-4 text-muted-foreground" />
             <CardTitle className="font-medium">
-              {linkedQuizId ? 'Quiz Details' : 'Create Quiz'}
+              {linkedQuizId ? "Quiz Details" : "Create Quiz"}
             </CardTitle>
             {quizQuery.isFetching && (
               <Loader2 className="size-3.5 animate-spin text-muted-foreground" />
@@ -316,14 +316,14 @@ export function RenderQuizEdit({
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {OPTION_KEYS.map((key, index) => {
-                const isSelected = correctOption === key
+                const isSelected = correctOption === key;
                 return (
                   <div
                     key={key}
                     className={`flex items-center gap-2.5 rounded-lg border p-2.5 transition-colors ${
                       isSelected
-                        ? 'border-emerald-500/50 bg-emerald-500/5'
-                        : 'border-border bg-background'
+                        ? "border-emerald-500/50 bg-emerald-500/5"
+                        : "border-border bg-background"
                     }`}
                   >
                     <Checkbox
@@ -352,7 +352,7 @@ export function RenderQuizEdit({
                       className="border-0 bg-transparent px-1 shadow-none focus-visible:ring-0"
                     />
                   </div>
-                )
+                );
               })}
             </div>
           </div>
@@ -379,12 +379,12 @@ export function RenderQuizEdit({
               {isSaving ? (
                 <>
                   <Loader2 className="mr-1.5 size-4 animate-spin" />
-                  {linkedQuizId ? 'Updating Quiz...' : 'Creating Quiz...'}
+                  {linkedQuizId ? "Updating Quiz..." : "Creating Quiz..."}
                 </>
               ) : (
                 <>
                   <Sparkles className="mr-1.5 size-4" />
-                  {linkedQuizId ? 'Save Quiz Changes' : 'Create & Link Quiz'}
+                  {linkedQuizId ? "Save Quiz Changes" : "Create & Link Quiz"}
                 </>
               )}
             </Button>
@@ -392,5 +392,5 @@ export function RenderQuizEdit({
         </CardContent>
       </Card>
     </div>
-  )
+  );
 }

@@ -52,7 +52,11 @@ export class MembersRepository {
     if (!member) return null;
 
     const roles = await this.tx
-      .select({ code: tenantRole.code, name: tenantRole.name, permissions: tenantRole.permissions })
+      .select({
+        code: tenantRole.code,
+        name: tenantRole.name,
+        permissions: tenantRole.permissions,
+      })
       .from(membershipRole)
       .innerJoin(tenantRole, eq(tenantRole.id, membershipRole.roleId))
       .where(
@@ -93,7 +97,13 @@ export class MembersRepository {
       .from(membership)
       .innerJoin(user, eq(user.id, membership.userId))
       .leftJoin(memberProfile, eq(memberProfile.membershipId, membership.id))
-      .leftJoin(membershipRole, and(eq(membershipRole.membershipId, membership.id), isNull(membershipRole.effectiveEndDate)))
+      .leftJoin(
+        membershipRole,
+        and(
+          eq(membershipRole.membershipId, membership.id),
+          isNull(membershipRole.effectiveEndDate),
+        ),
+      )
       .leftJoin(tenantRole, eq(tenantRole.id, membershipRole.roleId))
       .where(
         and(
@@ -136,7 +146,12 @@ export class MembersRepository {
         permissions: tenantRole.permissions,
       })
       .from(tenantRole)
-      .where(and(eq(tenantRole.tenantId, tenantId), isNull(tenantRole.effectiveEndDate)))
+      .where(
+        and(
+          eq(tenantRole.tenantId, tenantId),
+          isNull(tenantRole.effectiveEndDate),
+        ),
+      )
       .orderBy(asc(tenantRole.code));
   }
 

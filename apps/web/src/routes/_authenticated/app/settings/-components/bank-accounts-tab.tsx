@@ -1,15 +1,15 @@
-import { useQuery } from '@tanstack/react-query'
+import { useQuery } from "@tanstack/react-query";
 
-import { Badge } from '#/components/ui/badge'
-import { Button } from '#/components/ui/button'
+import { Badge } from "#/components/ui/badge";
+import { Button } from "#/components/ui/button";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from '#/components/ui/card'
-import { tenantQueries } from '#/queries/tenant.ts'
+} from "#/components/ui/card";
+import { tenantQueries } from "#/queries/tenant.ts";
 
 export function BankAccountsTab() {
   const {
@@ -17,10 +17,10 @@ export function BankAccountsTab() {
     isPending,
     isError,
     refetch,
-  } = useQuery(tenantQueries.bankAccounts())
+  } = useQuery(tenantQueries.bankAccounts());
 
   if (isPending) {
-    return <div className="h-44 animate-pulse rounded-xl border bg-card" />
+    return <div className="h-44 animate-pulse rounded-xl border bg-card" />;
   }
 
   if (isError) {
@@ -35,7 +35,7 @@ export function BankAccountsTab() {
           </Button>
         </CardContent>
       </Card>
-    )
+    );
   }
 
   return (
@@ -54,12 +54,12 @@ export function BankAccountsTab() {
           <CardContent className="space-y-1 text-sm text-muted-foreground">
             <p>Holder: {acct.accountHolderName}</p>
             <p>
-              Branch: {acct.branchName ?? '—'} · IFSC: {acct.ifsc ?? '—'}
+              Branch: {acct.branchName ?? "—"} · IFSC: {acct.ifsc ?? "—"}
             </p>
-            <p>UPI: {acct.upiId ?? '—'}</p>
+            <p>UPI: {acct.upiId ?? "—"}</p>
           </CardContent>
         </Card>
       ))}
     </div>
-  )
+  );
 }

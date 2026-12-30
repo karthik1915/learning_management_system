@@ -1,15 +1,15 @@
-import { useEffect, useMemo, useRef } from 'react'
-import { $createParagraphNode, $getRoot, defineExtension } from 'lexical'
-import type { LexicalEditor } from 'lexical'
-import { ClipboardDOMImportExtension } from '@lexical/clipboard'
+import { useEffect, useMemo, useRef } from "react";
+import { $createParagraphNode, $getRoot, defineExtension } from "lexical";
+import type { LexicalEditor } from "lexical";
+import { ClipboardDOMImportExtension } from "@lexical/clipboard";
 import {
   ClearEditorExtension,
   HorizontalRuleExtension,
   TabIndentationExtension,
-} from '@lexical/extension'
-import { HashtagExtension } from '@lexical/hashtag'
-import { HistoryExtension } from '@lexical/history'
-import { CheckListExtension, ListExtension } from '@lexical/list'
+} from "@lexical/extension";
+import { HashtagExtension } from "@lexical/hashtag";
+import { HistoryExtension } from "@lexical/history";
+import { CheckListExtension, ListExtension } from "@lexical/list";
 import {
   $convertFromMarkdownString,
   $convertToMarkdownString,
@@ -19,32 +19,32 @@ import {
   TEXT_FORMAT_TRANSFORMERS,
   TEXT_MATCH_TRANSFORMERS,
   registerMarkdownShortcuts,
-} from '@lexical/markdown'
+} from "@lexical/markdown";
 
-import { CodeExtension } from '@lexical/code'
-import { LinkExtension } from '@lexical/link'
-import { ContentEditable } from '@lexical/react/LexicalContentEditable'
+import { CodeExtension } from "@lexical/code";
+import { LinkExtension } from "@lexical/link";
+import { ContentEditable } from "@lexical/react/LexicalContentEditable";
 
-import { TableExtension } from '@lexical/table'
-import type { Transformer } from '@lexical/markdown'
-import { RichTextExtension } from '@lexical/rich-text'
-import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
-import { LexicalExtensionComposer } from '@lexical/react/LexicalExtensionComposer'
+import { TableExtension } from "@lexical/table";
+import type { Transformer } from "@lexical/markdown";
+import { RichTextExtension } from "@lexical/rich-text";
+import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext";
+import { LexicalExtensionComposer } from "@lexical/react/LexicalExtensionComposer";
 
-import { editorTheme } from '@/components/editor/theme'
-import { DirectionProvider } from '@/components/ui/direction'
-import { FormatStateExtension } from '@/components/editor/format-state'
-import { Toolbar } from '#/components/editor/plugins/toolbar/toolbar-plugin'
+import { editorTheme } from "@/components/editor/theme";
+import { DirectionProvider } from "@/components/ui/direction";
+import { FormatStateExtension } from "@/components/editor/format-state";
+import { Toolbar } from "#/components/editor/plugins/toolbar/toolbar-plugin";
 
-import { TextFormatToolbarPlugin } from '#/components/editor/plugins/toolbar/text-format-toolbar-plugin'
-import { ElementFormatToolbarPlugin } from '#/components/editor/plugins/toolbar/element-format-toolbar-plugin'
-import { BlockFormatToolbarPlugin } from '#/components/editor/plugins/toolbar/block-format-toolbar-plugin'
-import { BlockInsert } from '#/components/editor/plugins/block-insert/block-insert-plugin'
+import { TextFormatToolbarPlugin } from "#/components/editor/plugins/toolbar/text-format-toolbar-plugin";
+import { ElementFormatToolbarPlugin } from "#/components/editor/plugins/toolbar/element-format-toolbar-plugin";
+import { BlockFormatToolbarPlugin } from "#/components/editor/plugins/toolbar/block-format-toolbar-plugin";
+import { BlockInsert } from "#/components/editor/plugins/block-insert/block-insert-plugin";
 
-import { InsertCodeBlockPlugin } from '#/components/editor/plugins/block-insert/insert-code-block-plugin'
-import { InsertColumnsPlugin } from '#/components/editor/plugins/block-insert/insert-columns-plugin'
-import { InsertHorizontalRulePlugin } from '#/components/editor/plugins/block-insert/insert-horizontal-rule-plugin'
-import { InsertTablePlugin } from '#/components/editor/plugins/block-insert/insert-table-plugin'
+import { InsertCodeBlockPlugin } from "#/components/editor/plugins/block-insert/insert-code-block-plugin";
+import { InsertColumnsPlugin } from "#/components/editor/plugins/block-insert/insert-columns-plugin";
+import { InsertHorizontalRulePlugin } from "#/components/editor/plugins/block-insert/insert-horizontal-rule-plugin";
+import { InsertTablePlugin } from "#/components/editor/plugins/block-insert/insert-table-plugin";
 
 const EDITOR_TRANSFORMERS: Transformer[] = [
   CHECK_LIST,
@@ -52,70 +52,70 @@ const EDITOR_TRANSFORMERS: Transformer[] = [
   ...MULTILINE_ELEMENT_TRANSFORMERS,
   ...TEXT_FORMAT_TRANSFORMERS,
   ...TEXT_MATCH_TRANSFORMERS,
-]
+];
 
 type MarkdownSyncProps = {
-  value: string
-  onChange: (markdown: string) => void
-}
+  value: string;
+  onChange: (markdown: string) => void;
+};
 
 function MarkdownSyncPlugin({ value, onChange }: MarkdownSyncProps) {
-  const [editor] = useLexicalComposerContext()
-  const lastEmittedRef = useRef<string>(value)
-  const isHydratingRef = useRef(false)
+  const [editor] = useLexicalComposerContext();
+  const lastEmittedRef = useRef<string>(value);
+  const isHydratingRef = useRef(false);
 
   useEffect(() => {
-    if (value === lastEmittedRef.current) return
-    isHydratingRef.current = true
+    if (value === lastEmittedRef.current) return;
+    isHydratingRef.current = true;
     editor.update(() => {
-      const root = $getRoot()
-      root.clear()
+      const root = $getRoot();
+      root.clear();
       if (value.trim()) {
-        $convertFromMarkdownString(value, EDITOR_TRANSFORMERS)
+        $convertFromMarkdownString(value, EDITOR_TRANSFORMERS);
       } else {
-        root.append($createParagraphNode())
+        root.append($createParagraphNode());
       }
-    })
-    lastEmittedRef.current = value
+    });
+    lastEmittedRef.current = value;
     queueMicrotask(() => {
-      isHydratingRef.current = false
-    })
-  }, [editor, value])
+      isHydratingRef.current = false;
+    });
+  }, [editor, value]);
 
   useEffect(() => {
     return editor.registerUpdateListener(
       ({ editorState, dirtyElements, dirtyLeaves }) => {
-        if (isHydratingRef.current) return
-        if (dirtyElements.size === 0 && dirtyLeaves.size === 0) return
+        if (isHydratingRef.current) return;
+        if (dirtyElements.size === 0 && dirtyLeaves.size === 0) return;
 
         editorState.read(() => {
-          const markdown = $convertToMarkdownString(EDITOR_TRANSFORMERS)
+          const markdown = $convertToMarkdownString(EDITOR_TRANSFORMERS);
           if (markdown !== lastEmittedRef.current) {
-            lastEmittedRef.current = markdown
-            onChange(markdown)
+            lastEmittedRef.current = markdown;
+            onChange(markdown);
           }
-        })
+        });
       },
-    )
-  }, [editor, onChange])
+    );
+  }, [editor, onChange]);
 
-  return null
+  return null;
 }
 
 export type EditorXProps = {
-  value: string
-  onChange: (markdown: string) => void
-  initialMarkdown?: string
-}
+  value: string;
+  onChange: (markdown: string) => void;
+  initialMarkdown?: string;
+};
 
 export function EditorX({ value, onChange, initialMarkdown }: EditorXProps) {
-  const seedRef = useRef(initialMarkdown ?? value)
+  const seedRef = useRef(initialMarkdown ?? value);
 
   const app = useMemo(
     () =>
       defineExtension({
-        name: '@lms/editor-x',
-        namespace: 'lms-editor-x',
+        name: "@lms/editor-x",
+        namespace: "lms-editor-x",
         dependencies: [
           RichTextExtension,
           FormatStateExtension,
@@ -128,11 +128,11 @@ export function EditorX({ value, onChange, initialMarkdown }: EditorXProps) {
           CodeExtension,
         ],
         $initialEditorState: () => {
-          const seed = seedRef.current
+          const seed = seedRef.current;
           if (seed.trim()) {
-            $convertFromMarkdownString(seed, EDITOR_TRANSFORMERS)
+            $convertFromMarkdownString(seed, EDITOR_TRANSFORMERS);
           } else {
-            $getRoot().append($createParagraphNode())
+            $getRoot().append($createParagraphNode());
           }
         },
         register: (editor: LexicalEditor) =>
@@ -140,7 +140,7 @@ export function EditorX({ value, onChange, initialMarkdown }: EditorXProps) {
         theme: editorTheme,
       }),
     [],
-  )
+  );
 
   return (
     <LexicalExtensionComposer extension={app} contentEditable={null}>
@@ -176,5 +176,5 @@ export function EditorX({ value, onChange, initialMarkdown }: EditorXProps) {
         </div>
       </DirectionProvider>
     </LexicalExtensionComposer>
-  )
+  );
 }

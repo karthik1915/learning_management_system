@@ -1,9 +1,9 @@
-import { createFileRoute } from '@tanstack/react-router'
-import { SignupForm } from '#/components/auth/signup-form.tsx'
+import { createFileRoute } from "@tanstack/react-router";
+import { SignupForm } from "#/components/auth/signup-form.tsx";
 
-export const Route = createFileRoute('/auth/signup')({
+export const Route = createFileRoute("/auth/signup")({
   component: RouteComponent,
-})
+});
 
 function RouteComponent() {
   return (
@@ -12,5 +12,5 @@ function RouteComponent() {
         <SignupForm />
       </div>
     </div>
-  )
+  );
 }

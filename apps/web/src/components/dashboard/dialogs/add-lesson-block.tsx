@@ -1,13 +1,13 @@
-import { useState, type FormEvent } from 'react'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useState, type FormEvent } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type {
   CourseLessonBlockDetail,
   LessonBlockType,
   ResourceProvider,
-} from '@lms/types/courses'
-import { clientFetch } from '@/lib/api.client'
-import { courseKeys } from '#/queries/courses'
-import { Button } from '#/components/ui/button.tsx'
+} from "@lms/types/courses";
+import { clientFetch } from "@/lib/api.client";
+import { courseKeys } from "#/queries/courses";
+import { Button } from "#/components/ui/button.tsx";
 import {
   Dialog,
   DialogContent,
@@ -16,83 +16,83 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '#/components/ui/dialog.tsx'
-import { Checkbox } from '#/components/ui/checkbox.tsx'
-import { Field, FieldLabel } from '#/components/ui/field.tsx'
-import { Input } from '#/components/ui/input.tsx'
-import { Label } from '#/components/ui/label.tsx'
+} from "#/components/ui/dialog.tsx";
+import { Checkbox } from "#/components/ui/checkbox.tsx";
+import { Field, FieldLabel } from "#/components/ui/field.tsx";
+import { Input } from "#/components/ui/input.tsx";
+import { Label } from "#/components/ui/label.tsx";
 import {
   NativeSelect,
   NativeSelectOption,
-} from '#/components/ui/native-select.tsx'
-import { Textarea } from '#/components/ui/textarea.tsx'
-import { toast } from '#/components/ui/toast.tsx'
+} from "#/components/ui/native-select.tsx";
+import { Textarea } from "#/components/ui/textarea.tsx";
+import { toast } from "#/components/ui/toast.tsx";
 
 export type AddLessonBlockPayload = {
-  blockType: LessonBlockType
-  title?: string | null
-  bodyMarkdown?: string | null
-  resourceProvider?: ResourceProvider | null
-  resourceUrl?: string | null
-  refId?: string | null
-  isRequired?: boolean
-}
+  blockType: LessonBlockType;
+  title?: string | null;
+  bodyMarkdown?: string | null;
+  resourceProvider?: ResourceProvider | null;
+  resourceUrl?: string | null;
+  refId?: string | null;
+  isRequired?: boolean;
+};
 
 type AddLessonBlockResponse = {
-  id: string
-  block: CourseLessonBlockDetail
-}
+  id: string;
+  block: CourseLessonBlockDetail;
+};
 
 type AddBlockDialogProps = {
-  courseId: string
-  lessonId: string
-  onCreated?: (block: CourseLessonBlockDetail) => void
-}
+  courseId: string;
+  lessonId: string;
+  onCreated?: (block: CourseLessonBlockDetail) => void;
+};
 
 const BLOCK_TYPES: LessonBlockType[] = [
-  'TEXT',
-  'VIDEO',
-  'DOCUMENT',
-  'LINK',
-  'CODING',
-  'QUIZ',
-]
+  "TEXT",
+  "VIDEO",
+  "DOCUMENT",
+  "LINK",
+  "CODING",
+  "QUIZ",
+];
 
 export function AddBlockDialog({
   courseId,
   lessonId,
   onCreated,
 }: AddBlockDialogProps) {
-  const queryClient = useQueryClient()
-  const [open, setOpen] = useState(false)
+  const queryClient = useQueryClient();
+  const [open, setOpen] = useState(false);
 
-  const [blockType, setBlockType] = useState<LessonBlockType>('TEXT')
-  const [title, setTitle] = useState('')
-  const [bodyMarkdown, setBodyMarkdown] = useState('')
+  const [blockType, setBlockType] = useState<LessonBlockType>("TEXT");
+  const [title, setTitle] = useState("");
+  const [bodyMarkdown, setBodyMarkdown] = useState("");
   const [resourceProvider, setResourceProvider] = useState<
-    ResourceProvider | ''
-  >('YOUTUBE')
-  const [resourceUrl, setResourceUrl] = useState('')
-  const [refId, setRefId] = useState('')
-  const [isRequired, setIsRequired] = useState(true)
+    ResourceProvider | ""
+  >("YOUTUBE");
+  const [resourceUrl, setResourceUrl] = useState("");
+  const [refId, setRefId] = useState("");
+  const [isRequired, setIsRequired] = useState(true);
 
   const resetForm = () => {
-    setBlockType('TEXT')
-    setTitle('')
-    setBodyMarkdown('')
-    setResourceProvider('YOUTUBE')
-    setResourceUrl('')
-    setRefId('')
-    setIsRequired(true)
-  }
+    setBlockType("TEXT");
+    setTitle("");
+    setBodyMarkdown("");
+    setResourceProvider("YOUTUBE");
+    setResourceUrl("");
+    setRefId("");
+    setIsRequired(true);
+  };
 
   const addBlockMutation = useMutation({
-    mutationKey: [...courseKeys.lesson(courseId, lessonId), 'add-block'],
+    mutationKey: [...courseKeys.lesson(courseId, lessonId), "add-block"],
     mutationFn: (payload: AddLessonBlockPayload) =>
       clientFetch<AddLessonBlockResponse>(
         `/api/v1/courses/${courseId}/lessons/${lessonId}/blocks`,
         {
-          method: 'POST',
+          method: "POST",
           body: payload,
         },
       ),
@@ -104,95 +104,95 @@ export function AddBlockDialog({
         queryClient.invalidateQueries({
           queryKey: courseKeys.lessons(courseId),
         }),
-      ])
+      ]);
       toast.add({
-        title: 'Block added',
+        title: "Block added",
         description: `Added ${data.block.blockType.toLowerCase()} block to the lesson.`,
-        type: 'success',
-      })
-      onCreated?.(data.block)
-      resetForm()
-      setOpen(false)
+        type: "success",
+      });
+      onCreated?.(data.block);
+      resetForm();
+      setOpen(false);
     },
     onError: () => {
       toast.add({
-        title: 'Failed to add block',
+        title: "Failed to add block",
         description:
-          'Check the required fields for the selected type and retry.',
-        type: 'error',
-      })
+          "Check the required fields for the selected type and retry.",
+        type: "error",
+      });
     },
-  })
+  });
 
   const handleTypeChange = (nextType: LessonBlockType) => {
-    setBlockType(nextType)
-    if (nextType === 'VIDEO' && !resourceProvider) {
-      setResourceProvider('YOUTUBE')
-    } else if (nextType === 'DOCUMENT') {
-      setResourceProvider('UPLOAD')
-    } else if (nextType === 'LINK') {
-      setResourceProvider('EXTERNAL')
+    setBlockType(nextType);
+    if (nextType === "VIDEO" && !resourceProvider) {
+      setResourceProvider("YOUTUBE");
+    } else if (nextType === "DOCUMENT") {
+      setResourceProvider("UPLOAD");
+    } else if (nextType === "LINK") {
+      setResourceProvider("EXTERNAL");
     }
-  }
+  };
 
   const handleSubmit = async (e: any) => {
-    e.preventDefault()
+    e.preventDefault();
 
     const basePayload: AddLessonBlockPayload = {
       blockType,
       title: title.trim() || null,
       isRequired,
-    }
+    };
 
-    let payload: AddLessonBlockPayload
+    let payload: AddLessonBlockPayload;
 
     switch (blockType) {
-      case 'TEXT':
+      case "TEXT":
         payload = {
           ...basePayload,
           bodyMarkdown,
-        }
-        break
-      case 'VIDEO':
+        };
+        break;
+      case "VIDEO":
         payload = {
           ...basePayload,
-          resourceProvider: resourceProvider || 'YOUTUBE',
+          resourceProvider: resourceProvider || "YOUTUBE",
           resourceUrl: resourceUrl.trim(),
-        }
-        break
-      case 'DOCUMENT':
+        };
+        break;
+      case "DOCUMENT":
         payload = {
           ...basePayload,
-          resourceProvider: 'UPLOAD',
+          resourceProvider: "UPLOAD",
           resourceUrl: resourceUrl.trim(),
-        }
-        break
-      case 'LINK':
+        };
+        break;
+      case "LINK":
         payload = {
           ...basePayload,
-          resourceProvider: 'EXTERNAL',
+          resourceProvider: "EXTERNAL",
           resourceUrl: resourceUrl.trim(),
-        }
-        break
-      case 'CODING':
-      case 'QUIZ':
+        };
+        break;
+      case "CODING":
+      case "QUIZ":
         payload = {
           ...basePayload,
           refId: refId.trim(),
-        }
-        break
+        };
+        break;
     }
 
-    await addBlockMutation.mutateAsync(payload)
-  }
+    await addBlockMutation.mutateAsync(payload);
+  };
 
   return (
     <Dialog
       open={open}
       onOpenChange={(nextOpen) => {
-        setOpen(nextOpen)
+        setOpen(nextOpen);
         if (!nextOpen && !addBlockMutation.isPending) {
-          resetForm()
+          resetForm();
         }
       }}
     >
@@ -236,7 +236,7 @@ export function AddBlockDialog({
             </Field>
           </div>
 
-          {blockType === 'TEXT' && (
+          {blockType === "TEXT" && (
             <Field>
               <FieldLabel htmlFor="new-block-markdown">
                 Content (Markdown)
@@ -251,7 +251,7 @@ export function AddBlockDialog({
             </Field>
           )}
 
-          {blockType === 'VIDEO' && (
+          {blockType === "VIDEO" && (
             <div className="space-y-4">
               <Field>
                 <FieldLabel htmlFor="new-block-provider">Provider</FieldLabel>
@@ -287,10 +287,10 @@ export function AddBlockDialog({
             </div>
           )}
 
-          {(blockType === 'DOCUMENT' || blockType === 'LINK') && (
+          {(blockType === "DOCUMENT" || blockType === "LINK") && (
             <Field>
               <FieldLabel htmlFor="new-block-url">
-                {blockType === 'DOCUMENT' ? 'Document URL' : 'Destination URL'}
+                {blockType === "DOCUMENT" ? "Document URL" : "Destination URL"}
               </FieldLabel>
               <Input
                 id="new-block-url"
@@ -303,10 +303,10 @@ export function AddBlockDialog({
             </Field>
           )}
 
-          {(blockType === 'CODING' || blockType === 'QUIZ') && (
+          {(blockType === "CODING" || blockType === "QUIZ") && (
             <Field>
               <FieldLabel htmlFor="new-block-ref-id">
-                {blockType === 'CODING' ? 'Problem Reference ID' : 'Quiz ID'}
+                {blockType === "CODING" ? "Problem Reference ID" : "Quiz ID"}
               </FieldLabel>
               <Input
                 id="new-block-ref-id"
@@ -339,11 +339,11 @@ export function AddBlockDialog({
               Cancel
             </Button>
             <Button type="submit" disabled={addBlockMutation.isPending}>
-              {addBlockMutation.isPending ? 'Adding...' : 'Create Block'}
+              {addBlockMutation.isPending ? "Adding..." : "Create Block"}
             </Button>
           </DialogFooter>
         </form>
       </DialogContent>
     </Dialog>
-  )
+  );
 }

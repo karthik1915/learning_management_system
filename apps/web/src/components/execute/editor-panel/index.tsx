@@ -1,76 +1,79 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState } from "react";
 
-import { Button } from '@/components/ui/button'
-import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
-import { FALLBACK_LANGUAGES, type ExecLanguage } from '@/lib/execute/languages'
+import { Button } from "@/components/ui/button";
+import {
+  NativeSelect,
+  NativeSelectOption,
+} from "@/components/ui/native-select";
+import { FALLBACK_LANGUAGES, type ExecLanguage } from "@/lib/execute/languages";
 import {
   executeActions,
   useExecuteSelector,
   useExecuteStore,
-} from '#/context/execute.tsx'
+} from "#/context/execute.tsx";
 
-import { CodeEditor } from './code-editor'
-import { LanguageSelect } from './language-select'
+import { CodeEditor } from "./code-editor";
+import { LanguageSelect } from "./language-select";
 
 const FONT_SIZES = {
   small: 16,
   medium: 18,
   large: 22,
-} as const
+} as const;
 
-type FontSizeKey = keyof typeof FONT_SIZES
+type FontSizeKey = keyof typeof FONT_SIZES;
 
 function getDefaultCodeForLanguage(
   language: ExecLanguage,
   problemStarterCode?: string,
 ): string {
-  return problemStarterCode ?? language.starterCode ?? ''
+  return problemStarterCode ?? language.starterCode ?? "";
 }
 
 export function EditorPanel({
   languages = FALLBACK_LANGUAGES,
 }: {
-  languages?: readonly ExecLanguage[]
+  languages?: readonly ExecLanguage[];
 }) {
-  const store = useExecuteStore()
-  const problem = useExecuteSelector((s) => s.problem)
-  const isRunning = useExecuteSelector((s) => s.isRunning)
+  const store = useExecuteStore();
+  const problem = useExecuteSelector((s) => s.problem);
+  const isRunning = useExecuteSelector((s) => s.isRunning);
 
   const initialLang =
-    languages.find((l) => l.id === problem.language)?.id ?? languages[0].id
+    languages.find((l) => l.id === problem.language)?.id ?? languages[0].id;
 
-  const [languageId, setLanguageId] = useState(initialLang)
+  const [languageId, setLanguageId] = useState(initialLang);
   // One draft per language so switching never wipes the user's code
-  const [drafts, setDrafts] = useState<Record<string, string>>({})
-  const [fontSize, setFontSize] = useState<FontSizeKey>('medium')
+  const [drafts, setDrafts] = useState<Record<string, string>>({});
+  const [fontSize, setFontSize] = useState<FontSizeKey>("medium");
 
-  const language = languages.find((l) => l.id === languageId) ?? languages[0]
-  const defaultCode = getDefaultCodeForLanguage(language, problem.starterCode)
-  const activeCode = drafts[language.id] ?? defaultCode
+  const language = languages.find((l) => l.id === languageId) ?? languages[0];
+  const defaultCode = getDefaultCodeForLanguage(language, problem.starterCode);
+  const activeCode = drafts[language.id] ?? defaultCode;
 
   // Keep store.code aligned whenever active language or problem starter code changes
   useEffect(() => {
-    executeActions.setCode(store, activeCode)
-  }, [activeCode, store])
+    executeActions.setCode(store, activeCode);
+  }, [activeCode, store]);
 
   const handleCodeChange = (nextCode: string) => {
-    setDrafts((prev) => ({ ...prev, [language.id]: nextCode }))
-    executeActions.setCode(store, nextCode)
-  }
+    setDrafts((prev) => ({ ...prev, [language.id]: nextCode }));
+    executeActions.setCode(store, nextCode);
+  };
 
   const handleLanguageChange = (nextLangId: string) => {
     // Save current buffer before switching language
-    setDrafts((prev) => ({ ...prev, [language.id]: activeCode }))
-    setLanguageId(nextLangId)
-  }
+    setDrafts((prev) => ({ ...prev, [language.id]: activeCode }));
+    setLanguageId(nextLangId);
+  };
 
   const handleReset = () => {
     setDrafts((prev) => {
-      const { [language.id]: _removed, ...rest } = prev
-      return rest
-    })
-    executeActions.setCode(store, defaultCode)
-  }
+      const { [language.id]: _removed, ...rest } = prev;
+      return rest;
+    });
+    executeActions.setCode(store, defaultCode);
+  };
 
   return (
     <div className="flex h-full flex-col">
@@ -115,5 +118,5 @@ export function EditorPanel({
         />
       </div>
     </div>
-  )
+  );
 }

@@ -1,18 +1,18 @@
-import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
-import { useLexicalEditable } from '@lexical/react/useLexicalEditable'
+import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext";
+import { useLexicalEditable } from "@lexical/react/useLexicalEditable";
 
-import { insertCodeBlock } from '@/components/editor/code'
-import { IconPlaceholder } from '@/components/editor/icon-placeholder'
-import { Button } from '@/components/ui/button'
+import { insertCodeBlock } from "@/components/editor/code";
+import { IconPlaceholder } from "@/components/editor/icon-placeholder";
+import { Button } from "@/components/ui/button";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from '@/components/ui/tooltip'
+} from "@/components/ui/tooltip";
 
 export function InsertCodeBlockPlugin() {
-  const [editor] = useLexicalComposerContext()
-  const isEditable = useLexicalEditable()
+  const [editor] = useLexicalComposerContext();
+  const isEditable = useLexicalEditable();
 
   return (
     <Tooltip>
@@ -34,7 +34,7 @@ export function InsertCodeBlockPlugin() {
           </Button>
         }
       />
-      <TooltipContent>{'Insert Code Block'}</TooltipContent>
+      <TooltipContent>{"Insert Code Block"}</TooltipContent>
     </Tooltip>
-  )
+  );
 }

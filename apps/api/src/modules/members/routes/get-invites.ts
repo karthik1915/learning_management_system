@@ -14,12 +14,12 @@ export const listInvitesRoute = new Elysia({ name: "members.invite.list" })
   .get(
     "/invites",
     async ({ scope, tenantId, permissions, query }) => {
-      console.log(permissions)
+      console.log(permissions);
       if (!permissions.includes("members.manage")) {
         return status(403, { error: "FORBIDDEN" });
       }
 
-      return scope((tx)=> membersService(tx).invites.list(tenantId, query))
+      return scope((tx) => membersService(tx).invites.list(tenantId, query));
     },
     {
       detail: doc("People", "List tenant invitations", {

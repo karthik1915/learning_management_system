@@ -1,17 +1,17 @@
-import { createFileRoute, useRouteContext } from '@tanstack/react-router'
+import { createFileRoute, useRouteContext } from "@tanstack/react-router";
 
-export const Route = createFileRoute('/_authenticated/app/profile/')({
+export const Route = createFileRoute("/_authenticated/app/profile/")({
   component: RouteComponent,
-})
+});
 
 function PlaceholderBox({
   title,
   placeholder,
-  className = '',
+  className = "",
 }: {
-  title: string
-  placeholder: string
-  className?: string
+  title: string;
+  placeholder: string;
+  className?: string;
 }) {
   return (
     <div
@@ -20,11 +20,11 @@ function PlaceholderBox({
       <h2 className="text-base font-semibold">{title}</h2>
       <p className="mt-2 text-sm text-muted-foreground">{placeholder}</p>
     </div>
-  )
+  );
 }
 
 function RouteComponent() {
-  const { me } = Route.useRouteContext()
+  const { me } = Route.useRouteContext();
 
   return (
     <section className="@container min-h-full w-full bg-muted p-4 text-foreground dark:bg-background">
@@ -78,7 +78,7 @@ function RouteComponent() {
 
             <PlaceholderBox
               title="Skills & Access"
-              placeholder={`Skills/radar chart placeholder (/me/profile later) + current role (${me.roles.map((r: any) => r.name).join(', ')}) & permissions count (${me.permissions.length}).`}
+              placeholder={`Skills/radar chart placeholder (/me/profile later) + current role (${me.roles.map((r: any) => r.name).join(", ")}) & permissions count (${me.permissions.length}).`}
             />
           </div>
 
@@ -90,5 +90,5 @@ function RouteComponent() {
         </div>
       </div>
     </section>
-  )
+  );
 }

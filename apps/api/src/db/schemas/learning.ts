@@ -419,10 +419,7 @@ export const courseQuizTable = learningSchema.table(
     id: uuid("id").defaultRandom().primaryKey(),
     tenantId: uuid("tenant_id").notNull(),
 
-    quizType: text("quiz_type")
-      .$type<QuizType>()
-      .default("LESSON")
-      .notNull(),
+    quizType: text("quiz_type").$type<QuizType>().default("LESSON").notNull(),
 
     courseId: uuid("course_id"),
     lessonId: uuid("lesson_id"),
@@ -435,10 +432,7 @@ export const courseQuizTable = learningSchema.table(
 
     hint: text("hint"),
 
-    metadata: jsonb("metadata")
-      .$type<QuizMetadata>()
-      .default({})
-      .notNull(),
+    metadata: jsonb("metadata").$type<QuizMetadata>().default({}).notNull(),
 
     createdBy: uuid("created_by"),
 
@@ -460,13 +454,9 @@ export const courseQuizTable = learningSchema.table(
       table.courseId,
       table.lessonId,
     ),
-    index("idx_course_quiz_tenant_type").on(
-      table.tenantId,
-      table.quizType,
-    ),
+    index("idx_course_quiz_tenant_type").on(table.tenantId, table.quizType),
   ],
-)
-
+);
 
 export const courseQuizAttemptsTable = learningSchema.table(
   "t_course_quiz_attempts",
@@ -483,17 +473,15 @@ export const courseQuizAttemptsTable = learningSchema.table(
 
     membershipId: uuid("membership_id").notNull(),
 
-    selectedOption: text("selected_option")
-      .$type<QuizOptionKey>()
-      .notNull(),
+    selectedOption: text("selected_option").$type<QuizOptionKey>().notNull(),
 
     isCorrect: boolean("is_correct").notNull(),
 
     questionSnapshot: jsonb("question_snapshot")
       .$type<{
-        question: string
-        options: QuizOptionsMap
-        correctOption: QuizOptionKey
+        question: string;
+        options: QuizOptionsMap;
+        correctOption: QuizOptionKey;
       }>()
       .notNull(),
 
@@ -517,4 +505,4 @@ export const courseQuizAttemptsTable = learningSchema.table(
       table.submittedAt,
     ),
   ],
-)
+);

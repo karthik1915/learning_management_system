@@ -1,29 +1,29 @@
-import type { ReactNode } from 'react'
+import type { ReactNode } from "react";
 
-import { FORMAT_TEXT_COMMAND, type TextFormatType } from 'lexical'
+import { FORMAT_TEXT_COMMAND, type TextFormatType } from "lexical";
 
-import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
-import { useLexicalEditable } from '@lexical/react/useLexicalEditable'
+import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext";
+import { useLexicalEditable } from "@lexical/react/useLexicalEditable";
 
-import { useFormatStateValue } from '@/components/editor/format-state'
-import type { Locale } from '@/components/editor/locales'
-import { IconPlaceholder } from '@/components/editor/icon-placeholder'
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
+import { useFormatStateValue } from "@/components/editor/format-state";
+import type { Locale } from "@/components/editor/locales";
+import { IconPlaceholder } from "@/components/editor/icon-placeholder";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from '@/components/ui/tooltip'
+} from "@/components/ui/tooltip";
 
 const FORMAT_GROUPS: {
-  format: TextFormatType
-  labelKey: keyof Locale
-  icon: ReactNode
+  format: TextFormatType;
+  labelKey: keyof Locale;
+  icon: ReactNode;
 }[][] = [
   [
     {
-      format: 'bold',
-      labelKey: 'bold',
+      format: "bold",
+      labelKey: "bold",
       icon: (
         <IconPlaceholder
           lucide="Bold"
@@ -35,8 +35,8 @@ const FORMAT_GROUPS: {
       ),
     },
     {
-      format: 'italic',
-      labelKey: 'italic',
+      format: "italic",
+      labelKey: "italic",
       icon: (
         <IconPlaceholder
           lucide="Italic"
@@ -48,8 +48,8 @@ const FORMAT_GROUPS: {
       ),
     },
     {
-      format: 'underline',
-      labelKey: 'underline',
+      format: "underline",
+      labelKey: "underline",
       icon: (
         <IconPlaceholder
           lucide="Underline"
@@ -61,8 +61,8 @@ const FORMAT_GROUPS: {
       ),
     },
     {
-      format: 'strikethrough',
-      labelKey: 'strikethrough',
+      format: "strikethrough",
+      labelKey: "strikethrough",
       icon: (
         <IconPlaceholder
           lucide="Strikethrough"
@@ -76,8 +76,8 @@ const FORMAT_GROUPS: {
   ],
   [
     {
-      format: 'highlight',
-      labelKey: 'highlight',
+      format: "highlight",
+      labelKey: "highlight",
       icon: (
         <IconPlaceholder
           lucide="Highlighter"
@@ -89,8 +89,8 @@ const FORMAT_GROUPS: {
       ),
     },
     {
-      format: 'code',
-      labelKey: 'inlineCode',
+      format: "code",
+      labelKey: "inlineCode",
       icon: (
         <IconPlaceholder
           lucide="Code"
@@ -104,8 +104,8 @@ const FORMAT_GROUPS: {
   ],
   [
     {
-      format: 'subscript',
-      labelKey: 'subscript',
+      format: "subscript",
+      labelKey: "subscript",
       icon: (
         <IconPlaceholder
           lucide="Subscript"
@@ -117,8 +117,8 @@ const FORMAT_GROUPS: {
       ),
     },
     {
-      format: 'superscript',
-      labelKey: 'superscript',
+      format: "superscript",
+      labelKey: "superscript",
       icon: (
         <IconPlaceholder
           lucide="Superscript"
@@ -132,8 +132,8 @@ const FORMAT_GROUPS: {
   ],
   [
     {
-      format: 'uppercase',
-      labelKey: 'uppercase',
+      format: "uppercase",
+      labelKey: "uppercase",
       icon: (
         <IconPlaceholder
           lucide="CaseUpper"
@@ -145,8 +145,8 @@ const FORMAT_GROUPS: {
       ),
     },
     {
-      format: 'lowercase',
-      labelKey: 'lowercase',
+      format: "lowercase",
+      labelKey: "lowercase",
       icon: (
         <IconPlaceholder
           lucide="CaseLower"
@@ -158,8 +158,8 @@ const FORMAT_GROUPS: {
       ),
     },
     {
-      format: 'capitalize',
-      labelKey: 'titleCase',
+      format: "capitalize",
+      labelKey: "titleCase",
       icon: (
         <IconPlaceholder
           lucide="CaseSensitive"
@@ -171,16 +171,16 @@ const FORMAT_GROUPS: {
       ),
     },
   ],
-]
+];
 
 function FormatToggleGroup({
   items,
 }: {
-  items: (typeof FORMAT_GROUPS)[number]
+  items: (typeof FORMAT_GROUPS)[number];
 }) {
-  const [editor] = useLexicalComposerContext()
-  const formats = useFormatStateValue('formats')
-  const isEditable = useLexicalEditable()
+  const [editor] = useLexicalComposerContext();
+  const formats = useFormatStateValue("formats");
+  const isEditable = useLexicalEditable();
 
   return (
     <ToggleGroup
@@ -191,10 +191,10 @@ function FormatToggleGroup({
       disabled={!isEditable}
       value={formats}
       onValueChange={(value) => {
-        const next = new Set(value as TextFormatType[])
+        const next = new Set(value as TextFormatType[]);
         for (const { format } of items) {
           if (next.has(format) !== formats.includes(format)) {
-            editor.dispatchCommand(FORMAT_TEXT_COMMAND, format)
+            editor.dispatchCommand(FORMAT_TEXT_COMMAND, format);
           }
         }
       }}
@@ -212,20 +212,21 @@ function FormatToggleGroup({
         </Tooltip>
       ))}
     </ToggleGroup>
-  )
+  );
 }
 
 export function TextFormatToolbarPlugin({
-  formats = 'all',
+  formats = "all",
 }: {
-  formats?: 'basic' | 'all'
+  formats?: "basic" | "all";
 }) {
-  const groups = formats === 'basic' ? FORMAT_GROUPS.slice(0, 1) : FORMAT_GROUPS
+  const groups =
+    formats === "basic" ? FORMAT_GROUPS.slice(0, 1) : FORMAT_GROUPS;
   return (
     <>
       {groups.map((items, groupIndex) => (
         <FormatToggleGroup key={groupIndex} items={items} />
       ))}
     </>
-  )
+  );
 }

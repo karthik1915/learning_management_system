@@ -15,12 +15,12 @@ import { executeRouter } from "./modules/execute/routes";
 import { documentRouter } from "./modules/documents/routes";
 import { analyticsRouter } from "./modules/analytics/routes";
 import { tenantRouter } from "@/modules/tenant/tenant.router";
-import { quizRouter } from "@/modules/quiz/routes"
+import { quizRouter } from "@/modules/quiz/routes";
 
 import { membersRouter } from "@/modules/members/members.router";
 import { membersRouter as membersRouteNew } from "@/modules/members/routes";
 
-import { publicRouter } from "@/modules/public/routes"
+import { publicRouter } from "@/modules/public/routes";
 
 import { logger } from "@/observability/logger";
 import { observability } from "@/plugins/observability";
@@ -48,10 +48,10 @@ export const app = new Elysia()
       allowedHeaders: ["Content-Type", "Authorization"],
       methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     }),
-)
+  )
   // Open Api : /docs , /docs/json
   .use(openapiPlugin())
-   // Better Auth: /api/auth/*
+  // Better Auth: /api/auth/*
   .mount(auth.handler)
   .get("/health", () => ({ ok: true }), {
     detail: { tags: [TAGS[5].name], summary: "Liveness probe" },

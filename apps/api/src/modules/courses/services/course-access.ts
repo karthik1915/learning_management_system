@@ -30,7 +30,7 @@ export class CourseAccessService {
     ]);
 
     const manager = isAdmin(viewer) || !!teaching;
-    const student = !!enrollment
+    const student = !!enrollment;
     if (!manager && !student) return null;
 
     return {

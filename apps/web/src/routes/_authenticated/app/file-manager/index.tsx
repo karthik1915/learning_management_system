@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { createFileRoute, Link } from '@tanstack/react-router'
+import { useState } from "react";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   Award,
   Clock,
@@ -18,11 +18,11 @@ import {
   Search,
   ShieldCheck,
   Upload,
-} from 'lucide-react'
+} from "lucide-react";
 
-import { Badge } from '#/components/ui/badge.tsx'
-import { Button, buttonVariants } from '#/components/ui/button.tsx'
-import { Input } from '#/components/ui/input.tsx'
+import { Badge } from "#/components/ui/badge.tsx";
+import { Button, buttonVariants } from "#/components/ui/button.tsx";
+import { Input } from "#/components/ui/input.tsx";
 import {
   Table,
   TableBody,
@@ -30,148 +30,148 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '#/components/ui/table.tsx'
-import { Tabs, TabsList, TabsTrigger } from '#/components/ui/tabs.tsx'
-import { useRightSheet } from '#/context/right-sheet'
-import { cn } from '#/lib/utils'
+} from "#/components/ui/table.tsx";
+import { Tabs, TabsList, TabsTrigger } from "#/components/ui/tabs.tsx";
+import { useRightSheet } from "#/context/right-sheet";
+import { cn } from "#/lib/utils";
 
-export const Route = createFileRoute('/_authenticated/app/file-manager/')({
+export const Route = createFileRoute("/_authenticated/app/file-manager/")({
   component: RouteComponent,
-})
+});
 
 type FileCategory =
-  'ALL' | 'CERTIFICATES' | 'COURSES' | 'SUBMISSIONS' | 'BRANDING'
-type ViewMode = 'table' | 'grid'
+  "ALL" | "CERTIFICATES" | "COURSES" | "SUBMISSIONS" | "BRANDING";
+type ViewMode = "table" | "grid";
 
 interface BucketFileItem {
-  id: string
-  name: string
-  key: string
-  category: Exclude<FileCategory, 'ALL'>
-  mimeType: string
-  sizeLabel: string
-  sizeGb: number
-  uploadedAt: string
-  uploadedBy: string
+  id: string;
+  name: string;
+  key: string;
+  category: Exclude<FileCategory, "ALL">;
+  mimeType: string;
+  sizeLabel: string;
+  sizeGb: number;
+  uploadedAt: string;
+  uploadedBy: string;
 }
 
 const PLAN_QUOTA = {
-  planName: 'Pro Academy Plan',
+  planName: "Pro Academy Plan",
   usedGb: 68.4,
   allottedGb: 100,
-  retentionNote: 'Temp imports auto-prune after 30 days',
-  accessPolicy: 'Tenant-isolated private bucket',
-}
+  retentionNote: "Temp imports auto-prune after 30 days",
+  accessPolicy: "Tenant-isolated private bucket",
+};
 
 const MOCK_BUCKET_FILES: BucketFileItem[] = [
   {
-    id: 'f-1',
-    name: 'CERT-2026-8841.pdf',
-    key: 'tenants/acme/certificates/aarav.sharma@example.edu/CERT-2026-8841.pdf',
-    category: 'CERTIFICATES',
-    mimeType: 'application/pdf',
-    sizeLabel: '248 KB',
+    id: "f-1",
+    name: "CERT-2026-8841.pdf",
+    key: "tenants/acme/certificates/aarav.sharma@example.edu/CERT-2026-8841.pdf",
+    category: "CERTIFICATES",
+    mimeType: "application/pdf",
+    sizeLabel: "248 KB",
     sizeGb: 0.00025,
-    uploadedAt: 'Dec 12, 2026',
-    uploadedBy: 'System • Cert Engine',
+    uploadedAt: "Dec 12, 2026",
+    uploadedBy: "System • Cert Engine",
   },
   {
-    id: 'f-2',
-    name: 'typescript-systems-cover.png',
-    key: 'tenants/acme/courses/ts-systems/thumbnail.png',
-    category: 'COURSES',
-    mimeType: 'image/png',
-    sizeLabel: '1.4 MB',
+    id: "f-2",
+    name: "typescript-systems-cover.png",
+    key: "tenants/acme/courses/ts-systems/thumbnail.png",
+    category: "COURSES",
+    mimeType: "image/png",
+    sizeLabel: "1.4 MB",
     sizeGb: 0.0014,
-    uploadedAt: 'Dec 11, 2026',
-    uploadedBy: 'admin@acme.edu',
+    uploadedAt: "Dec 11, 2026",
+    uploadedBy: "admin@acme.edu",
   },
   {
-    id: 'f-3',
-    name: 'postgres-pooling-notes.pdf',
-    key: 'tenants/acme/courses/pg-internals/lesson-03-pooling.pdf',
-    category: 'COURSES',
-    mimeType: 'application/pdf',
-    sizeLabel: '3.2 MB',
+    id: "f-3",
+    name: "postgres-pooling-notes.pdf",
+    key: "tenants/acme/courses/pg-internals/lesson-03-pooling.pdf",
+    category: "COURSES",
+    mimeType: "application/pdf",
+    sizeLabel: "3.2 MB",
     sizeGb: 0.0032,
-    uploadedAt: 'Dec 10, 2026',
-    uploadedBy: 'instructor@acme.edu',
+    uploadedAt: "Dec 10, 2026",
+    uploadedBy: "instructor@acme.edu",
   },
   {
-    id: 'f-4',
-    name: 'aarav-capstone-submission.zip',
-    key: 'tenants/acme/submissions/ts-systems/week-4/aarav-capstone.zip',
-    category: 'SUBMISSIONS',
-    mimeType: 'application/zip',
-    sizeLabel: '8.6 MB',
+    id: "f-4",
+    name: "aarav-capstone-submission.zip",
+    key: "tenants/acme/submissions/ts-systems/week-4/aarav-capstone.zip",
+    category: "SUBMISSIONS",
+    mimeType: "application/zip",
+    sizeLabel: "8.6 MB",
     sizeGb: 0.0086,
-    uploadedAt: 'Dec 09, 2026',
-    uploadedBy: 'aarav.sharma@example.edu',
+    uploadedAt: "Dec 09, 2026",
+    uploadedBy: "aarav.sharma@example.edu",
   },
   {
-    id: 'f-5',
-    name: 'sample_students_import.xlsx',
-    key: 'tenants/acme/imports/sample_students_import.xlsx',
-    category: 'BRANDING',
+    id: "f-5",
+    name: "sample_students_import.xlsx",
+    key: "tenants/acme/imports/sample_students_import.xlsx",
+    category: "BRANDING",
     mimeType:
-      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-    sizeLabel: '64 KB',
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    sizeLabel: "64 KB",
     sizeGb: 0.00006,
-    uploadedAt: 'Dec 07, 2026',
-    uploadedBy: 'admin@acme.edu',
+    uploadedAt: "Dec 07, 2026",
+    uploadedBy: "admin@acme.edu",
   },
   {
-    id: 'f-6',
-    name: 'starter-judge0-testcases.py',
-    key: 'tenants/acme/courses/dsa-lab/testcases.py',
-    category: 'COURSES',
-    mimeType: 'text/x-python',
-    sizeLabel: '18 KB',
+    id: "f-6",
+    name: "starter-judge0-testcases.py",
+    key: "tenants/acme/courses/dsa-lab/testcases.py",
+    category: "COURSES",
+    mimeType: "text/x-python",
+    sizeLabel: "18 KB",
     sizeGb: 0.00002,
-    uploadedAt: 'Dec 05, 2026',
-    uploadedBy: 'instructor@acme.edu',
+    uploadedAt: "Dec 05, 2026",
+    uploadedBy: "instructor@acme.edu",
   },
-]
+];
 
 const CATEGORIES: { key: FileCategory; label: string }[] = [
-  { key: 'ALL', label: 'All Files' },
-  { key: 'CERTIFICATES', label: 'Certificates' },
-  { key: 'COURSES', label: 'Course Media' },
-  { key: 'SUBMISSIONS', label: 'Submissions' },
-  { key: 'BRANDING', label: 'Assets & Sheets' },
-]
+  { key: "ALL", label: "All Files" },
+  { key: "CERTIFICATES", label: "Certificates" },
+  { key: "COURSES", label: "Course Media" },
+  { key: "SUBMISSIONS", label: "Submissions" },
+  { key: "BRANDING", label: "Assets & Sheets" },
+];
 
 function renderFileIcon(file: BucketFileItem) {
-  if (file.mimeType.startsWith('image/')) {
-    return <FileImage className="size-4 text-sky-500" />
+  if (file.mimeType.startsWith("image/")) {
+    return <FileImage className="size-4 text-sky-500" />;
   }
-  if (file.mimeType === 'application/pdf') {
-    return <FileText className="size-4 text-rose-500" />
+  if (file.mimeType === "application/pdf") {
+    return <FileText className="size-4 text-rose-500" />;
   }
   if (
-    file.mimeType.includes('spreadsheet') ||
-    file.name.endsWith('.xlsx') ||
-    file.name.endsWith('.csv')
+    file.mimeType.includes("spreadsheet") ||
+    file.name.endsWith(".xlsx") ||
+    file.name.endsWith(".csv")
   ) {
     return (
       <FileSpreadsheet className="size-4 text-emerald-600 dark:text-emerald-400" />
-    )
+    );
   }
-  if (file.mimeType.includes('zip') || file.mimeType.includes('archive')) {
-    return <FileArchive className="size-4 text-amber-500" />
+  if (file.mimeType.includes("zip") || file.mimeType.includes("archive")) {
+    return <FileArchive className="size-4 text-amber-500" />;
   }
   if (
-    file.name.endsWith('.py') ||
-    file.name.endsWith('.ts') ||
-    file.name.endsWith('.json')
+    file.name.endsWith(".py") ||
+    file.name.endsWith(".ts") ||
+    file.name.endsWith(".json")
   ) {
-    return <FileCode2 className="size-4 text-violet-500" />
+    return <FileCode2 className="size-4 text-violet-500" />;
   }
-  return <FileText className="size-4 text-muted-foreground" />
+  return <FileText className="size-4 text-muted-foreground" />;
 }
 
 function FileDetailsSheet({ file }: { file: BucketFileItem }) {
-  const { closeRightSheet } = useRightSheet()
+  const { closeRightSheet } = useRightSheet();
 
   return (
     <div className="flex h-full flex-col gap-4 p-4">
@@ -220,11 +220,11 @@ function FileDetailsSheet({ file }: { file: BucketFileItem }) {
         </Button>
       </div>
     </div>
-  )
+  );
 }
 
 function UploadFileSheet({ activeCategory }: { activeCategory: FileCategory }) {
-  const { closeRightSheet } = useRightSheet()
+  const { closeRightSheet } = useRightSheet();
 
   return (
     <div className="flex h-full flex-col gap-4 p-4">
@@ -232,10 +232,10 @@ function UploadFileSheet({ activeCategory }: { activeCategory: FileCategory }) {
         <Upload className="mx-auto size-6 text-muted-foreground" />
         <p className="font-medium">Bucket Upload Placeholder</p>
         <p className="text-muted-foreground">
-          Target prefix:{' '}
+          Target prefix:{" "}
           <span className="font-mono">
-            {activeCategory === 'ALL'
-              ? 'tenants/{tenantId}/uploads/'
+            {activeCategory === "ALL"
+              ? "tenants/{tenantId}/uploads/"
               : `tenants/{tenantId}/${activeCategory.toLowerCase()}/`}
           </span>
         </p>
@@ -254,52 +254,52 @@ function UploadFileSheet({ activeCategory }: { activeCategory: FileCategory }) {
         </Button>
       </div>
     </div>
-  )
+  );
 }
 
 function RouteComponent() {
-  const { openRightSheet } = useRightSheet()
-  const [search, setSearch] = useState('')
-  const [category, setCategory] = useState<FileCategory>('ALL')
-  const [viewMode, setViewMode] = useState<ViewMode>('table')
+  const { openRightSheet } = useRightSheet();
+  const [search, setSearch] = useState("");
+  const [category, setCategory] = useState<FileCategory>("ALL");
+  const [viewMode, setViewMode] = useState<ViewMode>("table");
 
   const usagePercent = Math.min(
     100,
     Math.round((PLAN_QUOTA.usedGb / PLAN_QUOTA.allottedGb) * 100),
-  )
+  );
   const remainingGb = Math.max(
     0,
     Number((PLAN_QUOTA.allottedGb - PLAN_QUOTA.usedGb).toFixed(1)),
-  )
+  );
 
   const filteredFiles = MOCK_BUCKET_FILES.filter((file) => {
-    const matchesCategory = category === 'ALL' || file.category === category
-    const q = search.trim().toLowerCase()
+    const matchesCategory = category === "ALL" || file.category === category;
+    const q = search.trim().toLowerCase();
     const matchesSearch =
       !q ||
       file.name.toLowerCase().includes(q) ||
       file.key.toLowerCase().includes(q) ||
-      file.uploadedBy.toLowerCase().includes(q)
-    return matchesCategory && matchesSearch
-  })
+      file.uploadedBy.toLowerCase().includes(q);
+    return matchesCategory && matchesSearch;
+  });
 
   const handleInspect = (file: BucketFileItem) => {
     openRightSheet({
-      title: 'File Details',
-      description: 'Inspect bucket object metadata and storage path.',
-      size: 'md',
+      title: "File Details",
+      description: "Inspect bucket object metadata and storage path.",
+      size: "md",
       body: <FileDetailsSheet file={file} />,
-    })
-  }
+    });
+  };
 
   const handleUploadStub = () => {
     openRightSheet({
-      title: 'Upload Files to Bucket',
-      description: 'Select or upload workspace files into your object store.',
-      size: 'md',
+      title: "Upload Files to Bucket",
+      description: "Select or upload workspace files into your object store.",
+      size: "md",
       body: <UploadFileSheet activeCategory={category} />,
-    })
-  }
+    });
+  };
 
   return (
     <div className="mx-auto flex w-full max-w-7xl flex-col gap-4 p-4">
@@ -321,7 +321,7 @@ function RouteComponent() {
         <div className="flex flex-wrap items-center gap-2">
           <Link
             to="/app/file-manager/certificates"
-            className={cn(buttonVariants({ variant: 'outline' }))}
+            className={cn(buttonVariants({ variant: "outline" }))}
           >
             <Award className="mr-1.5 size-4" />
             Certificates
@@ -347,10 +347,10 @@ function RouteComponent() {
                 <h2 className="font-semibold">Allotted Plan Bucket Space</h2>
               </div>
               <p className="text-muted-foreground">
-                Included with{' '}
+                Included with{" "}
                 <span className="font-medium text-foreground">
                   {PLAN_QUOTA.planName}
-                </span>{' '}
+                </span>{" "}
                 • <span className="font-mono">{remainingGb} GB</span> remaining
               </p>
             </div>
@@ -358,7 +358,7 @@ function RouteComponent() {
             <div className="font-mono font-semibold sm:text-right">
               <span>{PLAN_QUOTA.usedGb} GB</span>
               <span className="text-muted-foreground">
-                {' '}
+                {" "}
                 / {PLAN_QUOTA.allottedGb} GB ({usagePercent}%)
               </span>
             </div>
@@ -376,12 +376,12 @@ function RouteComponent() {
             >
               <div
                 className={cn(
-                  'h-full rounded-full transition-all duration-300',
+                  "h-full rounded-full transition-all duration-300",
                   usagePercent >= 90
-                    ? 'bg-destructive'
+                    ? "bg-destructive"
                     : usagePercent >= 75
-                      ? 'bg-amber-500'
-                      : 'bg-primary',
+                      ? "bg-amber-500"
+                      : "bg-primary",
                 )}
                 style={{ width: `${usagePercent}%` }}
               />
@@ -453,8 +453,8 @@ function RouteComponent() {
             <h2 className="font-semibold">Academy Files</h2>
           </div>
           <span className="font-mono text-muted-foreground">
-            {filteredFiles.length}{' '}
-            {filteredFiles.length === 1 ? 'item' : 'items'}
+            {filteredFiles.length}{" "}
+            {filteredFiles.length === 1 ? "item" : "items"}
           </span>
         </div>
 
@@ -487,18 +487,18 @@ function RouteComponent() {
               <div className="inline-flex rounded-lg border border-border p-1">
                 <Button
                   type="button"
-                  variant={viewMode === 'table' ? 'secondary' : 'ghost'}
+                  variant={viewMode === "table" ? "secondary" : "ghost"}
                   size="icon"
-                  onClick={() => setViewMode('table')}
+                  onClick={() => setViewMode("table")}
                   aria-label="Table view"
                 >
                   <List className="size-4" />
                 </Button>
                 <Button
                   type="button"
-                  variant={viewMode === 'grid' ? 'secondary' : 'ghost'}
+                  variant={viewMode === "grid" ? "secondary" : "ghost"}
                   size="icon"
-                  onClick={() => setViewMode('grid')}
+                  onClick={() => setViewMode("grid")}
                   aria-label="Grid view"
                 >
                   <LayoutGrid className="size-4" />
@@ -512,7 +512,7 @@ function RouteComponent() {
             <div className="grid h-44 place-items-center rounded-lg border border-dashed border-border p-4 text-center text-muted-foreground">
               No files match the current filter or search query.
             </div>
-          ) : viewMode === 'table' ? (
+          ) : viewMode === "table" ? (
             <div className="overflow-x-auto rounded-lg border border-border">
               <Table>
                 <TableHeader>
@@ -614,5 +614,5 @@ function RouteComponent() {
         </Tabs>
       </section>
     </div>
-  )
+  );
 }

@@ -1,18 +1,18 @@
-import { useQuery } from '@tanstack/react-query'
+import { useQuery } from "@tanstack/react-query";
 
-import { Badge } from '#/components/ui/badge'
-import { Button } from '#/components/ui/button'
+import { Badge } from "#/components/ui/badge";
+import { Button } from "#/components/ui/button";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from '#/components/ui/card'
-import { Input } from '#/components/ui/input'
-import { Label } from '#/components/ui/label'
-import { Switch } from '#/components/ui/switch'
-import { tenantQueries } from '#/queries/tenant.ts'
+} from "#/components/ui/card";
+import { Input } from "#/components/ui/input";
+import { Label } from "#/components/ui/label";
+import { Switch } from "#/components/ui/switch";
+import { tenantQueries } from "#/queries/tenant.ts";
 
 export function PreferencesTab() {
   const {
@@ -20,10 +20,10 @@ export function PreferencesTab() {
     isPending,
     isError,
     refetch,
-  } = useQuery(tenantQueries.settings())
+  } = useQuery(tenantQueries.settings());
 
   if (isPending) {
-    return <div className="h-56 animate-pulse rounded-xl border bg-card" />
+    return <div className="h-56 animate-pulse rounded-xl border bg-card" />;
   }
 
   if (isError) {
@@ -38,23 +38,23 @@ export function PreferencesTab() {
           </Button>
         </CardContent>
       </Card>
-    )
+    );
   }
 
   const emailEnabled = Boolean(
     settings.find(
-      (s) => s.namespace === 'notifications' && s.key === 'email_enabled',
+      (s) => s.namespace === "notifications" && s.key === "email_enabled",
     )?.value,
-  )
+  );
   const defaultLang = String(
     settings.find(
-      (s) => s.namespace === 'learning' && s.key === 'default_language',
-    )?.value ?? 'en',
-  )
+      (s) => s.namespace === "learning" && s.key === "default_language",
+    )?.value ?? "en",
+  );
   const allowedLangs =
     (settings.find(
-      (s) => s.namespace === 'coding' && s.key === 'allowed_languages',
-    )?.value as string[] | undefined) ?? []
+      (s) => s.namespace === "coding" && s.key === "allowed_languages",
+    )?.value as string[] | undefined) ?? [];
 
   return (
     <Card>
@@ -98,5 +98,5 @@ export function PreferencesTab() {
         </div>
       </CardContent>
     </Card>
-  )
+  );
 }

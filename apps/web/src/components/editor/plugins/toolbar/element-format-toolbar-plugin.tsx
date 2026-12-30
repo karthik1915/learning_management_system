@@ -1,30 +1,30 @@
-import type { ReactNode } from 'react'
+import type { ReactNode } from "react";
 
-import { type ElementFormatType, FORMAT_ELEMENT_COMMAND } from 'lexical'
+import { type ElementFormatType, FORMAT_ELEMENT_COMMAND } from "lexical";
 
-import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
-import { useLexicalEditable } from '@lexical/react/useLexicalEditable'
+import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext";
+import { useLexicalEditable } from "@lexical/react/useLexicalEditable";
 
-import { useFormatStateValue } from '@/components/editor/format-state'
-import type { Locale } from '@/components/editor/locales'
-import { IconPlaceholder } from '@/components/editor/icon-placeholder'
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
+import { useFormatStateValue } from "@/components/editor/format-state";
+import type { Locale } from "@/components/editor/locales";
+import { IconPlaceholder } from "@/components/editor/icon-placeholder";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from '@/components/ui/tooltip'
+} from "@/components/ui/tooltip";
 
 type AlignItem = {
-  value: Exclude<ElementFormatType, ''>
-  labelKey: keyof Locale
-  icon: ReactNode
-}
+  value: Exclude<ElementFormatType, "">;
+  labelKey: keyof Locale;
+  icon: ReactNode;
+};
 
 function AlignToggleGroup({ items }: { items: AlignItem[] }) {
-  const [editor] = useLexicalComposerContext()
-  const elementFormat = useFormatStateValue('elementFormat')
-  const isEditable = useLexicalEditable()
+  const [editor] = useLexicalComposerContext();
+  const elementFormat = useFormatStateValue("elementFormat");
+  const isEditable = useLexicalEditable();
   return (
     <ToggleGroup
       variant="outline"
@@ -33,9 +33,9 @@ function AlignToggleGroup({ items }: { items: AlignItem[] }) {
       disabled={!isEditable}
       value={[elementFormat]}
       onValueChange={(value) => {
-        const next = value[0] as Exclude<ElementFormatType, ''> | undefined
+        const next = value[0] as Exclude<ElementFormatType, ""> | undefined;
         if (next) {
-          editor.dispatchCommand(FORMAT_ELEMENT_COMMAND, next)
+          editor.dispatchCommand(FORMAT_ELEMENT_COMMAND, next);
         }
       }}
     >
@@ -52,18 +52,18 @@ function AlignToggleGroup({ items }: { items: AlignItem[] }) {
         </Tooltip>
       ))}
     </ToggleGroup>
-  )
+  );
 }
 
 export function ElementFormatToolbarPlugin({
-  formats = 'all',
+  formats = "all",
 }: {
-  formats?: 'basic' | 'all'
+  formats?: "basic" | "all";
 }) {
   const alignGroups: AlignItem[][] = [
     [
       {
-        value: 'left',
+        value: "left",
         icon: (
           <IconPlaceholder
             lucide="AlignLeft"
@@ -73,10 +73,10 @@ export function ElementFormatToolbarPlugin({
             remixicon="RiAlignLeft"
           />
         ),
-        labelKey: 'alignLeft',
+        labelKey: "alignLeft",
       },
       {
-        value: 'center',
+        value: "center",
         icon: (
           <IconPlaceholder
             lucide="AlignCenter"
@@ -86,10 +86,10 @@ export function ElementFormatToolbarPlugin({
             remixicon="RiAlignCenter"
           />
         ),
-        labelKey: 'alignCenter',
+        labelKey: "alignCenter",
       },
       {
-        value: 'right',
+        value: "right",
         icon: (
           <IconPlaceholder
             lucide="AlignRight"
@@ -99,10 +99,10 @@ export function ElementFormatToolbarPlugin({
             remixicon="RiAlignRight"
           />
         ),
-        labelKey: 'alignRight',
+        labelKey: "alignRight",
       },
       {
-        value: 'justify',
+        value: "justify",
         icon: (
           <IconPlaceholder
             lucide="AlignJustify"
@@ -112,12 +112,12 @@ export function ElementFormatToolbarPlugin({
             remixicon="RiAlignJustify"
           />
         ),
-        labelKey: 'alignJustify',
+        labelKey: "alignJustify",
       },
     ],
     [
       {
-        value: 'start',
+        value: "start",
         icon: (
           <IconPlaceholder
             lucide="PilcrowLeft"
@@ -127,10 +127,10 @@ export function ElementFormatToolbarPlugin({
             remixicon="RiParagraph"
           />
         ),
-        labelKey: 'alignStart',
+        labelKey: "alignStart",
       },
       {
-        value: 'end',
+        value: "end",
         icon: (
           <IconPlaceholder
             lucide="PilcrowRight"
@@ -140,12 +140,12 @@ export function ElementFormatToolbarPlugin({
             remixicon="RiParagraph"
           />
         ),
-        labelKey: 'alignEnd',
+        labelKey: "alignEnd",
       },
     ],
-  ]
+  ];
 
-  const groups = formats === 'basic' ? alignGroups.slice(0, 1) : alignGroups
+  const groups = formats === "basic" ? alignGroups.slice(0, 1) : alignGroups;
 
   return (
     <>
@@ -153,5 +153,5 @@ export function ElementFormatToolbarPlugin({
         <AlignToggleGroup key={groupIndex} items={items} />
       ))}
     </>
-  )
+  );
 }

@@ -1,25 +1,25 @@
-import { Link, useLocation, useRouteContext } from '@tanstack/react-router'
-import { Icon } from '@iconify-icon/react'
-import { Search } from './search'
-import { UserMenu } from './user-menu'
-import { NotificationsTrigger } from './notifications'
-import { GooeyNav } from '../blocks/gooey-nav'
+import { Link, useLocation, useRouteContext } from "@tanstack/react-router";
+import { Icon } from "@iconify-icon/react";
+import { Search } from "./search";
+import { UserMenu } from "./user-menu";
+import { NotificationsTrigger } from "./notifications";
+import { GooeyNav } from "../blocks/gooey-nav";
 
 const Topbar = () => {
-  const { me, meNav } = useRouteContext({ from: '/_authenticated/app' })
-  const { pathname } = useLocation()
+  const { me, meNav } = useRouteContext({ from: "/_authenticated/app" });
+  const { pathname } = useLocation();
 
-  const { name, email } = me.user
-  const role = me.roles[0]?.name ?? ''
-  const { name: tenantName } = me.tenant
+  const { name, email } = me.user;
+  const role = me.roles[0]?.name ?? "";
+  const { name: tenantName } = me.tenant;
 
-  const sections = meNav?.sections ?? []
+  const sections = meNav?.sections ?? [];
 
   const activeIndex = sections.findIndex((section: any) =>
     section.exact
       ? pathname === section.href
       : pathname === section.href || pathname.startsWith(`${section.href}/`),
-  )
+  );
 
   const navItems = sections.map((section: any) => ({
     label: section.name,
@@ -27,7 +27,7 @@ const Topbar = () => {
     icon: (
       <Icon icon={section.icon} width={20} height={20} className="shrink-0" />
     ),
-  }))
+  }));
 
   return (
     <header className="grid h-14 shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-4 border-b border-border px-4">
@@ -66,7 +66,7 @@ const Topbar = () => {
         />
       </div>
     </header>
-  )
-}
+  );
+};
 
-export default Topbar
+export default Topbar;

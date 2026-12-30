@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { createFileRoute } from '@tanstack/react-router'
+import { useState } from "react";
+import { createFileRoute } from "@tanstack/react-router";
 import {
   Award,
   CheckCircle2,
@@ -14,10 +14,10 @@ import {
   Settings2,
   Sparkles,
   UserCheck,
-} from 'lucide-react'
+} from "lucide-react";
 
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
   Table,
   TableBody,
@@ -25,145 +25,145 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '#/components/ui/table.tsx'
-import { StatusBadge } from '#/components/ui/status-badge.tsx'
-import { useRightSheet } from '#/context/right-sheet'
+} from "#/components/ui/table.tsx";
+import { StatusBadge } from "#/components/ui/status-badge.tsx";
+import { useRightSheet } from "#/context/right-sheet";
 
 export const Route = createFileRoute(
-  '/_authenticated/app/file-manager/certificates',
+  "/_authenticated/app/file-manager/certificates",
 )({
   component: RouteComponent,
-})
+});
 
-type DeliveryState = 'SENT' | 'NOT_SENT' | 'FAILED'
+type DeliveryState = "SENT" | "NOT_SENT" | "FAILED";
 
 interface StudentCertificateRecord {
-  id: string
-  studentName: string
-  studentEmail: string
-  courseTitle: string
-  templateName: string
-  bucketKey: string
-  status: 'ACTIVE' | 'PENDING' | 'REVOKED'
-  emailDelivery: DeliveryState
-  lastEmailedAt: string | null
-  issuedAt: string
+  id: string;
+  studentName: string;
+  studentEmail: string;
+  courseTitle: string;
+  templateName: string;
+  bucketKey: string;
+  status: "ACTIVE" | "PENDING" | "REVOKED";
+  emailDelivery: DeliveryState;
+  lastEmailedAt: string | null;
+  issuedAt: string;
 }
 
 const MOCK_KPI_STATS = [
   {
-    label: 'Student Certificates',
-    value: '1,284',
-    sublabel: 'Indexed in storage bucket',
+    label: "Student Certificates",
+    value: "1,284",
+    sublabel: "Indexed in storage bucket",
     icon: Award,
   },
   {
-    label: 'Emailed to Students',
-    value: '1,162',
-    sublabel: 'Delivered via mail',
+    label: "Emailed to Students",
+    value: "1,162",
+    sublabel: "Delivered via mail",
     icon: Mail,
   },
   {
-    label: 'Pending Mail Dispatch',
-    value: '98',
-    sublabel: 'Ready to trigger send',
+    label: "Pending Mail Dispatch",
+    value: "98",
+    sublabel: "Ready to trigger send",
     icon: Send,
   },
   {
-    label: 'Bucket Footprint',
-    value: '318 MB',
-    sublabel: 'Existing PDF credentials',
+    label: "Bucket Footprint",
+    value: "318 MB",
+    sublabel: "Existing PDF credentials",
     icon: FolderArchive,
   },
-] as const
+] as const;
 
 const MOCK_TEMPLATES = [
   {
-    id: 'tpl-1',
-    name: 'Standard Course Completion',
-    orientation: 'Landscape • A4',
+    id: "tpl-1",
+    name: "Standard Course Completion",
+    orientation: "Landscape • A4",
     variables: [
-      '{{studentName}}',
-      '{{studentEmail}}',
-      '{{courseTitle}}',
-      '{{credentialId}}',
+      "{{studentName}}",
+      "{{studentEmail}}",
+      "{{courseTitle}}",
+      "{{credentialId}}",
     ],
     isDefault: true,
-    updatedAt: 'Dec 10, 2026',
+    updatedAt: "Dec 10, 2026",
   },
   {
-    id: 'tpl-2',
-    name: 'Honors & Distinction',
-    orientation: 'Landscape • A4',
+    id: "tpl-2",
+    name: "Honors & Distinction",
+    orientation: "Landscape • A4",
     variables: [
-      '{{studentName}}',
-      '{{courseTitle}}',
-      '{{score}}',
-      '{{instructorName}}',
+      "{{studentName}}",
+      "{{courseTitle}}",
+      "{{score}}",
+      "{{instructorName}}",
     ],
     isDefault: false,
-    updatedAt: 'Dec 04, 2026',
+    updatedAt: "Dec 04, 2026",
   },
-] as const
+] as const;
 
 const MOCK_STUDENT_CERTIFICATES: StudentCertificateRecord[] = [
   {
-    id: 'CERT-2026-8841',
-    studentName: 'Aarav Sharma',
-    studentEmail: 'aarav.sharma@example.edu',
-    courseTitle: 'Full-Stack TypeScript & Systems',
-    templateName: 'Standard Course Completion',
-    bucketKey: 'certificates/aarav.sharma@example.edu/CERT-2026-8841.pdf',
-    status: 'ACTIVE',
-    emailDelivery: 'SENT',
-    lastEmailedAt: 'Dec 12, 2026 • 10:15 AM',
-    issuedAt: 'Dec 12, 2026',
+    id: "CERT-2026-8841",
+    studentName: "Aarav Sharma",
+    studentEmail: "aarav.sharma@example.edu",
+    courseTitle: "Full-Stack TypeScript & Systems",
+    templateName: "Standard Course Completion",
+    bucketKey: "certificates/aarav.sharma@example.edu/CERT-2026-8841.pdf",
+    status: "ACTIVE",
+    emailDelivery: "SENT",
+    lastEmailedAt: "Dec 12, 2026 • 10:15 AM",
+    issuedAt: "Dec 12, 2026",
   },
   {
-    id: 'CERT-2026-8840',
-    studentName: 'Priya Nair',
-    studentEmail: 'priya.nair@example.edu',
-    courseTitle: 'PostgreSQL Internals & Scaling',
-    templateName: 'Honors & Distinction',
-    bucketKey: 'certificates/priya.nair@example.edu/CERT-2026-8840.pdf',
-    status: 'ACTIVE',
-    emailDelivery: 'NOT_SENT',
+    id: "CERT-2026-8840",
+    studentName: "Priya Nair",
+    studentEmail: "priya.nair@example.edu",
+    courseTitle: "PostgreSQL Internals & Scaling",
+    templateName: "Honors & Distinction",
+    bucketKey: "certificates/priya.nair@example.edu/CERT-2026-8840.pdf",
+    status: "ACTIVE",
+    emailDelivery: "NOT_SENT",
     lastEmailedAt: null,
-    issuedAt: 'Dec 11, 2026',
+    issuedAt: "Dec 11, 2026",
   },
   {
-    id: 'CERT-2026-8839',
-    studentName: 'Rohan Verma',
-    studentEmail: 'rohan.verma@example.edu',
-    courseTitle: 'Algorithms & Data Structures',
-    templateName: 'Standard Course Completion',
-    bucketKey: 'certificates/rohan.verma@example.edu/CERT-2026-8839.pdf',
-    status: 'ACTIVE',
-    emailDelivery: 'FAILED',
-    lastEmailedAt: 'Dec 11, 2026 • 04:40 PM',
-    issuedAt: 'Dec 11, 2026',
+    id: "CERT-2026-8839",
+    studentName: "Rohan Verma",
+    studentEmail: "rohan.verma@example.edu",
+    courseTitle: "Algorithms & Data Structures",
+    templateName: "Standard Course Completion",
+    bucketKey: "certificates/rohan.verma@example.edu/CERT-2026-8839.pdf",
+    status: "ACTIVE",
+    emailDelivery: "FAILED",
+    lastEmailedAt: "Dec 11, 2026 • 04:40 PM",
+    issuedAt: "Dec 11, 2026",
   },
   {
-    id: 'CERT-2026-8838',
-    studentName: 'Ananya Iyer',
-    studentEmail: 'ananya.iyer@example.edu',
-    courseTitle: 'Distributed Systems Fundamentals',
-    templateName: 'Standard Course Completion',
-    bucketKey: 'certificates/ananya.iyer@example.edu/CERT-2026-8838.pdf',
-    status: 'REVOKED',
-    emailDelivery: 'SENT',
-    lastEmailedAt: 'Dec 09, 2026 • 02:05 PM',
-    issuedAt: 'Dec 09, 2026',
+    id: "CERT-2026-8838",
+    studentName: "Ananya Iyer",
+    studentEmail: "ananya.iyer@example.edu",
+    courseTitle: "Distributed Systems Fundamentals",
+    templateName: "Standard Course Completion",
+    bucketKey: "certificates/ananya.iyer@example.edu/CERT-2026-8838.pdf",
+    status: "REVOKED",
+    emailDelivery: "SENT",
+    lastEmailedAt: "Dec 09, 2026 • 02:05 PM",
+    issuedAt: "Dec 09, 2026",
   },
-]
+];
 
 function SendCertificateEmailSheet({
   cert,
 }: {
-  cert: StudentCertificateRecord
+  cert: StudentCertificateRecord;
 }) {
-  const { closeRightSheet } = useRightSheet()
-  const [customNote, setCustomNote] = useState('')
+  const { closeRightSheet } = useRightSheet();
+  const [customNote, setCustomNote] = useState("");
 
   return (
     <div className="flex h-full flex-col gap-5">
@@ -197,9 +197,9 @@ function SendCertificateEmailSheet({
           className="text-xs"
         />
         <p className="text-[11px] text-muted-foreground">
-          Last email status:{' '}
+          Last email status:{" "}
           <span className="font-mono">{cert.emailDelivery}</span>
-          {cert.lastEmailedAt ? ` (${cert.lastEmailedAt})` : ''}
+          {cert.lastEmailedAt ? ` (${cert.lastEmailedAt})` : ""}
         </p>
       </div>
 
@@ -211,7 +211,7 @@ function SendCertificateEmailSheet({
           type="button"
           onClick={() => {
             // TODO: Wire to mail dispatch API endpoint
-            closeRightSheet()
+            closeRightSheet();
           }}
         >
           <Send className="mr-1.5 size-3.5" />
@@ -219,26 +219,26 @@ function SendCertificateEmailSheet({
         </Button>
       </div>
     </div>
-  )
+  );
 }
 
 function GenerateCertificateSheet({
   defaultTemplateName,
 }: {
-  defaultTemplateName: string
+  defaultTemplateName: string;
 }) {
-  const { closeRightSheet } = useRightSheet()
-  const [studentEmail, setStudentEmail] = useState('')
-  const [courseTitle, setCourseTitle] = useState('')
-  const [sendImmediately, setSendImmediately] = useState(true)
+  const { closeRightSheet } = useRightSheet();
+  const [studentEmail, setStudentEmail] = useState("");
+  const [courseTitle, setCourseTitle] = useState("");
+  const [sendImmediately, setSendImmediately] = useState(true);
 
   return (
     <div className="flex h-full flex-col gap-5">
       <div className="rounded-lg border border-border bg-muted/30 p-3.5 text-xs text-muted-foreground">
-        Generates a PDF certificate using{' '}
+        Generates a PDF certificate using{" "}
         <span className="font-medium text-foreground">
           {defaultTemplateName}
-        </span>{' '}
+        </span>{" "}
         and stores it under the student&apos;s bucket path.
       </div>
 
@@ -280,7 +280,7 @@ function GenerateCertificateSheet({
           type="button"
           onClick={() => {
             // TODO: Wire to generate certificate API
-            closeRightSheet()
+            closeRightSheet();
           }}
         >
           <Sparkles className="mr-1.5 size-3.5" />
@@ -288,12 +288,12 @@ function GenerateCertificateSheet({
         </Button>
       </div>
     </div>
-  )
+  );
 }
 
 function ConfigureTemplateSheet({ templateName }: { templateName: string }) {
-  const { closeRightSheet } = useRightSheet()
-  const [name, setName] = useState(templateName)
+  const { closeRightSheet } = useRightSheet();
+  const [name, setName] = useState(templateName);
 
   return (
     <div className="flex h-full flex-col gap-5">
@@ -326,18 +326,19 @@ function ConfigureTemplateSheet({ templateName }: { templateName: string }) {
         </Button>
       </div>
     </div>
-  )
+  );
 }
 
 function RouteComponent() {
-  const { openRightSheet } = useRightSheet()
-  const [search, setSearch] = useState('')
+  const { openRightSheet } = useRightSheet();
+  const [search, setSearch] = useState("");
   const [selectedTemplateId, setSelectedTemplateId] = useState<string>(
     MOCK_TEMPLATES[0].id,
-  )
+  );
 
   const activeTemplate =
-    MOCK_TEMPLATES.find((t) => t.id === selectedTemplateId) ?? MOCK_TEMPLATES[0]
+    MOCK_TEMPLATES.find((t) => t.id === selectedTemplateId) ??
+    MOCK_TEMPLATES[0];
 
   const filteredRecords = MOCK_STUDENT_CERTIFICATES.filter(
     (item) =>
@@ -345,37 +346,37 @@ function RouteComponent() {
       item.studentEmail.toLowerCase().includes(search.toLowerCase()) ||
       item.id.toLowerCase().includes(search.toLowerCase()) ||
       item.courseTitle.toLowerCase().includes(search.toLowerCase()),
-  )
+  );
 
   const handleOpenSendMail = (cert: StudentCertificateRecord) => {
     openRightSheet({
-      title: 'Send Certificate via Email',
+      title: "Send Certificate via Email",
       description: `Dispatch ${cert.id} from bucket to ${cert.studentName}.`,
-      size: 'md',
+      size: "md",
       body: <SendCertificateEmailSheet cert={cert} />,
-    })
-  }
+    });
+  };
 
   const handleOpenGenerate = () => {
     openRightSheet({
-      title: 'Generate Student Certificate',
+      title: "Generate Student Certificate",
       description:
-        'Create a new certificate in the bucket and optionally email the student.',
-      size: 'lg',
+        "Create a new certificate in the bucket and optionally email the student.",
+      size: "lg",
       body: (
         <GenerateCertificateSheet defaultTemplateName={activeTemplate.name} />
       ),
-    })
-  }
+    });
+  };
 
   const handleOpenConfigure = () => {
     openRightSheet({
-      title: 'Configure Certificate Template',
-      description: 'Adjust layout placeholders and email delivery defaults.',
-      size: 'lg',
+      title: "Configure Certificate Template",
+      description: "Adjust layout placeholders and email delivery defaults.",
+      size: "lg",
       body: <ConfigureTemplateSheet templateName={activeTemplate.name} />,
-    })
-  }
+    });
+  };
 
   return (
     <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 p-4">
@@ -414,7 +415,7 @@ function RouteComponent() {
         className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"
       >
         {MOCK_KPI_STATS.map((stat) => {
-          const Icon = stat.icon
+          const Icon = stat.icon;
           return (
             <div
               key={stat.label}
@@ -433,7 +434,7 @@ function RouteComponent() {
                 <Icon className="size-4" />
               </div>
             </div>
-          )
+          );
         })}
       </section>
 
@@ -541,9 +542,9 @@ function RouteComponent() {
                           onClick={() => handleOpenSendMail(cert)}
                         >
                           <Send className="mr-1 size-3" />
-                          {cert.emailDelivery === 'SENT'
-                            ? 'Resend'
-                            : 'Send Mail'}
+                          {cert.emailDelivery === "SENT"
+                            ? "Resend"
+                            : "Send Mail"}
                         </Button>
                         <Button
                           type="button"
@@ -599,7 +600,7 @@ function RouteComponent() {
 
           <div className="grid grid-cols-1 gap-2">
             {MOCK_TEMPLATES.map((tpl) => {
-              const selected = tpl.id === selectedTemplateId
+              const selected = tpl.id === selectedTemplateId;
               return (
                 <button
                   key={tpl.id}
@@ -607,8 +608,8 @@ function RouteComponent() {
                   onClick={() => setSelectedTemplateId(tpl.id)}
                   className={`grid grid-cols-[1fr_auto] items-center gap-2 rounded-lg border p-3 text-left transition-colors ${
                     selected
-                      ? 'border-primary bg-primary/5'
-                      : 'border-border hover:bg-muted/40'
+                      ? "border-primary bg-primary/5"
+                      : "border-border hover:bg-muted/40"
                   }`}
                 >
                   <div>
@@ -626,7 +627,7 @@ function RouteComponent() {
                   </div>
                   {selected && <CheckCircle2 className="size-4 text-primary" />}
                 </button>
-              )
+              );
             })}
           </div>
         </div>
@@ -658,22 +659,22 @@ function RouteComponent() {
               </p>
               <div className="space-y-1">
                 <p className="border-b border-border px-5 pb-1 font-serif text-lg font-semibold">
-                  {'{{studentName}}'}
+                  {"{{studentName}}"}
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  Completed{' '}
+                  Completed{" "}
                   <span className="font-medium text-foreground">
-                    {'{{courseTitle}}'}
+                    {"{{courseTitle}}"}
                   </span>
                 </p>
               </div>
               <p className="font-mono text-[10px] text-muted-foreground">
-                {'{{credentialId}}'} • {'{{studentEmail}}'}
+                {"{{credentialId}}"} • {"{{studentEmail}}"}
               </p>
             </div>
           </div>
         </div>
       </section>
     </div>
-  )
+  );
 }

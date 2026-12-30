@@ -1,4 +1,4 @@
-import { Button } from '../ui/button'
+import { Button } from "../ui/button";
 import {
   Dialog,
   DialogClose,
@@ -6,7 +6,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTrigger,
-} from '../ui/dialog'
+} from "../ui/dialog";
 
 export const SubmitButton = () => {
   // Run the code submission mutation
@@ -23,5 +23,5 @@ export const SubmitButton = () => {
         </DialogFooter>
       </DialogContent>
     </Dialog>
-  )
-}
+  );
+};

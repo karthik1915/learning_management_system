@@ -1,9 +1,9 @@
-import { LoginForm } from '#/components/auth/login-form.tsx'
-import { createFileRoute } from '@tanstack/react-router'
+import { LoginForm } from "#/components/auth/login-form.tsx";
+import { createFileRoute } from "@tanstack/react-router";
 
-export const Route = createFileRoute('/auth/login')({
+export const Route = createFileRoute("/auth/login")({
   component: RouteComponent,
-})
+});
 
 function RouteComponent() {
   return (
@@ -12,5 +12,5 @@ function RouteComponent() {
         <LoginForm />
       </div>
     </div>
-  )
+  );
 }

@@ -1,14 +1,18 @@
-import { useState } from 'react'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useNavigate } from '@tanstack/react-router'
-import { Trash2, UserPlus } from 'lucide-react'
+import { useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useNavigate } from "@tanstack/react-router";
+import { Trash2, UserPlus } from "lucide-react";
 
-import { rightSheetActions } from '#/context/right-sheet.tsx'
-import { courseQueries } from '#/queries/courses.ts'
-import { memberMutations, memberQueries } from '#/queries/members.ts'
-import { Avatar, AvatarFallback, AvatarImage } from '#/components/ui/avatar.tsx'
-import { Badge } from '#/components/ui/badge.tsx'
-import { Button } from '#/components/ui/button.tsx'
+import { rightSheetActions } from "#/context/right-sheet.tsx";
+import { courseQueries } from "#/queries/courses.ts";
+import { memberMutations, memberQueries } from "#/queries/members.ts";
+import {
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
+} from "#/components/ui/avatar.tsx";
+import { Badge } from "#/components/ui/badge.tsx";
+import { Button } from "#/components/ui/button.tsx";
 import {
   Combobox,
   ComboboxContent,
@@ -16,7 +20,7 @@ import {
   ComboboxInput,
   ComboboxItem,
   ComboboxList,
-} from '#/components/ui/combobox.tsx'
+} from "#/components/ui/combobox.tsx";
 import {
   Table,
   TableBody,
@@ -24,71 +28,71 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '#/components/ui/table.tsx'
-import { StatusBadge } from '#/components/ui/status-badge'
+} from "#/components/ui/table.tsx";
+import { StatusBadge } from "#/components/ui/status-badge";
 
 type StudentOption = {
-  id: string
-  displayName: string | null
-  email: string
-  admissionNo?: string | null
-  avatarUrl?: string | null
-}
+  id: string;
+  displayName: string | null;
+  email: string;
+  admissionNo?: string | null;
+  avatarUrl?: string | null;
+};
 
 function getInitials(displayName: string | null | undefined, fallback: string) {
-  const source = displayName?.trim() || fallback.trim()
-  const parts = source.split(/\s+/).filter(Boolean)
-  if (parts.length === 0) return '?'
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase()
-  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase()
+  const source = displayName?.trim() || fallback.trim();
+  const parts = source.split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "?";
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 }
 
 export function openEnrolledStudentsSheet({
   courseId,
   courseTitle,
 }: {
-  courseId: string
-  courseTitle: string
+  courseId: string;
+  courseTitle: string;
 }) {
   rightSheetActions.open({
-    title: 'Enrolled Students',
+    title: "Enrolled Students",
     description: courseTitle,
-    size: 'lg',
+    size: "lg",
     body: (
       <EnrolledStudentsSheet courseId={courseId} courseTitle={courseTitle} />
     ),
-  })
+  });
 }
 
 export function EnrolledStudentsSheet({
   courseId,
   courseTitle: _courseTitle,
 }: {
-  courseId: string
-  courseTitle: string
+  courseId: string;
+  courseTitle: string;
 }) {
-  const navigate = useNavigate()
+  const navigate = useNavigate();
   const [selectedStudent, setSelectedStudent] = useState<StudentOption | null>(
     null,
-  )
+  );
 
   const { data, isPending, isError, refetch } = useQuery(
     courseQueries.enrollments(courseId),
-  )
+  );
 
   const { data: membersData, isPending: isLoadingStudents } = useQuery(
-    memberQueries.list({ role: 'STUDENT' }),
-  )
+    memberQueries.list({ role: "STUDENT" }),
+  );
 
-  const queryClient = useQueryClient()
+  const queryClient = useQueryClient();
   const enrollMutation = useMutation(
     memberMutations.enrollInCourse(queryClient),
-  )
+  );
 
-  const rows = data?.data ?? []
-  const total = data?.meta.total ?? rows.length
+  const rows = data?.data ?? [];
+  const total = data?.meta.total ?? rows.length;
 
-  const enrolledMembershipIds = new Set(rows.map((r) => r.membershipId))
+  const enrolledMembershipIds = new Set(rows.map((r) => r.membershipId));
   const availableStudents: StudentOption[] = (membersData?.data ?? [])
     .filter((member) => !enrolledMembershipIds.has(member.id))
     .map((member) => ({
@@ -97,12 +101,12 @@ export function EnrolledStudentsSheet({
       email: member.email,
       admissionNo: member.admissionNo,
       avatarUrl: member.avatarUrl,
-    }))
+    }));
 
   const handleRowClick = (membershipId: string) => {
-    rightSheetActions.setOpen(false)
-    void navigate({ to: `/app/members/${membershipId}` })
-  }
+    rightSheetActions.setOpen(false);
+    void navigate({ to: `/app/members/${membershipId}` });
+  };
 
   return (
     <div className="flex h-full flex-col gap-4">
@@ -122,12 +126,12 @@ export function EnrolledStudentsSheet({
             <ComboboxContent>
               <ComboboxEmpty>
                 {isLoadingStudents
-                  ? 'Loading students...'
-                  : 'No available students found.'}
+                  ? "Loading students..."
+                  : "No available students found."}
               </ComboboxEmpty>
               <ComboboxList>
                 {(student) => {
-                  const label = student.displayName?.trim() || student.email
+                  const label = student.displayName?.trim() || student.email;
                   return (
                     <ComboboxItem key={student.id} value={student}>
                       <div className="flex min-w-0 items-center gap-2.5">
@@ -147,12 +151,12 @@ export function EnrolledStudentsSheet({
                             {student.email}
                             {student.admissionNo
                               ? ` · ${student.admissionNo}`
-                              : ''}
+                              : ""}
                           </p>
                         </div>
                       </div>
                     </ComboboxItem>
-                  )
+                  );
                 }}
               </ComboboxList>
             </ComboboxContent>
@@ -164,11 +168,11 @@ export function EnrolledStudentsSheet({
           disabled={!selectedStudent}
           className="shrink-0 gap-1.5"
           onClick={() => {
-            if (!selectedStudent) return
+            if (!selectedStudent) return;
             enrollMutation.mutate({
               courseId,
               membershipId: selectedStudent.id,
-            })
+            });
           }}
         >
           <UserPlus className="size-4" />
@@ -227,7 +231,7 @@ export function EnrolledStudentsSheet({
               </TableRow>
             ) : (
               rows.map((student) => {
-                const label = student.displayName?.trim() || student.email
+                const label = student.displayName?.trim() || student.email;
 
                 return (
                   <TableRow
@@ -236,7 +240,7 @@ export function EnrolledStudentsSheet({
                     className="cursor-pointer"
                   >
                     <TableCell className="font-mono text-xs text-muted-foreground">
-                      {student.admissionNo || '—'}
+                      {student.admissionNo || "—"}
                     </TableCell>
 
                     <TableCell>
@@ -268,10 +272,10 @@ export function EnrolledStudentsSheet({
                       <span className="font-medium text-foreground">
                         {student.progressPercent ?? 0}%
                       </span>
-                      {typeof student.completedLessons === 'number' &&
-                      typeof student.totalLessons === 'number'
+                      {typeof student.completedLessons === "number" &&
+                      typeof student.totalLessons === "number"
                         ? ` (${student.completedLessons}/${student.totalLessons})`
-                        : ''}
+                        : ""}
                     </TableCell>
 
                     <TableCell className="text-right">
@@ -281,14 +285,14 @@ export function EnrolledStudentsSheet({
                         size="icon"
                         aria-label={`Remove ${label}`}
                         onClick={(e) => {
-                          e.stopPropagation()
+                          e.stopPropagation();
                         }}
                       >
                         <Trash2 className="size-4 text-destructive" />
                       </Button>
                     </TableCell>
                   </TableRow>
-                )
+                );
               })
             )}
           </TableBody>
@@ -303,5 +307,5 @@ export function EnrolledStudentsSheet({
         </Badge>
       </div>
     </div>
-  )
+  );
 }

@@ -41,11 +41,14 @@ export class CourseService {
     });
 
     if (!parsed.success) {
-        logger?.warn({ issues: parsed.error.issues, tenantId }, 'Invalid admin course list payload')
-        throw new Error('COURSE_LIST_CONTRACT_MISMATCH')
+      logger?.warn(
+        { issues: parsed.error.issues, tenantId },
+        "Invalid admin course list payload",
+      );
+      throw new Error("COURSE_LIST_CONTRACT_MISMATCH");
     }
 
-    return parsed.data
+    return parsed.data;
   }
 
   /** - Path: /me/courses

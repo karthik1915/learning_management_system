@@ -1,24 +1,24 @@
-import { useState } from 'react'
+import { useState } from "react";
 
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { useExecuteSelector } from '#/context/execute.tsx'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useExecuteSelector } from "#/context/execute.tsx";
 
-import { RunButton } from '../run-button'
-import { SubmitButton } from '../submit-button'
+import { RunButton } from "../run-button";
+import { SubmitButton } from "../submit-button";
 
 export function ConsolePanel() {
-  const [activeTab, setActiveTab] = useState<'output' | 'testcases'>(
-    'testcases',
-  )
+  const [activeTab, setActiveTab] = useState<"output" | "testcases">(
+    "testcases",
+  );
 
-  const consoleOutput = useExecuteSelector((s) => s.consoleOutput)
-  const isRunning = useExecuteSelector((s) => s.isRunning)
-  const examples = useExecuteSelector((s) => s.problem.examples ?? [])
+  const consoleOutput = useExecuteSelector((s) => s.consoleOutput);
+  const isRunning = useExecuteSelector((s) => s.isRunning);
+  const examples = useExecuteSelector((s) => s.problem.examples ?? []);
 
   return (
     <Tabs
       value={activeTab}
-      onValueChange={(v) => setActiveTab(v as 'output' | 'testcases')}
+      onValueChange={(v) => setActiveTab(v as "output" | "testcases")}
       className="flex h-full flex-col gap-0"
     >
       <div className="flex shrink-0 items-center justify-between border-b border-border px-2 py-1">
@@ -29,7 +29,7 @@ export function ConsolePanel() {
 
         <div
           className="flex items-center gap-2"
-          onClick={() => setActiveTab('output')}
+          onClick={() => setActiveTab("output")}
         >
           <RunButton />
           <SubmitButton />
@@ -45,7 +45,7 @@ export function ConsolePanel() {
           </p>
         ) : (
           <pre className="whitespace-pre-wrap font-mono leading-relaxed">
-            {consoleOutput.join('\n')}
+            {consoleOutput.join("\n")}
           </pre>
         )}
       </TabsContent>
@@ -86,5 +86,5 @@ export function ConsolePanel() {
         )}
       </TabsContent>
     </Tabs>
-  )
+  );
 }

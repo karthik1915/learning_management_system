@@ -1,10 +1,10 @@
-import { Outlet, createFileRoute } from '@tanstack/react-router'
+import { Outlet, createFileRoute } from "@tanstack/react-router";
 
-import CourseLessonsList from '#/components/dashboard/courses/lessons.tsx'
+import CourseLessonsList from "#/components/dashboard/courses/lessons.tsx";
 
-export const Route = createFileRoute('/_authenticated/app/courses/$courseId')({
+export const Route = createFileRoute("/_authenticated/app/courses/$courseId")({
   component: RouteComponent,
-})
+});
 
 function RouteComponent() {
   return (
@@ -16,5 +16,5 @@ function RouteComponent() {
         <CourseLessonsList />
       </div>
     </main>
-  )
+  );
 }

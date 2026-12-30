@@ -11,13 +11,9 @@ import {
 } from "drizzle-orm";
 import type { AppTx } from "@/db/app-client";
 
-import {
-  tCourse,
-  tCourseEnrollment,
-  tCourseInstructor,
-} from "@/db/schemas";
+import { tCourse, tCourseEnrollment, tCourseInstructor } from "@/db/schemas";
 
-import type { MemberAvatarPreview } from "@lms/contracts"
+import type { MemberAvatarPreview } from "@lms/contracts";
 
 const courseTable = tCourse;
 const enrollmentTable = tCourseEnrollment;
@@ -115,7 +111,6 @@ export function buildInstructorsSql(limit = 4) {
     ) preview
   ), '[]'::json)`;
 }
-
 
 export function buildEnrolledPreviewSql(limit = 4) {
   return sql<MemberAvatarPreview[]>`coalesce((
@@ -277,23 +272,23 @@ export class CoursesRepository {
 
         // Course fields
         course: {
-          id:courseTable.id,
+          id: courseTable.id,
           title: courseTable.title,
           slug: courseTable.slug,
           description: courseTable.description,
           status: courseTable.status,
           thumbnail_url: courseTable.thumbnailUrl,
           updated_at: courseTable.updatedAt,
-        }
+        },
       })
       .from(enrollmentTable)
       .innerJoin(
-          courseTable,
-          and(
-            eq(courseTable.id, enrollmentTable.courseId),
-            eq(courseTable.tenantId, enrollmentTable.tenantId),
-          ),
-        )
+        courseTable,
+        and(
+          eq(courseTable.id, enrollmentTable.courseId),
+          eq(courseTable.tenantId, enrollmentTable.tenantId),
+        ),
+      )
       .where(
         and(
           eq(enrollmentTable.tenantId, tenantId),
@@ -334,7 +329,6 @@ export class CoursesRepository {
 
     return enrollmentRow ?? null;
   }
-
 
   async insertCourseTable(input: (typeof courseTable)["$inferInsert"]) {
     const [createdCourse] = await this.tx

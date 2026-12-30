@@ -1,5 +1,5 @@
-import { Link } from '@tanstack/react-router'
-import { Building2, CreditCard, LogOut, Settings, User } from 'lucide-react'
+import { Link } from "@tanstack/react-router";
+import { Building2, CreditCard, LogOut, Settings, User } from "lucide-react";
 
 import {
   DropdownMenu,
@@ -9,22 +9,26 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '#/components/ui/dropdown-menu.tsx'
+} from "#/components/ui/dropdown-menu.tsx";
 
-import { authClient } from '#/lib/auth-client.ts'
-import { Avatar, AvatarImage, AvatarFallback } from '#/components/ui/avatar.tsx'
+import { authClient } from "#/lib/auth-client.ts";
+import {
+  Avatar,
+  AvatarImage,
+  AvatarFallback,
+} from "#/components/ui/avatar.tsx";
 
 export interface UserMenuUser {
-  name: string
-  email: string
-  avatarUrl?: string | null
-  role?: string | null
+  name: string;
+  email: string;
+  avatarUrl?: string | null;
+  role?: string | null;
 }
 
 interface UserMenuProps {
-  user: UserMenuUser
-  onSignOut?: () => Promise<void> | void
-  className?: string
+  user: UserMenuUser;
+  onSignOut?: () => Promise<void> | void;
+  className?: string;
 }
 
 function getInitials(name: string) {
@@ -33,13 +37,13 @@ function getInitials(name: string) {
       .trim()
       .split(/\s+/)
       .slice(0, 2)
-      .map((part) => part[0]?.toUpperCase() ?? '')
-      .join('') || 'U'
-  )
+      .map((part) => part[0]?.toUpperCase() ?? "")
+      .join("") || "U"
+  );
 }
 
 export function UserMenu({ user }: UserMenuProps) {
-  const initials = getInitials(user.name)
+  const initials = getInitials(user.name);
 
   return (
     <DropdownMenu>
@@ -94,7 +98,7 @@ export function UserMenu({ user }: UserMenuProps) {
         <DropdownMenuItem
           variant="destructive"
           onClick={() => {
-            authClient.signOut()
+            authClient.signOut();
           }}
         >
           <LogOut className="mr-2 size-4" />
@@ -102,5 +106,5 @@ export function UserMenu({ user }: UserMenuProps) {
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
-  )
+  );
 }

@@ -1,17 +1,17 @@
-import { useQuery } from '@tanstack/react-query'
-import { Lock } from 'lucide-react'
+import { useQuery } from "@tanstack/react-query";
+import { Lock } from "lucide-react";
 
-import { Button } from '#/components/ui/button'
+import { Button } from "#/components/ui/button";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from '#/components/ui/card'
-import { Input } from '#/components/ui/input'
-import { Label } from '#/components/ui/label'
-import { tenantQueries } from '#/queries/tenant.ts'
+} from "#/components/ui/card";
+import { Input } from "#/components/ui/input";
+import { Label } from "#/components/ui/label";
+import { tenantQueries } from "#/queries/tenant.ts";
 
 function LockedField({ label, value }: { label: string; value: string }) {
   return (
@@ -22,16 +22,16 @@ function LockedField({ label, value }: { label: string; value: string }) {
       </Label>
       <Input value={value} readOnly disabled className="bg-muted/50" />
     </div>
-  )
+  );
 }
 
 export function GeneralTab() {
   const { data, isPending, isError, refetch } = useQuery(
     tenantQueries.profile(),
-  )
+  );
 
   if (isPending) {
-    return <div className="h-64 animate-pulse rounded-xl border bg-card" />
+    return <div className="h-64 animate-pulse rounded-xl border bg-card" />;
   }
 
   if (isError || !data) {
@@ -47,10 +47,10 @@ export function GeneralTab() {
           </Button>
         </CardContent>
       </Card>
-    )
+    );
   }
 
-  const { tenant, detail } = data
+  const { tenant, detail } = data;
 
   return (
     <div className="grid gap-4 lg:grid-cols-2">
@@ -66,11 +66,11 @@ export function GeneralTab() {
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="websiteUrl">Website</Label>
-            <Input id="websiteUrl" defaultValue={detail.websiteUrl ?? ''} />
+            <Input id="websiteUrl" defaultValue={detail.websiteUrl ?? ""} />
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="description">Description</Label>
-            <Input id="description" defaultValue={detail.description ?? ''} />
+            <Input id="description" defaultValue={detail.description ?? ""} />
           </div>
           <div className="flex justify-end pt-2">
             <Button type="button" disabled>
@@ -90,15 +90,15 @@ export function GeneralTab() {
         <CardContent className="grid gap-4 sm:grid-cols-2">
           <LockedField label="Slug" value={tenant.slug} />
           <LockedField label="Status" value={tenant.status} />
-          <LockedField label="Legal Name" value={detail.legalName ?? ''} />
+          <LockedField label="Legal Name" value={detail.legalName ?? ""} />
           <LockedField
             label="Institute Type"
-            value={detail.instituteType ?? ''}
+            value={detail.instituteType ?? ""}
           />
           <LockedField label="Timezone" value={tenant.timezone} />
           <LockedField label="Locale" value={tenant.locale} />
         </CardContent>
       </Card>
     </div>
-  )
+  );
 }

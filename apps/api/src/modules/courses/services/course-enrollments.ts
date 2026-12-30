@@ -54,7 +54,6 @@ export class CourseEnrollmentService {
     courseId: string,
     targetMembershipId: string,
   ): Promise<EnrollStudentResult> {
-
     const existing = await this.enrollmentsRepo.findCurrent(
       actor.tenantId,
       courseId,

@@ -1,9 +1,9 @@
-import { BookOpen } from 'lucide-react'
-import { useQuery } from '@tanstack/react-query'
-import { getRouteApi } from '@tanstack/react-router'
+import { BookOpen } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { getRouteApi } from "@tanstack/react-router";
 
-import { courseQueries } from '#/queries/courses.ts'
-import { RenderBlockEdit } from './renderBlockEdit'
+import { courseQueries } from "#/queries/courses.ts";
+import { RenderBlockEdit } from "./renderBlockEdit";
 
 import {
   Empty,
@@ -12,23 +12,23 @@ import {
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
-} from '#/components/ui/empty.tsx'
-import { AddLessonDialog } from '#/components/dashboard/dialogs/add-lesson'
-import { AddBlockDialog } from '#/components/dashboard/dialogs/add-lesson-block'
-import { EditLessonDialog } from '#/components/dashboard/dialogs/edit-lesson'
+} from "#/components/ui/empty.tsx";
+import { AddLessonDialog } from "#/components/dashboard/dialogs/add-lesson";
+import { AddBlockDialog } from "#/components/dashboard/dialogs/add-lesson-block";
+import { EditLessonDialog } from "#/components/dashboard/dialogs/edit-lesson";
 
-const routeApi = getRouteApi('/_authenticated/app/courses/_/$courseId/edit')
+const routeApi = getRouteApi("/_authenticated/app/courses/_/$courseId/edit");
 
 const CourseLessonContent = () => {
-  const { courseId } = routeApi.useParams()
-  const { lessonId } = routeApi.useSearch()
+  const { courseId } = routeApi.useParams();
+  const { lessonId } = routeApi.useSearch();
 
-  const hasLessonContext = Boolean(courseId && lessonId)
+  const hasLessonContext = Boolean(courseId && lessonId);
 
   const { data, status } = useQuery({
-    ...courseQueries.lesson(courseId, lessonId ?? ''),
+    ...courseQueries.lesson(courseId, lessonId ?? ""),
     enabled: hasLessonContext,
-  })
+  });
 
   const renderEmptyState = (title: string, description: string) => (
     <Empty className="border-border border py-12">
@@ -43,24 +43,24 @@ const CourseLessonContent = () => {
         <AddLessonDialog courseId={courseId} />
       </EmptyContent>
     </Empty>
-  )
+  );
 
   if (!hasLessonContext) {
     return renderEmptyState(
-      'No lesson selected',
-      'Pick a lesson from Quick Lesson Jump, or add a new lesson to start editing its blocks.',
-    )
+      "No lesson selected",
+      "Pick a lesson from Quick Lesson Jump, or add a new lesson to start editing its blocks.",
+    );
   }
 
-  if (status === 'pending') {
-    return <div>Loading</div>
+  if (status === "pending") {
+    return <div>Loading</div>;
   }
 
-  if (status === 'error') {
-    return <div>error</div>
+  if (status === "error") {
+    return <div>error</div>;
   }
 
-  const lesson = data.lesson
+  const lesson = data.lesson;
 
   return (
     <section>
@@ -90,7 +90,7 @@ const CourseLessonContent = () => {
         ))}
       </div>
     </section>
-  )
-}
+  );
+};
 
-export { CourseLessonContent }
+export { CourseLessonContent };

@@ -1,16 +1,16 @@
-'use client'
+"use client";
 
-import { Skeleton } from '@/components/ui/skeleton'
-import Editor, { type OnMount } from '@monaco-editor/react'
+import { Skeleton } from "@/components/ui/skeleton";
+import Editor, { type OnMount } from "@monaco-editor/react";
 
 type Props = {
-  language: string // Monaco language id
-  value: string
-  fontSize: number
-  onChange: (value: string) => void
-  onMount?: OnMount
-  readOnly?: boolean
-}
+  language: string; // Monaco language id
+  value: string;
+  fontSize: number;
+  onChange: (value: string) => void;
+  onMount?: OnMount;
+  readOnly?: boolean;
+};
 
 export function CodeEditor({
   language,
@@ -25,8 +25,8 @@ export function CodeEditor({
       height="100%"
       language={language}
       value={value}
-      theme={'light'}
-      onChange={(v) => onChange(v ?? '')}
+      theme={"light"}
+      onChange={(v) => onChange(v ?? "")}
       onMount={onMount}
       loading={<Skeleton className="h-full w-full rounded-none" />}
       options={{
@@ -38,9 +38,9 @@ export function CodeEditor({
         scrollBeyondLastLine: false,
         padding: { top: 12 },
         fontLigatures: true,
-        renderLineHighlight: 'line',
+        renderLineHighlight: "line",
         smoothScrolling: true,
       }}
     />
-  )
+  );
 }

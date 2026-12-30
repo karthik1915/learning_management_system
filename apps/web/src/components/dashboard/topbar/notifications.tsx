@@ -1,60 +1,60 @@
-import { useMemo, useState } from 'react'
-import { Bell, CheckCheck, Clock, ExternalLink } from 'lucide-react'
-import { rightSheetActions } from '#/context/right-sheet.tsx'
-import { Badge } from '#/components/ui/badge.tsx'
-import { Button } from '#/components/ui/button.tsx'
-import { Separator } from '#/components/ui/separator.tsx'
+import { useMemo, useState } from "react";
+import { Bell, CheckCheck, Clock, ExternalLink } from "lucide-react";
+import { rightSheetActions } from "#/context/right-sheet.tsx";
+import { Badge } from "#/components/ui/badge.tsx";
+import { Button } from "#/components/ui/button.tsx";
+import { Separator } from "#/components/ui/separator.tsx";
 
 export type NotificationItem = {
-  id: string
-  title: string
-  description: string
-  timestamp: string
-  unread: boolean
-  category?: 'course' | 'quiz' | 'system'
-  href?: string
-}
+  id: string;
+  title: string;
+  description: string;
+  timestamp: string;
+  unread: boolean;
+  category?: "course" | "quiz" | "system";
+  href?: string;
+};
 
 const PLACEHOLDER_NOTIFICATIONS: NotificationItem[] = [
   {
-    id: 'notif-1',
-    title: 'New lesson published',
-    description: '“PostgreSQL Pooling & Locks” is now live in Backend Systems.',
-    timestamp: '12m ago',
+    id: "notif-1",
+    title: "New lesson published",
+    description: "“PostgreSQL Pooling & Locks” is now live in Backend Systems.",
+    timestamp: "12m ago",
     unread: true,
-    category: 'course',
+    category: "course",
   },
   {
-    id: 'notif-2',
-    title: 'Quiz attempt recorded',
-    description: 'You solved the RLS Checkpoint quiz on your second try.',
-    timestamp: '2h ago',
+    id: "notif-2",
+    title: "Quiz attempt recorded",
+    description: "You solved the RLS Checkpoint quiz on your second try.",
+    timestamp: "2h ago",
     unread: true,
-    category: 'quiz',
+    category: "quiz",
   },
   {
-    id: 'notif-3',
-    title: 'Daily challenge ready',
-    description: 'Today’s warm-up question is waiting on your dashboard.',
-    timestamp: 'Yesterday',
+    id: "notif-3",
+    title: "Daily challenge ready",
+    description: "Today’s warm-up question is waiting on your dashboard.",
+    timestamp: "Yesterday",
     unread: false,
-    category: 'system',
+    category: "system",
   },
-]
+];
 
 function NotificationsSheetBody({
   items,
   onMarkRead,
   onMarkAllRead,
 }: {
-  items: NotificationItem[]
-  onMarkRead: (id: string) => void
-  onMarkAllRead: () => void
+  items: NotificationItem[];
+  onMarkRead: (id: string) => void;
+  onMarkAllRead: () => void;
 }) {
   const unreadCount = useMemo(
     () => items.filter((item) => item.unread).length,
     [items],
-  )
+  );
 
   return (
     <div className="space-y-4">
@@ -101,13 +101,13 @@ function NotificationsSheetBody({
                 type="button"
                 onClick={() => onMarkRead(item.id)}
                 className={`flex w-full items-start gap-3 px-4 py-3.5 text-left transition-colors hover:bg-muted/60 ${
-                  item.unread ? 'bg-muted/30' : ''
+                  item.unread ? "bg-muted/30" : ""
                 }`}
               >
                 <span
                   aria-hidden="true"
                   className={`mt-1.5 size-2 shrink-0 rounded-full ${
-                    item.unread ? 'bg-primary' : 'bg-transparent'
+                    item.unread ? "bg-primary" : "bg-transparent"
                   }`}
                 />
 
@@ -115,7 +115,7 @@ function NotificationsSheetBody({
                   <div className="flex items-start justify-between gap-2">
                     <p
                       className={`text-sm leading-snug ${
-                        item.unread ? 'font-semibold' : 'font-medium'
+                        item.unread ? "font-semibold" : "font-medium"
                       }`}
                     >
                       {item.title}
@@ -152,13 +152,13 @@ function NotificationsSheetBody({
         </ul>
       )}
     </div>
-  )
+  );
 }
 
 export interface NotificationsTriggerProps {
-  items?: NotificationItem[]
-  onMarkAllRead?: () => void
-  onSelectNotification?: (item: NotificationItem) => void
+  items?: NotificationItem[];
+  onMarkAllRead?: () => void;
+  onSelectNotification?: (item: NotificationItem) => void;
 }
 
 export function NotificationsTrigger({
@@ -166,18 +166,18 @@ export function NotificationsTrigger({
   onMarkAllRead,
   onSelectNotification,
 }: NotificationsTriggerProps) {
-  const [items, setItems] = useState<NotificationItem[]>(initialItems)
+  const [items, setItems] = useState<NotificationItem[]>(initialItems);
 
   const unreadCount = useMemo(
     () => items.filter((item) => item.unread).length,
     [items],
-  )
+  );
 
   const openNotificationsSheet = (currentItems: NotificationItem[]) => {
     rightSheetActions.open({
-      title: 'Notifications',
-      description: 'Placeholder alerts — replace with your live feed later.',
-      size: 'sm',
+      title: "Notifications",
+      description: "Placeholder alerts — replace with your live feed later.",
+      size: "sm",
       body: (
         <NotificationsSheetBody
           items={currentItems}
@@ -185,25 +185,25 @@ export function NotificationsTrigger({
             setItems((prev) => {
               const next = prev.map((item) =>
                 item.id === id ? { ...item, unread: false } : item,
-              )
-              openNotificationsSheet(next)
-              return next
-            })
-            const target = currentItems.find((item) => item.id === id)
-            if (target) onSelectNotification?.(target)
+              );
+              openNotificationsSheet(next);
+              return next;
+            });
+            const target = currentItems.find((item) => item.id === id);
+            if (target) onSelectNotification?.(target);
           }}
           onMarkAllRead={() => {
             setItems((prev) => {
-              const next = prev.map((item) => ({ ...item, unread: false }))
-              openNotificationsSheet(next)
-              return next
-            })
-            onMarkAllRead?.()
+              const next = prev.map((item) => ({ ...item, unread: false }));
+              openNotificationsSheet(next);
+              return next;
+            });
+            onMarkAllRead?.();
           }}
         />
       ),
-    })
-  }
+    });
+  };
 
   return (
     <Button
@@ -213,7 +213,7 @@ export function NotificationsTrigger({
       aria-label={
         unreadCount > 0
           ? `Notifications (${unreadCount} unread)`
-          : 'Notifications'
+          : "Notifications"
       }
       onClick={() => openNotificationsSheet(items)}
       className="relative"
@@ -224,9 +224,9 @@ export function NotificationsTrigger({
           variant="destructive"
           className="pointer-events-none absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full px-1 font-mono text-[10px] leading-none"
         >
-          {unreadCount > 99 ? '99+' : unreadCount}
+          {unreadCount > 99 ? "99+" : unreadCount}
         </Badge>
       )}
     </Button>
-  )
+  );
 }

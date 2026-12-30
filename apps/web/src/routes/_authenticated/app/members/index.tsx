@@ -1,6 +1,6 @@
-import { useMemo } from 'react'
-import { useQuery } from '@tanstack/react-query'
-import { createFileRoute, Link } from '@tanstack/react-router'
+import { useMemo } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { createFileRoute, Link } from "@tanstack/react-router";
 
 import {
   ArrowRight,
@@ -10,54 +10,54 @@ import {
   ShieldCheck,
   UserCheck,
   Users3,
-} from '@keyline-icons/react'
+} from "@keyline-icons/react";
 
-import { cn } from '#/lib/utils'
-import { memberQueries } from '#/queries/members.ts'
-import { Button, buttonVariants } from '#/components/ui/button.tsx'
-import { MembersTable } from '#/components/dashboard/data-table/members/index.tsx'
+import { cn } from "#/lib/utils";
+import { memberQueries } from "#/queries/members.ts";
+import { Button, buttonVariants } from "#/components/ui/button.tsx";
+import { MembersTable } from "#/components/dashboard/data-table/members/index.tsx";
 
-export const Route = createFileRoute('/_authenticated/app/members/')({
+export const Route = createFileRoute("/_authenticated/app/members/")({
   component: RouteComponent,
-})
+});
 
 type MemberKpi = {
-  id: string
-  audience: string
-  name: string
-  total: number
-  change: number
-  icon: React.ReactNode
-}
+  id: string;
+  audience: string;
+  name: string;
+  total: number;
+  change: number;
+  icon: React.ReactNode;
+};
 
 function compact(n: number) {
-  return new Intl.NumberFormat('en-US', {
-    notation: 'compact',
+  return new Intl.NumberFormat("en-US", {
+    notation: "compact",
     maximumFractionDigits: 2,
-  }).format(n)
+  }).format(n);
 }
 
 function count(n: number, signed = false) {
-  const formatted = new Intl.NumberFormat('en-US').format(Math.abs(n))
-  if (!signed) return formatted
-  return `${n >= 0 ? '+' : '-'}${formatted}`
+  const formatted = new Intl.NumberFormat("en-US").format(Math.abs(n));
+  if (!signed) return formatted;
+  return `${n >= 0 ? "+" : "-"}${formatted}`;
 }
 
 function Delta({ value }: { value: number }) {
-  const positive = value >= 0
+  const positive = value >= 0;
   return (
     <span
       className={cn(
-        'inline-flex items-center rounded-md px-1.5 py-0.5 text-xs font-medium tabular-nums',
+        "inline-flex items-center rounded-md px-1.5 py-0.5 text-xs font-medium tabular-nums",
         positive
-          ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
-          : 'bg-rose-500/10 text-rose-700 dark:text-rose-400',
+          ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
+          : "bg-rose-500/10 text-rose-700 dark:text-rose-400",
       )}
     >
-      {positive ? '+' : ''}
+      {positive ? "+" : ""}
       {value.toFixed(2)}%
     </span>
-  )
+  );
 }
 
 function MemberKpiCard({
@@ -65,11 +65,11 @@ function MemberKpiCard({
   range = 30,
   onOpen,
 }: {
-  kpi: MemberKpi
-  range?: number
-  onOpen: () => void
+  kpi: MemberKpi;
+  range?: number;
+  onOpen: () => void;
 }) {
-  const before = k.total - k.change
+  const before = k.total - k.change;
 
   return (
     <article className="group flex min-w-0 flex-col rounded-[13px] border border-border/70 bg-muted/70 p-2.5 pb-0 transition-colors hover:border-foreground/15 dark:bg-muted/40">
@@ -95,81 +95,83 @@ function MemberKpiCard({
         <p className="min-w-0 flex-1 truncate text-[15px] leading-5 text-muted-foreground">
           <span className="font-semibold text-foreground tabular-nums">
             {count(k.change, true)}
-          </span>{' '}
-          vs last {String(range).padStart(2, '0')} days
+          </span>{" "}
+          vs last {String(range).padStart(2, "0")} days
         </p>
         <Button
           type="button"
           aria-label={`Filter table by ${k.name}`}
           onClick={onOpen}
-          variant={'ghost'}
+          variant={"ghost"}
         >
           <ArrowRight className="size-4 text-muted-foreground" aria-hidden />
         </Button>
       </div>
     </article>
-  )
+  );
 }
 
 function RouteComponent() {
-  const { data: membersData, status } = useQuery(memberQueries.list())
+  const { data: membersData, status } = useQuery(memberQueries.list());
 
   // Void placeholder until table filter state is wired
   const handleApplyFilter = (filterKey: string): void => {
-    void filterKey
-  }
+    void filterKey;
+  };
 
   const handleExportMembers = (): void => {
-    void membersData
-  }
+    void membersData;
+  };
 
   const kpis = useMemo<MemberKpi[]>(() => {
-    const list = membersData?.data ?? []
-    const totalCount = list.length
-    const activeCount = list.filter((m) => m.status === 'ACTIVE').length
-    const studentCount = list.filter((m) => m.roles?.includes('STUDENT')).length
+    const list = membersData?.data ?? [];
+    const totalCount = list.length;
+    const activeCount = list.filter((m) => m.status === "ACTIVE").length;
+    const studentCount = list.filter((m) =>
+      m.roles?.includes("STUDENT"),
+    ).length;
     const staffCount = list.filter(
-      (m) => m.roles?.includes('INSTRUCTOR') || m.roles?.includes('ADMIN'),
-    ).length
+      (m) => m.roles?.includes("INSTRUCTOR") || m.roles?.includes("ADMIN"),
+    ).length;
 
     return [
       {
-        id: 'ALL',
-        audience: 'Total Members',
-        name: 'All Members',
+        id: "ALL",
+        audience: "Total Members",
+        name: "All Members",
         total: totalCount,
         change: 12,
         icon: <Users3 className="size-[19px]" aria-hidden />,
       },
       {
-        id: 'ACTIVE',
-        audience: 'Active Accounts',
-        name: 'Active Members',
+        id: "ACTIVE",
+        audience: "Active Accounts",
+        name: "Active Members",
         total: activeCount,
         change: 8,
         icon: <UserCheck className="size-[19px]" aria-hidden />,
       },
       {
-        id: 'STUDENT',
-        audience: 'Students',
-        name: 'Students',
+        id: "STUDENT",
+        audience: "Students",
+        name: "Students",
         total: studentCount,
         change: 10,
         icon: <GraduationCap className="size-[19px]" aria-hidden />,
       },
       {
-        id: 'STAFF',
-        audience: 'Instructors & Staff',
-        name: 'Instructors & Staff',
+        id: "STAFF",
+        audience: "Instructors & Staff",
+        name: "Instructors & Staff",
         total: staffCount,
         change: 2,
         icon: <ShieldCheck className="size-[19px]" aria-hidden />,
       },
-    ]
-  }, [membersData])
+    ];
+  }, [membersData]);
 
-  if (status === 'pending') return <div className="p-4">Loading...</div>
-  if (status === 'error') return <div className="p-4">Error</div>
+  if (status === "pending") return <div className="p-4">Loading...</div>;
+  if (status === "error") return <div className="p-4">Error</div>;
 
   return (
     <section
@@ -190,7 +192,7 @@ function RouteComponent() {
 
         <div className="flex flex-wrap items-center gap-2">
           <Link
-            className={buttonVariants({ variant: 'outline' })}
+            className={buttonVariants({ variant: "outline" })}
             to="/app/members/invites"
           >
             <BookOpen className="size-4" aria-hidden />
@@ -222,5 +224,5 @@ function RouteComponent() {
         </main>
       </div>
     </section>
-  )
+  );
 }

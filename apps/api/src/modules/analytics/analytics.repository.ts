@@ -25,7 +25,9 @@ export interface StudentEnrollmentRow {
 export class AnalyticsRepository {
   constructor(private readonly tx: AppTx) {}
 
-  async getAdminDashboardCounts(tenantId: string): Promise<AdminDashboardCounts> {
+  async getAdminDashboardCounts(
+    tenantId: string,
+  ): Promise<AdminDashboardCounts> {
     const [memberRow] = await this.tx
       .select({ value: count() })
       .from(tTenantMembership)

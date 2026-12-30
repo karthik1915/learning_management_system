@@ -1,4 +1,9 @@
-import type { QuizMetadata, QuizOptionKey, QuizOptionsMap, QuizType } from "@/db/schemas/learning";
+import type {
+  QuizMetadata,
+  QuizOptionKey,
+  QuizOptionsMap,
+  QuizType,
+} from "@/db/schemas/learning";
 import { QuizRepository } from "../quiz.repository";
 
 export type QuizViewer = {

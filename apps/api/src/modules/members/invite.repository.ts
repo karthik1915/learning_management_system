@@ -1,7 +1,13 @@
 import { and, desc, eq, ilike, inArray, sql } from "drizzle-orm";
 
 import type { AppTx } from "@/db/app-client";
-import { tTenant, tTenantInvitation, tTenantMemberProfile, tTenantMembership, tTenantRole } from "@/db/schemas/tenant";
+import {
+  tTenant,
+  tTenantInvitation,
+  tTenantMemberProfile,
+  tTenantMembership,
+  tTenantRole,
+} from "@/db/schemas/tenant";
 import { InvitesQueryParams } from "@lms/contracts";
 import { user } from "@/db/schemas";
 
@@ -81,10 +87,7 @@ export class InvitesRepository {
     return inserted;
   }
 
-  async list(
-    tenantId: string,
-    query: InvitesQueryParams,
-  ) {
+  async list(tenantId: string, query: InvitesQueryParams) {
     const roleFilter = query.role
       ? eq(tTenantRole.code, query.role.toUpperCase())
       : undefined;
@@ -117,11 +120,14 @@ export class InvitesRepository {
             eq(tTenantRole.id, tTenantInvitation.roleId),
             eq(tTenantRole.tenantId, tTenantInvitation.tenantId),
           ),
-      )
-        .leftJoin(tTenantMembership, eq(tTenantMembership.userId, tTenantInvitation.invitedBy))
+        )
+        .leftJoin(
+          tTenantMembership,
+          eq(tTenantMembership.userId, tTenantInvitation.invitedBy),
+        )
         .leftJoin(
           tTenantMemberProfile,
-          eq(tTenantMemberProfile.membershipId, tTenantMembership.id)
+          eq(tTenantMemberProfile.membershipId, tTenantMembership.id),
         )
         .where(where)
         .orderBy(desc(tTenantInvitation.createdAt))
@@ -174,12 +180,11 @@ export class InvitesRepository {
     );
   }
 
-
   async getPublicByToken(tokenHash: string) {
     const [row] = await this.tx
       .select({
         id: tTenantInvitation.id,
-        name:tTenantInvitation.name,
+        name: tTenantInvitation.name,
         email: tTenantInvitation.email,
         status: tTenantInvitation.status,
         expiresAt: tTenantInvitation.expiresAt,
@@ -190,18 +195,26 @@ export class InvitesRepository {
         inviterAvatarUrl: tTenantMemberProfile.avatarUrl,
         roleCode: tTenantRole.code,
         roleLabel: tTenantRole.name,
-        rolePermissions: sql<string[]>`coalesce(${tTenantRole.permissions}, '[]'::jsonb)`,
+        rolePermissions: sql<
+          string[]
+        >`coalesce(${tTenantRole.permissions}, '[]'::jsonb)`,
       })
       .from(tTenantInvitation)
       .innerJoin(tTenant, eq(tTenant.id, tTenantInvitation.tenantId))
       .innerJoin(tTenantRole, eq(tTenantRole.id, tTenantInvitation.roleId))
-      .leftJoin(tTenantMembership, eq(tTenantMembership.userId, tTenantInvitation.invitedBy))
-      .leftJoin(tTenantMemberProfile, eq(tTenantMemberProfile.membershipId, tTenantMembership.id))
+      .leftJoin(
+        tTenantMembership,
+        eq(tTenantMembership.userId, tTenantInvitation.invitedBy),
+      )
+      .leftJoin(
+        tTenantMemberProfile,
+        eq(tTenantMemberProfile.membershipId, tTenantMembership.id),
+      )
       .where(eq(tTenantInvitation.tokenHash, tokenHash))
       .limit(1);
 
     return row ?? null;
   }
 
-  async updateInvitation ()  {}
+  async updateInvitation() {}
 }

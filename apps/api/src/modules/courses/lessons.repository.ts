@@ -107,11 +107,7 @@ export class LessonsRepository {
   }
 
   /** Single lesson within a course; pass `publishedOnly = true` to hide drafts from students. */
-  async findById(
-    tenantId: string,
-    courseId: string,
-    lessonId: string,
-  ) {
+  async findById(tenantId: string, courseId: string, lessonId: string) {
     const [lessonRow] = await this.tx
       .select({
         id: lessonTable.id,
@@ -309,87 +305,92 @@ export class LessonsRepository {
   }
 
   /** Returns the next 1-based sort order inside a lesson for active blocks. */
-    async nextBlockSortOrder(tenantId: string, lessonId: string): Promise<number> {
-      const [row] = await this.tx
-        .select({
-          maxOrder: sql<number>`coalesce(max(${blockTable.sortOrder}), 0)::int`,
-        })
-        .from(blockTable)
-        .where(
-          and(
-            eq(blockTable.tenantId, tenantId),
-            eq(blockTable.lessonId, lessonId),
-            isNull(blockTable.effectiveEndDate),
-          ),
-        );
+  async nextBlockSortOrder(
+    tenantId: string,
+    lessonId: string,
+  ): Promise<number> {
+    const [row] = await this.tx
+      .select({
+        maxOrder: sql<number>`coalesce(max(${blockTable.sortOrder}), 0)::int`,
+      })
+      .from(blockTable)
+      .where(
+        and(
+          eq(blockTable.tenantId, tenantId),
+          eq(blockTable.lessonId, lessonId),
+          isNull(blockTable.effectiveEndDate),
+        ),
+      );
 
-      return (row?.maxOrder ?? 0) + 1;
-    }
+    return (row?.maxOrder ?? 0) + 1;
+  }
 
-    async insertBlock(input: InsertLessonBlockInput) {
-      const [created] = await this.tx
-        .insert(blockTable)
-        .values({
-          tenantId: input.tenantId,
-          lessonId: input.lessonId,
-          blockType: input.blockType,
-          title: input.title ?? null,
-          bodyMarkdown: input.bodyMarkdown ?? null,
-          resourceProvider: input.resourceProvider ?? null,
-          resourceUrl: input.resourceUrl ?? null,
-          resourceName: input.resourceName ?? null,
-          mimeType: input.mimeType ?? null,
-          sizeBytes: input.sizeBytes ?? null,
-          durationSeconds: input.durationSeconds ?? null,
-          refId: input.refId ?? null,
-          config: input.config ?? {},
-          sortOrder: input.sortOrder,
-          isRequired: input.isRequired ?? true,
-          createdBy: input.createdBy ?? null,
-        })
-        .returning();
+  async insertBlock(input: InsertLessonBlockInput) {
+    const [created] = await this.tx
+      .insert(blockTable)
+      .values({
+        tenantId: input.tenantId,
+        lessonId: input.lessonId,
+        blockType: input.blockType,
+        title: input.title ?? null,
+        bodyMarkdown: input.bodyMarkdown ?? null,
+        resourceProvider: input.resourceProvider ?? null,
+        resourceUrl: input.resourceUrl ?? null,
+        resourceName: input.resourceName ?? null,
+        mimeType: input.mimeType ?? null,
+        sizeBytes: input.sizeBytes ?? null,
+        durationSeconds: input.durationSeconds ?? null,
+        refId: input.refId ?? null,
+        config: input.config ?? {},
+        sortOrder: input.sortOrder,
+        isRequired: input.isRequired ?? true,
+        createdBy: input.createdBy ?? null,
+      })
+      .returning();
 
-      return created;
-    }
-
+    return created;
+  }
 
   async updateBlock(input: UpdateLessonBlockInput) {
-      const { tenantId, lessonId, blockId, updatedBy, patch } = input;
+    const { tenantId, lessonId, blockId, updatedBy, patch } = input;
 
-      const setValues: Partial<typeof blockTable.$inferInsert> = {
-        updatedBy,
-      };
+    const setValues: Partial<typeof blockTable.$inferInsert> = {
+      updatedBy,
+    };
 
-      if (patch.blockType !== undefined) setValues.blockType = patch.blockType;
-      if (patch.title !== undefined) setValues.title = patch.title;
-      if (patch.bodyMarkdown !== undefined) setValues.bodyMarkdown = patch.bodyMarkdown;
-      if (patch.resourceProvider !== undefined) {
-        setValues.resourceProvider = patch.resourceProvider;
-      }
-      if (patch.resourceUrl !== undefined) setValues.resourceUrl = patch.resourceUrl;
-      if (patch.resourceName !== undefined) setValues.resourceName = patch.resourceName;
-      if (patch.mimeType !== undefined) setValues.mimeType = patch.mimeType;
-      if (patch.sizeBytes !== undefined) setValues.sizeBytes = patch.sizeBytes;
-      if (patch.durationSeconds !== undefined) {
-        setValues.durationSeconds = patch.durationSeconds;
-      }
-      if (patch.refId !== undefined) setValues.refId = patch.refId;
-      if (patch.config !== undefined) setValues.config = patch.config;
-      if (patch.isRequired !== undefined) setValues.isRequired = patch.isRequired;
-
-      const [updated] = await this.tx
-        .update(blockTable)
-        .set(setValues)
-        .where(
-          and(
-            eq(blockTable.tenantId, tenantId),
-            eq(blockTable.lessonId, lessonId),
-            eq(blockTable.id, blockId),
-            isNull(blockTable.effectiveEndDate),
-          ),
-        )
-        .returning();
-
-      return updated ?? null;
+    if (patch.blockType !== undefined) setValues.blockType = patch.blockType;
+    if (patch.title !== undefined) setValues.title = patch.title;
+    if (patch.bodyMarkdown !== undefined)
+      setValues.bodyMarkdown = patch.bodyMarkdown;
+    if (patch.resourceProvider !== undefined) {
+      setValues.resourceProvider = patch.resourceProvider;
     }
+    if (patch.resourceUrl !== undefined)
+      setValues.resourceUrl = patch.resourceUrl;
+    if (patch.resourceName !== undefined)
+      setValues.resourceName = patch.resourceName;
+    if (patch.mimeType !== undefined) setValues.mimeType = patch.mimeType;
+    if (patch.sizeBytes !== undefined) setValues.sizeBytes = patch.sizeBytes;
+    if (patch.durationSeconds !== undefined) {
+      setValues.durationSeconds = patch.durationSeconds;
+    }
+    if (patch.refId !== undefined) setValues.refId = patch.refId;
+    if (patch.config !== undefined) setValues.config = patch.config;
+    if (patch.isRequired !== undefined) setValues.isRequired = patch.isRequired;
+
+    const [updated] = await this.tx
+      .update(blockTable)
+      .set(setValues)
+      .where(
+        and(
+          eq(blockTable.tenantId, tenantId),
+          eq(blockTable.lessonId, lessonId),
+          eq(blockTable.id, blockId),
+          isNull(blockTable.effectiveEndDate),
+        ),
+      )
+      .returning();
+
+    return updated ?? null;
+  }
 }
