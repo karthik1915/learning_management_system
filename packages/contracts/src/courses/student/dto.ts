@@ -1,5 +1,5 @@
-import { z } from 'zod'
-import { courseBaseItemSchema } from '../../courses/base'
+import { z } from "zod";
+import { courseBaseItemSchema } from "../../courses/base";
 
 export const studentCourseListItemSchema = courseBaseItemSchema.extend({
   enrollmentId: z.string().nullable().optional(),
@@ -9,12 +9,12 @@ export const studentCourseListItemSchema = courseBaseItemSchema.extend({
   lastAccessedAt: z.string().nullable().optional(),
   dueDate: z.string().nullable().optional(),
   isLocked: z.boolean().optional(),
-})
-export type StudentCourseListItem = z.infer<typeof studentCourseListItemSchema>
+});
+export type StudentCourseListItem = z.infer<typeof studentCourseListItemSchema>;
 
 export const studentCourseListResponseSchema = z.array(
   studentCourseListItemSchema,
-)
+);
 export type StudentCourseListResponse = z.infer<
   typeof studentCourseListResponseSchema
->
+>;

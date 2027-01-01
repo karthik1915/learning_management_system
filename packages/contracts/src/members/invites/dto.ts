@@ -13,7 +13,7 @@ export const inviteItemSchema = z.object({
   role: z.string().trim().min(1).max(20).nonempty(),
   expiresInDays: z.number().int().min(1).max(90).optional(),
 });
-export type InviteItemType = z.infer<typeof inviteItemSchema>
+export type InviteItemType = z.infer<typeof inviteItemSchema>;
 
 const isoDateOrDateSchema = z.union([z.iso.datetime(), z.date()]);
 
@@ -69,7 +69,7 @@ export type BulkInviteResponse = z.infer<typeof bulkInviteResponseSchema>;
 
 export const inviteListItemSchema = z.object({
   id: z.uuid(),
-  name:z.string().nonempty(),
+  name: z.string().nonempty(),
   email: z.email(),
   roleId: z.uuid(),
   roleCode: z.string().nullable(),
@@ -105,8 +105,6 @@ export type InviteListItem = z.infer<typeof inviteListItemSchema>;
 export type InvitesListMeta = z.infer<typeof invitesListMetaSchema>;
 export type InvitesListSummary = z.infer<typeof invitesSummarySchema>;
 export type InvitesListResponse = z.infer<typeof invitesListResponseSchema>;
-
-
 
 export const getInvitationResponseSchema = z.object({
   id: z.uuid(),

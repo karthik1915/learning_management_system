@@ -1,3 +1,3 @@
-export * from "./courses"
-export * from "./members"
+export * from "./courses";
+export * from "./members";
 export * from "./analytics";

@@ -37,7 +37,9 @@ export const dashboardResponseSchema = z.discriminatedUnion("role", [
   adminDashboardDtoSchema,
 ]);
 
-export type StudentDashboardCourse = z.infer<typeof studentDashboardCourseSchema>;
+export type StudentDashboardCourse = z.infer<
+  typeof studentDashboardCourseSchema
+>;
 export type StudentDashboardDto = z.infer<typeof studentDashboardDtoSchema>;
 export type AdminDashboardDto = z.infer<typeof adminDashboardDtoSchema>;
 export type DashboardResponse = z.infer<typeof dashboardResponseSchema>;

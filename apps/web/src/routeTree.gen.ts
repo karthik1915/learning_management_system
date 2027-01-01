@@ -8,485 +8,485 @@
 // You should NOT make any changes in this file as it will be overwritten.
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
-import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
-import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
-import { Route as AuthenticatedAppRouteRouteImport } from './routes/_authenticated/app/route'
-import { Route as AuthenticatedExecuteRouteRouteImport } from './routes/_authenticated/execute/route'
-import { Route as AuthInvitationRouteImport } from './routes/auth/invitation'
-import { Route as AuthLoginRouteImport } from './routes/auth/login'
-import { Route as AuthSignupRouteImport } from './routes/auth/signup'
-import { Route as AuthenticatedAppIndexRouteImport } from './routes/_authenticated/app/index'
-import { Route as AuthenticatedExecutePlaygroundRouteImport } from './routes/_authenticated/execute/playground'
-import { Route as AuthenticatedAppCoursesIndexRouteImport } from './routes/_authenticated/app/courses/index'
-import { Route as AuthenticatedAppCoursesCourseIdRouteRouteImport } from './routes/_authenticated/app/courses/$courseId/route'
-import { Route as AuthenticatedAppCoursesAnalyticsRouteImport } from './routes/_authenticated/app/courses/analytics'
-import { Route as AuthenticatedAppFileManagerIndexRouteImport } from './routes/_authenticated/app/file-manager/index'
-import { Route as AuthenticatedAppFileManagerCertificatesRouteImport } from './routes/_authenticated/app/file-manager/certificates'
-import { Route as AuthenticatedAppMembersIndexRouteImport } from './routes/_authenticated/app/members/index'
-import { Route as AuthenticatedAppMembersIdRouteImport } from './routes/_authenticated/app/members/$id'
-import { Route as AuthenticatedAppMembersAnalyticsRouteImport } from './routes/_authenticated/app/members/analytics'
-import { Route as AuthenticatedAppMembersInvitesRouteImport } from './routes/_authenticated/app/members/invites'
-import { Route as AuthenticatedAppProfileIndexRouteImport } from './routes/_authenticated/app/profile/index'
-import { Route as AuthenticatedAppSettingsIndexRouteImport } from './routes/_authenticated/app/settings/index'
-import { Route as AuthenticatedAppCoursesCourseIdIndexRouteImport } from './routes/_authenticated/app/courses/$courseId/index'
-import { Route as AuthenticatedAppCoursesCourseIdLessonIdRouteImport } from './routes/_authenticated/app/courses/$courseId/$lessonId'
-import { Route as AuthenticatedAppCoursesCourseIdEditRouteImport } from './routes/_authenticated/app/courses/_.$courseId.edit'
+import { Route as rootRouteImport } from "./routes/__root";
+import { Route as IndexRouteImport } from "./routes/index";
+import { Route as AuthenticatedRouteImport } from "./routes/_authenticated";
+import { Route as AuthenticatedAppRouteRouteImport } from "./routes/_authenticated/app/route";
+import { Route as AuthenticatedExecuteRouteRouteImport } from "./routes/_authenticated/execute/route";
+import { Route as AuthInvitationRouteImport } from "./routes/auth/invitation";
+import { Route as AuthLoginRouteImport } from "./routes/auth/login";
+import { Route as AuthSignupRouteImport } from "./routes/auth/signup";
+import { Route as AuthenticatedAppIndexRouteImport } from "./routes/_authenticated/app/index";
+import { Route as AuthenticatedExecutePlaygroundRouteImport } from "./routes/_authenticated/execute/playground";
+import { Route as AuthenticatedAppCoursesIndexRouteImport } from "./routes/_authenticated/app/courses/index";
+import { Route as AuthenticatedAppCoursesCourseIdRouteRouteImport } from "./routes/_authenticated/app/courses/$courseId/route";
+import { Route as AuthenticatedAppCoursesAnalyticsRouteImport } from "./routes/_authenticated/app/courses/analytics";
+import { Route as AuthenticatedAppFileManagerIndexRouteImport } from "./routes/_authenticated/app/file-manager/index";
+import { Route as AuthenticatedAppFileManagerCertificatesRouteImport } from "./routes/_authenticated/app/file-manager/certificates";
+import { Route as AuthenticatedAppMembersIndexRouteImport } from "./routes/_authenticated/app/members/index";
+import { Route as AuthenticatedAppMembersIdRouteImport } from "./routes/_authenticated/app/members/$id";
+import { Route as AuthenticatedAppMembersAnalyticsRouteImport } from "./routes/_authenticated/app/members/analytics";
+import { Route as AuthenticatedAppMembersInvitesRouteImport } from "./routes/_authenticated/app/members/invites";
+import { Route as AuthenticatedAppProfileIndexRouteImport } from "./routes/_authenticated/app/profile/index";
+import { Route as AuthenticatedAppSettingsIndexRouteImport } from "./routes/_authenticated/app/settings/index";
+import { Route as AuthenticatedAppCoursesCourseIdIndexRouteImport } from "./routes/_authenticated/app/courses/$courseId/index";
+import { Route as AuthenticatedAppCoursesCourseIdLessonIdRouteImport } from "./routes/_authenticated/app/courses/$courseId/$lessonId";
+import { Route as AuthenticatedAppCoursesCourseIdEditRouteImport } from "./routes/_authenticated/app/courses/_.$courseId.edit";
 
 const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+  id: "/",
+  path: "/",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const AuthenticatedRoute = AuthenticatedRouteImport.update({
-  id: '/_authenticated',
+  id: "/_authenticated",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const AuthenticatedAppRouteRoute = AuthenticatedAppRouteRouteImport.update({
-  id: '/app',
-  path: '/app',
+  id: "/app",
+  path: "/app",
   getParentRoute: () => AuthenticatedRoute,
-} as any)
+} as any);
 const AuthenticatedExecuteRouteRoute =
   AuthenticatedExecuteRouteRouteImport.update({
-    id: '/execute',
-    path: '/execute',
+    id: "/execute",
+    path: "/execute",
     getParentRoute: () => AuthenticatedRoute,
-  } as any)
+  } as any);
 const AuthInvitationRoute = AuthInvitationRouteImport.update({
-  id: '/auth/invitation',
-  path: '/auth/invitation',
+  id: "/auth/invitation",
+  path: "/auth/invitation",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const AuthLoginRoute = AuthLoginRouteImport.update({
-  id: '/auth/login',
-  path: '/auth/login',
+  id: "/auth/login",
+  path: "/auth/login",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const AuthSignupRoute = AuthSignupRouteImport.update({
-  id: '/auth/signup',
-  path: '/auth/signup',
+  id: "/auth/signup",
+  path: "/auth/signup",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any);
 const AuthenticatedAppIndexRoute = AuthenticatedAppIndexRouteImport.update({
-  id: '/',
-  path: '/',
+  id: "/",
+  path: "/",
   getParentRoute: () => AuthenticatedAppRouteRoute,
-} as any)
+} as any);
 const AuthenticatedExecutePlaygroundRoute =
   AuthenticatedExecutePlaygroundRouteImport.update({
-    id: '/playground',
-    path: '/playground',
+    id: "/playground",
+    path: "/playground",
     getParentRoute: () => AuthenticatedExecuteRouteRoute,
-  } as any)
+  } as any);
 const AuthenticatedAppCoursesIndexRoute =
   AuthenticatedAppCoursesIndexRouteImport.update({
-    id: '/courses/',
-    path: '/courses/',
+    id: "/courses/",
+    path: "/courses/",
     getParentRoute: () => AuthenticatedAppRouteRoute,
-  } as any)
+  } as any);
 const AuthenticatedAppCoursesCourseIdRouteRoute =
   AuthenticatedAppCoursesCourseIdRouteRouteImport.update({
-    id: '/courses/$courseId',
-    path: '/courses/$courseId',
+    id: "/courses/$courseId",
+    path: "/courses/$courseId",
     getParentRoute: () => AuthenticatedAppRouteRoute,
-  } as any)
+  } as any);
 const AuthenticatedAppCoursesAnalyticsRoute =
   AuthenticatedAppCoursesAnalyticsRouteImport.update({
-    id: '/courses/analytics',
-    path: '/courses/analytics',
+    id: "/courses/analytics",
+    path: "/courses/analytics",
     getParentRoute: () => AuthenticatedAppRouteRoute,
-  } as any)
+  } as any);
 const AuthenticatedAppFileManagerIndexRoute =
   AuthenticatedAppFileManagerIndexRouteImport.update({
-    id: '/file-manager/',
-    path: '/file-manager/',
+    id: "/file-manager/",
+    path: "/file-manager/",
     getParentRoute: () => AuthenticatedAppRouteRoute,
-  } as any)
+  } as any);
 const AuthenticatedAppFileManagerCertificatesRoute =
   AuthenticatedAppFileManagerCertificatesRouteImport.update({
-    id: '/file-manager/certificates',
-    path: '/file-manager/certificates',
+    id: "/file-manager/certificates",
+    path: "/file-manager/certificates",
     getParentRoute: () => AuthenticatedAppRouteRoute,
-  } as any)
+  } as any);
 const AuthenticatedAppMembersIndexRoute =
   AuthenticatedAppMembersIndexRouteImport.update({
-    id: '/members/',
-    path: '/members/',
+    id: "/members/",
+    path: "/members/",
     getParentRoute: () => AuthenticatedAppRouteRoute,
-  } as any)
+  } as any);
 const AuthenticatedAppMembersIdRoute =
   AuthenticatedAppMembersIdRouteImport.update({
-    id: '/members/$id',
-    path: '/members/$id',
+    id: "/members/$id",
+    path: "/members/$id",
     getParentRoute: () => AuthenticatedAppRouteRoute,
-  } as any)
+  } as any);
 const AuthenticatedAppMembersAnalyticsRoute =
   AuthenticatedAppMembersAnalyticsRouteImport.update({
-    id: '/members/analytics',
-    path: '/members/analytics',
+    id: "/members/analytics",
+    path: "/members/analytics",
     getParentRoute: () => AuthenticatedAppRouteRoute,
-  } as any)
+  } as any);
 const AuthenticatedAppMembersInvitesRoute =
   AuthenticatedAppMembersInvitesRouteImport.update({
-    id: '/members/invites',
-    path: '/members/invites',
+    id: "/members/invites",
+    path: "/members/invites",
     getParentRoute: () => AuthenticatedAppRouteRoute,
-  } as any)
+  } as any);
 const AuthenticatedAppProfileIndexRoute =
   AuthenticatedAppProfileIndexRouteImport.update({
-    id: '/profile/',
-    path: '/profile/',
+    id: "/profile/",
+    path: "/profile/",
     getParentRoute: () => AuthenticatedAppRouteRoute,
-  } as any)
+  } as any);
 const AuthenticatedAppSettingsIndexRoute =
   AuthenticatedAppSettingsIndexRouteImport.update({
-    id: '/settings/',
-    path: '/settings/',
+    id: "/settings/",
+    path: "/settings/",
     getParentRoute: () => AuthenticatedAppRouteRoute,
-  } as any)
+  } as any);
 const AuthenticatedAppCoursesCourseIdIndexRoute =
   AuthenticatedAppCoursesCourseIdIndexRouteImport.update({
-    id: '/',
-    path: '/',
+    id: "/",
+    path: "/",
     getParentRoute: () => AuthenticatedAppCoursesCourseIdRouteRoute,
-  } as any)
+  } as any);
 const AuthenticatedAppCoursesCourseIdLessonIdRoute =
   AuthenticatedAppCoursesCourseIdLessonIdRouteImport.update({
-    id: '/$lessonId',
-    path: '/$lessonId',
+    id: "/$lessonId",
+    path: "/$lessonId",
     getParentRoute: () => AuthenticatedAppCoursesCourseIdRouteRoute,
-  } as any)
+  } as any);
 const AuthenticatedAppCoursesCourseIdEditRoute =
   AuthenticatedAppCoursesCourseIdEditRouteImport.update({
-    id: '/courses/_/$courseId/edit',
-    path: '/courses/$courseId/edit',
+    id: "/courses/_/$courseId/edit",
+    path: "/courses/$courseId/edit",
     getParentRoute: () => AuthenticatedAppRouteRoute,
-  } as any)
+  } as any);
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
-  '/app': typeof AuthenticatedAppRouteRouteWithChildren
-  '/execute': typeof AuthenticatedExecuteRouteRouteWithChildren
-  '/auth/invitation': typeof AuthInvitationRoute
-  '/auth/login': typeof AuthLoginRoute
-  '/auth/signup': typeof AuthSignupRoute
-  '/execute/playground': typeof AuthenticatedExecutePlaygroundRoute
-  '/app/': typeof AuthenticatedAppIndexRoute
-  '/app/courses/$courseId': typeof AuthenticatedAppCoursesCourseIdRouteRouteWithChildren
-  '/app/courses/analytics': typeof AuthenticatedAppCoursesAnalyticsRoute
-  '/app/file-manager/certificates': typeof AuthenticatedAppFileManagerCertificatesRoute
-  '/app/members/$id': typeof AuthenticatedAppMembersIdRoute
-  '/app/members/analytics': typeof AuthenticatedAppMembersAnalyticsRoute
-  '/app/members/invites': typeof AuthenticatedAppMembersInvitesRoute
-  '/app/courses/': typeof AuthenticatedAppCoursesIndexRoute
-  '/app/file-manager/': typeof AuthenticatedAppFileManagerIndexRoute
-  '/app/members/': typeof AuthenticatedAppMembersIndexRoute
-  '/app/profile/': typeof AuthenticatedAppProfileIndexRoute
-  '/app/settings/': typeof AuthenticatedAppSettingsIndexRoute
-  '/app/courses/$courseId/$lessonId': typeof AuthenticatedAppCoursesCourseIdLessonIdRoute
-  '/app/courses/$courseId/': typeof AuthenticatedAppCoursesCourseIdIndexRoute
-  '/app/courses/$courseId/edit': typeof AuthenticatedAppCoursesCourseIdEditRoute
+  "/": typeof IndexRoute;
+  "/app": typeof AuthenticatedAppRouteRouteWithChildren;
+  "/execute": typeof AuthenticatedExecuteRouteRouteWithChildren;
+  "/auth/invitation": typeof AuthInvitationRoute;
+  "/auth/login": typeof AuthLoginRoute;
+  "/auth/signup": typeof AuthSignupRoute;
+  "/execute/playground": typeof AuthenticatedExecutePlaygroundRoute;
+  "/app/": typeof AuthenticatedAppIndexRoute;
+  "/app/courses/$courseId": typeof AuthenticatedAppCoursesCourseIdRouteRouteWithChildren;
+  "/app/courses/analytics": typeof AuthenticatedAppCoursesAnalyticsRoute;
+  "/app/file-manager/certificates": typeof AuthenticatedAppFileManagerCertificatesRoute;
+  "/app/members/$id": typeof AuthenticatedAppMembersIdRoute;
+  "/app/members/analytics": typeof AuthenticatedAppMembersAnalyticsRoute;
+  "/app/members/invites": typeof AuthenticatedAppMembersInvitesRoute;
+  "/app/courses/": typeof AuthenticatedAppCoursesIndexRoute;
+  "/app/file-manager/": typeof AuthenticatedAppFileManagerIndexRoute;
+  "/app/members/": typeof AuthenticatedAppMembersIndexRoute;
+  "/app/profile/": typeof AuthenticatedAppProfileIndexRoute;
+  "/app/settings/": typeof AuthenticatedAppSettingsIndexRoute;
+  "/app/courses/$courseId/$lessonId": typeof AuthenticatedAppCoursesCourseIdLessonIdRoute;
+  "/app/courses/$courseId/": typeof AuthenticatedAppCoursesCourseIdIndexRoute;
+  "/app/courses/$courseId/edit": typeof AuthenticatedAppCoursesCourseIdEditRoute;
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
-  '/execute': typeof AuthenticatedExecuteRouteRouteWithChildren
-  '/auth/invitation': typeof AuthInvitationRoute
-  '/auth/login': typeof AuthLoginRoute
-  '/auth/signup': typeof AuthSignupRoute
-  '/execute/playground': typeof AuthenticatedExecutePlaygroundRoute
-  '/app': typeof AuthenticatedAppIndexRoute
-  '/app/courses/analytics': typeof AuthenticatedAppCoursesAnalyticsRoute
-  '/app/file-manager/certificates': typeof AuthenticatedAppFileManagerCertificatesRoute
-  '/app/members/$id': typeof AuthenticatedAppMembersIdRoute
-  '/app/members/analytics': typeof AuthenticatedAppMembersAnalyticsRoute
-  '/app/members/invites': typeof AuthenticatedAppMembersInvitesRoute
-  '/app/courses': typeof AuthenticatedAppCoursesIndexRoute
-  '/app/file-manager': typeof AuthenticatedAppFileManagerIndexRoute
-  '/app/members': typeof AuthenticatedAppMembersIndexRoute
-  '/app/profile': typeof AuthenticatedAppProfileIndexRoute
-  '/app/settings': typeof AuthenticatedAppSettingsIndexRoute
-  '/app/courses/$courseId/$lessonId': typeof AuthenticatedAppCoursesCourseIdLessonIdRoute
-  '/app/courses/$courseId': typeof AuthenticatedAppCoursesCourseIdIndexRoute
-  '/app/courses/$courseId/edit': typeof AuthenticatedAppCoursesCourseIdEditRoute
+  "/": typeof IndexRoute;
+  "/execute": typeof AuthenticatedExecuteRouteRouteWithChildren;
+  "/auth/invitation": typeof AuthInvitationRoute;
+  "/auth/login": typeof AuthLoginRoute;
+  "/auth/signup": typeof AuthSignupRoute;
+  "/execute/playground": typeof AuthenticatedExecutePlaygroundRoute;
+  "/app": typeof AuthenticatedAppIndexRoute;
+  "/app/courses/analytics": typeof AuthenticatedAppCoursesAnalyticsRoute;
+  "/app/file-manager/certificates": typeof AuthenticatedAppFileManagerCertificatesRoute;
+  "/app/members/$id": typeof AuthenticatedAppMembersIdRoute;
+  "/app/members/analytics": typeof AuthenticatedAppMembersAnalyticsRoute;
+  "/app/members/invites": typeof AuthenticatedAppMembersInvitesRoute;
+  "/app/courses": typeof AuthenticatedAppCoursesIndexRoute;
+  "/app/file-manager": typeof AuthenticatedAppFileManagerIndexRoute;
+  "/app/members": typeof AuthenticatedAppMembersIndexRoute;
+  "/app/profile": typeof AuthenticatedAppProfileIndexRoute;
+  "/app/settings": typeof AuthenticatedAppSettingsIndexRoute;
+  "/app/courses/$courseId/$lessonId": typeof AuthenticatedAppCoursesCourseIdLessonIdRoute;
+  "/app/courses/$courseId": typeof AuthenticatedAppCoursesCourseIdIndexRoute;
+  "/app/courses/$courseId/edit": typeof AuthenticatedAppCoursesCourseIdEditRoute;
 }
 export interface FileRoutesById {
-  __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
-  '/_authenticated': typeof AuthenticatedRouteWithChildren
-  '/_authenticated/app': typeof AuthenticatedAppRouteRouteWithChildren
-  '/_authenticated/execute': typeof AuthenticatedExecuteRouteRouteWithChildren
-  '/auth/invitation': typeof AuthInvitationRoute
-  '/auth/login': typeof AuthLoginRoute
-  '/auth/signup': typeof AuthSignupRoute
-  '/_authenticated/execute/playground': typeof AuthenticatedExecutePlaygroundRoute
-  '/_authenticated/app/': typeof AuthenticatedAppIndexRoute
-  '/_authenticated/app/courses/$courseId': typeof AuthenticatedAppCoursesCourseIdRouteRouteWithChildren
-  '/_authenticated/app/courses/analytics': typeof AuthenticatedAppCoursesAnalyticsRoute
-  '/_authenticated/app/file-manager/certificates': typeof AuthenticatedAppFileManagerCertificatesRoute
-  '/_authenticated/app/members/$id': typeof AuthenticatedAppMembersIdRoute
-  '/_authenticated/app/members/analytics': typeof AuthenticatedAppMembersAnalyticsRoute
-  '/_authenticated/app/members/invites': typeof AuthenticatedAppMembersInvitesRoute
-  '/_authenticated/app/courses/': typeof AuthenticatedAppCoursesIndexRoute
-  '/_authenticated/app/file-manager/': typeof AuthenticatedAppFileManagerIndexRoute
-  '/_authenticated/app/members/': typeof AuthenticatedAppMembersIndexRoute
-  '/_authenticated/app/profile/': typeof AuthenticatedAppProfileIndexRoute
-  '/_authenticated/app/settings/': typeof AuthenticatedAppSettingsIndexRoute
-  '/_authenticated/app/courses/$courseId/$lessonId': typeof AuthenticatedAppCoursesCourseIdLessonIdRoute
-  '/_authenticated/app/courses/$courseId/': typeof AuthenticatedAppCoursesCourseIdIndexRoute
-  '/_authenticated/app/courses/_/$courseId/edit': typeof AuthenticatedAppCoursesCourseIdEditRoute
+  __root__: typeof rootRouteImport;
+  "/": typeof IndexRoute;
+  "/_authenticated": typeof AuthenticatedRouteWithChildren;
+  "/_authenticated/app": typeof AuthenticatedAppRouteRouteWithChildren;
+  "/_authenticated/execute": typeof AuthenticatedExecuteRouteRouteWithChildren;
+  "/auth/invitation": typeof AuthInvitationRoute;
+  "/auth/login": typeof AuthLoginRoute;
+  "/auth/signup": typeof AuthSignupRoute;
+  "/_authenticated/execute/playground": typeof AuthenticatedExecutePlaygroundRoute;
+  "/_authenticated/app/": typeof AuthenticatedAppIndexRoute;
+  "/_authenticated/app/courses/$courseId": typeof AuthenticatedAppCoursesCourseIdRouteRouteWithChildren;
+  "/_authenticated/app/courses/analytics": typeof AuthenticatedAppCoursesAnalyticsRoute;
+  "/_authenticated/app/file-manager/certificates": typeof AuthenticatedAppFileManagerCertificatesRoute;
+  "/_authenticated/app/members/$id": typeof AuthenticatedAppMembersIdRoute;
+  "/_authenticated/app/members/analytics": typeof AuthenticatedAppMembersAnalyticsRoute;
+  "/_authenticated/app/members/invites": typeof AuthenticatedAppMembersInvitesRoute;
+  "/_authenticated/app/courses/": typeof AuthenticatedAppCoursesIndexRoute;
+  "/_authenticated/app/file-manager/": typeof AuthenticatedAppFileManagerIndexRoute;
+  "/_authenticated/app/members/": typeof AuthenticatedAppMembersIndexRoute;
+  "/_authenticated/app/profile/": typeof AuthenticatedAppProfileIndexRoute;
+  "/_authenticated/app/settings/": typeof AuthenticatedAppSettingsIndexRoute;
+  "/_authenticated/app/courses/$courseId/$lessonId": typeof AuthenticatedAppCoursesCourseIdLessonIdRoute;
+  "/_authenticated/app/courses/$courseId/": typeof AuthenticatedAppCoursesCourseIdIndexRoute;
+  "/_authenticated/app/courses/_/$courseId/edit": typeof AuthenticatedAppCoursesCourseIdEditRoute;
 }
 export interface FileRouteTypes {
-  fileRoutesByFullPath: FileRoutesByFullPath
+  fileRoutesByFullPath: FileRoutesByFullPath;
   fullPaths:
-    | '/'
-    | '/app'
-    | '/execute'
-    | '/auth/invitation'
-    | '/auth/login'
-    | '/auth/signup'
-    | '/execute/playground'
-    | '/app/'
-    | '/app/courses/$courseId'
-    | '/app/courses/analytics'
-    | '/app/file-manager/certificates'
-    | '/app/members/$id'
-    | '/app/members/analytics'
-    | '/app/members/invites'
-    | '/app/courses/'
-    | '/app/file-manager/'
-    | '/app/members/'
-    | '/app/profile/'
-    | '/app/settings/'
-    | '/app/courses/$courseId/$lessonId'
-    | '/app/courses/$courseId/'
-    | '/app/courses/$courseId/edit'
-  fileRoutesByTo: FileRoutesByTo
+    | "/"
+    | "/app"
+    | "/execute"
+    | "/auth/invitation"
+    | "/auth/login"
+    | "/auth/signup"
+    | "/execute/playground"
+    | "/app/"
+    | "/app/courses/$courseId"
+    | "/app/courses/analytics"
+    | "/app/file-manager/certificates"
+    | "/app/members/$id"
+    | "/app/members/analytics"
+    | "/app/members/invites"
+    | "/app/courses/"
+    | "/app/file-manager/"
+    | "/app/members/"
+    | "/app/profile/"
+    | "/app/settings/"
+    | "/app/courses/$courseId/$lessonId"
+    | "/app/courses/$courseId/"
+    | "/app/courses/$courseId/edit";
+  fileRoutesByTo: FileRoutesByTo;
   to:
-    | '/'
-    | '/execute'
-    | '/auth/invitation'
-    | '/auth/login'
-    | '/auth/signup'
-    | '/execute/playground'
-    | '/app'
-    | '/app/courses/analytics'
-    | '/app/file-manager/certificates'
-    | '/app/members/$id'
-    | '/app/members/analytics'
-    | '/app/members/invites'
-    | '/app/courses'
-    | '/app/file-manager'
-    | '/app/members'
-    | '/app/profile'
-    | '/app/settings'
-    | '/app/courses/$courseId/$lessonId'
-    | '/app/courses/$courseId'
-    | '/app/courses/$courseId/edit'
+    | "/"
+    | "/execute"
+    | "/auth/invitation"
+    | "/auth/login"
+    | "/auth/signup"
+    | "/execute/playground"
+    | "/app"
+    | "/app/courses/analytics"
+    | "/app/file-manager/certificates"
+    | "/app/members/$id"
+    | "/app/members/analytics"
+    | "/app/members/invites"
+    | "/app/courses"
+    | "/app/file-manager"
+    | "/app/members"
+    | "/app/profile"
+    | "/app/settings"
+    | "/app/courses/$courseId/$lessonId"
+    | "/app/courses/$courseId"
+    | "/app/courses/$courseId/edit";
   id:
-    | '__root__'
-    | '/'
-    | '/_authenticated'
-    | '/_authenticated/app'
-    | '/_authenticated/execute'
-    | '/auth/invitation'
-    | '/auth/login'
-    | '/auth/signup'
-    | '/_authenticated/execute/playground'
-    | '/_authenticated/app/'
-    | '/_authenticated/app/courses/$courseId'
-    | '/_authenticated/app/courses/analytics'
-    | '/_authenticated/app/file-manager/certificates'
-    | '/_authenticated/app/members/$id'
-    | '/_authenticated/app/members/analytics'
-    | '/_authenticated/app/members/invites'
-    | '/_authenticated/app/courses/'
-    | '/_authenticated/app/file-manager/'
-    | '/_authenticated/app/members/'
-    | '/_authenticated/app/profile/'
-    | '/_authenticated/app/settings/'
-    | '/_authenticated/app/courses/$courseId/$lessonId'
-    | '/_authenticated/app/courses/$courseId/'
-    | '/_authenticated/app/courses/_/$courseId/edit'
-  fileRoutesById: FileRoutesById
+    | "__root__"
+    | "/"
+    | "/_authenticated"
+    | "/_authenticated/app"
+    | "/_authenticated/execute"
+    | "/auth/invitation"
+    | "/auth/login"
+    | "/auth/signup"
+    | "/_authenticated/execute/playground"
+    | "/_authenticated/app/"
+    | "/_authenticated/app/courses/$courseId"
+    | "/_authenticated/app/courses/analytics"
+    | "/_authenticated/app/file-manager/certificates"
+    | "/_authenticated/app/members/$id"
+    | "/_authenticated/app/members/analytics"
+    | "/_authenticated/app/members/invites"
+    | "/_authenticated/app/courses/"
+    | "/_authenticated/app/file-manager/"
+    | "/_authenticated/app/members/"
+    | "/_authenticated/app/profile/"
+    | "/_authenticated/app/settings/"
+    | "/_authenticated/app/courses/$courseId/$lessonId"
+    | "/_authenticated/app/courses/$courseId/"
+    | "/_authenticated/app/courses/_/$courseId/edit";
+  fileRoutesById: FileRoutesById;
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
-  AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
-  AuthInvitationRoute: typeof AuthInvitationRoute
-  AuthLoginRoute: typeof AuthLoginRoute
-  AuthSignupRoute: typeof AuthSignupRoute
+  IndexRoute: typeof IndexRoute;
+  AuthenticatedRoute: typeof AuthenticatedRouteWithChildren;
+  AuthInvitationRoute: typeof AuthInvitationRoute;
+  AuthLoginRoute: typeof AuthLoginRoute;
+  AuthSignupRoute: typeof AuthSignupRoute;
 }
 
-declare module '@tanstack/react-router' {
+declare module "@tanstack/react-router" {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_authenticated': {
-      id: '/_authenticated'
-      path: ''
-      fullPath: '/'
-      preLoaderRoute: typeof AuthenticatedRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_authenticated/app': {
-      id: '/_authenticated/app'
-      path: '/app'
-      fullPath: '/app'
-      preLoaderRoute: typeof AuthenticatedAppRouteRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/execute': {
-      id: '/_authenticated/execute'
-      path: '/execute'
-      fullPath: '/execute'
-      preLoaderRoute: typeof AuthenticatedExecuteRouteRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/auth/invitation': {
-      id: '/auth/invitation'
-      path: '/auth/invitation'
-      fullPath: '/auth/invitation'
-      preLoaderRoute: typeof AuthInvitationRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/auth/login': {
-      id: '/auth/login'
-      path: '/auth/login'
-      fullPath: '/auth/login'
-      preLoaderRoute: typeof AuthLoginRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/auth/signup': {
-      id: '/auth/signup'
-      path: '/auth/signup'
-      fullPath: '/auth/signup'
-      preLoaderRoute: typeof AuthSignupRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_authenticated/app/': {
-      id: '/_authenticated/app/'
-      path: '/'
-      fullPath: '/app/'
-      preLoaderRoute: typeof AuthenticatedAppIndexRouteImport
-      parentRoute: typeof AuthenticatedAppRouteRoute
-    }
-    '/_authenticated/execute/playground': {
-      id: '/_authenticated/execute/playground'
-      path: '/playground'
-      fullPath: '/execute/playground'
-      preLoaderRoute: typeof AuthenticatedExecutePlaygroundRouteImport
-      parentRoute: typeof AuthenticatedExecuteRouteRoute
-    }
-    '/_authenticated/app/courses/': {
-      id: '/_authenticated/app/courses/'
-      path: '/courses'
-      fullPath: '/app/courses/'
-      preLoaderRoute: typeof AuthenticatedAppCoursesIndexRouteImport
-      parentRoute: typeof AuthenticatedAppRouteRoute
-    }
-    '/_authenticated/app/courses/$courseId': {
-      id: '/_authenticated/app/courses/$courseId'
-      path: '/courses/$courseId'
-      fullPath: '/app/courses/$courseId'
-      preLoaderRoute: typeof AuthenticatedAppCoursesCourseIdRouteRouteImport
-      parentRoute: typeof AuthenticatedAppRouteRoute
-    }
-    '/_authenticated/app/courses/analytics': {
-      id: '/_authenticated/app/courses/analytics'
-      path: '/courses/analytics'
-      fullPath: '/app/courses/analytics'
-      preLoaderRoute: typeof AuthenticatedAppCoursesAnalyticsRouteImport
-      parentRoute: typeof AuthenticatedAppRouteRoute
-    }
-    '/_authenticated/app/file-manager/': {
-      id: '/_authenticated/app/file-manager/'
-      path: '/file-manager'
-      fullPath: '/app/file-manager/'
-      preLoaderRoute: typeof AuthenticatedAppFileManagerIndexRouteImport
-      parentRoute: typeof AuthenticatedAppRouteRoute
-    }
-    '/_authenticated/app/file-manager/certificates': {
-      id: '/_authenticated/app/file-manager/certificates'
-      path: '/file-manager/certificates'
-      fullPath: '/app/file-manager/certificates'
-      preLoaderRoute: typeof AuthenticatedAppFileManagerCertificatesRouteImport
-      parentRoute: typeof AuthenticatedAppRouteRoute
-    }
-    '/_authenticated/app/members/': {
-      id: '/_authenticated/app/members/'
-      path: '/members'
-      fullPath: '/app/members/'
-      preLoaderRoute: typeof AuthenticatedAppMembersIndexRouteImport
-      parentRoute: typeof AuthenticatedAppRouteRoute
-    }
-    '/_authenticated/app/members/$id': {
-      id: '/_authenticated/app/members/$id'
-      path: '/members/$id'
-      fullPath: '/app/members/$id'
-      preLoaderRoute: typeof AuthenticatedAppMembersIdRouteImport
-      parentRoute: typeof AuthenticatedAppRouteRoute
-    }
-    '/_authenticated/app/members/analytics': {
-      id: '/_authenticated/app/members/analytics'
-      path: '/members/analytics'
-      fullPath: '/app/members/analytics'
-      preLoaderRoute: typeof AuthenticatedAppMembersAnalyticsRouteImport
-      parentRoute: typeof AuthenticatedAppRouteRoute
-    }
-    '/_authenticated/app/members/invites': {
-      id: '/_authenticated/app/members/invites'
-      path: '/members/invites'
-      fullPath: '/app/members/invites'
-      preLoaderRoute: typeof AuthenticatedAppMembersInvitesRouteImport
-      parentRoute: typeof AuthenticatedAppRouteRoute
-    }
-    '/_authenticated/app/profile/': {
-      id: '/_authenticated/app/profile/'
-      path: '/profile'
-      fullPath: '/app/profile/'
-      preLoaderRoute: typeof AuthenticatedAppProfileIndexRouteImport
-      parentRoute: typeof AuthenticatedAppRouteRoute
-    }
-    '/_authenticated/app/settings/': {
-      id: '/_authenticated/app/settings/'
-      path: '/settings'
-      fullPath: '/app/settings/'
-      preLoaderRoute: typeof AuthenticatedAppSettingsIndexRouteImport
-      parentRoute: typeof AuthenticatedAppRouteRoute
-    }
-    '/_authenticated/app/courses/$courseId/': {
-      id: '/_authenticated/app/courses/$courseId/'
-      path: '/'
-      fullPath: '/app/courses/$courseId/'
-      preLoaderRoute: typeof AuthenticatedAppCoursesCourseIdIndexRouteImport
-      parentRoute: typeof AuthenticatedAppCoursesCourseIdRouteRoute
-    }
-    '/_authenticated/app/courses/$courseId/$lessonId': {
-      id: '/_authenticated/app/courses/$courseId/$lessonId'
-      path: '/$lessonId'
-      fullPath: '/app/courses/$courseId/$lessonId'
-      preLoaderRoute: typeof AuthenticatedAppCoursesCourseIdLessonIdRouteImport
-      parentRoute: typeof AuthenticatedAppCoursesCourseIdRouteRoute
-    }
-    '/_authenticated/app/courses/_/$courseId/edit': {
-      id: '/_authenticated/app/courses/_/$courseId/edit'
-      path: '/courses/$courseId/edit'
-      fullPath: '/app/courses/$courseId/edit'
-      preLoaderRoute: typeof AuthenticatedAppCoursesCourseIdEditRouteImport
-      parentRoute: typeof AuthenticatedAppRouteRoute
-    }
+    "/": {
+      id: "/";
+      path: "/";
+      fullPath: "/";
+      preLoaderRoute: typeof IndexRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/_authenticated": {
+      id: "/_authenticated";
+      path: "";
+      fullPath: "/";
+      preLoaderRoute: typeof AuthenticatedRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/_authenticated/app": {
+      id: "/_authenticated/app";
+      path: "/app";
+      fullPath: "/app";
+      preLoaderRoute: typeof AuthenticatedAppRouteRouteImport;
+      parentRoute: typeof AuthenticatedRoute;
+    };
+    "/_authenticated/execute": {
+      id: "/_authenticated/execute";
+      path: "/execute";
+      fullPath: "/execute";
+      preLoaderRoute: typeof AuthenticatedExecuteRouteRouteImport;
+      parentRoute: typeof AuthenticatedRoute;
+    };
+    "/auth/invitation": {
+      id: "/auth/invitation";
+      path: "/auth/invitation";
+      fullPath: "/auth/invitation";
+      preLoaderRoute: typeof AuthInvitationRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/auth/login": {
+      id: "/auth/login";
+      path: "/auth/login";
+      fullPath: "/auth/login";
+      preLoaderRoute: typeof AuthLoginRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/auth/signup": {
+      id: "/auth/signup";
+      path: "/auth/signup";
+      fullPath: "/auth/signup";
+      preLoaderRoute: typeof AuthSignupRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/_authenticated/app/": {
+      id: "/_authenticated/app/";
+      path: "/";
+      fullPath: "/app/";
+      preLoaderRoute: typeof AuthenticatedAppIndexRouteImport;
+      parentRoute: typeof AuthenticatedAppRouteRoute;
+    };
+    "/_authenticated/execute/playground": {
+      id: "/_authenticated/execute/playground";
+      path: "/playground";
+      fullPath: "/execute/playground";
+      preLoaderRoute: typeof AuthenticatedExecutePlaygroundRouteImport;
+      parentRoute: typeof AuthenticatedExecuteRouteRoute;
+    };
+    "/_authenticated/app/courses/": {
+      id: "/_authenticated/app/courses/";
+      path: "/courses";
+      fullPath: "/app/courses/";
+      preLoaderRoute: typeof AuthenticatedAppCoursesIndexRouteImport;
+      parentRoute: typeof AuthenticatedAppRouteRoute;
+    };
+    "/_authenticated/app/courses/$courseId": {
+      id: "/_authenticated/app/courses/$courseId";
+      path: "/courses/$courseId";
+      fullPath: "/app/courses/$courseId";
+      preLoaderRoute: typeof AuthenticatedAppCoursesCourseIdRouteRouteImport;
+      parentRoute: typeof AuthenticatedAppRouteRoute;
+    };
+    "/_authenticated/app/courses/analytics": {
+      id: "/_authenticated/app/courses/analytics";
+      path: "/courses/analytics";
+      fullPath: "/app/courses/analytics";
+      preLoaderRoute: typeof AuthenticatedAppCoursesAnalyticsRouteImport;
+      parentRoute: typeof AuthenticatedAppRouteRoute;
+    };
+    "/_authenticated/app/file-manager/": {
+      id: "/_authenticated/app/file-manager/";
+      path: "/file-manager";
+      fullPath: "/app/file-manager/";
+      preLoaderRoute: typeof AuthenticatedAppFileManagerIndexRouteImport;
+      parentRoute: typeof AuthenticatedAppRouteRoute;
+    };
+    "/_authenticated/app/file-manager/certificates": {
+      id: "/_authenticated/app/file-manager/certificates";
+      path: "/file-manager/certificates";
+      fullPath: "/app/file-manager/certificates";
+      preLoaderRoute: typeof AuthenticatedAppFileManagerCertificatesRouteImport;
+      parentRoute: typeof AuthenticatedAppRouteRoute;
+    };
+    "/_authenticated/app/members/": {
+      id: "/_authenticated/app/members/";
+      path: "/members";
+      fullPath: "/app/members/";
+      preLoaderRoute: typeof AuthenticatedAppMembersIndexRouteImport;
+      parentRoute: typeof AuthenticatedAppRouteRoute;
+    };
+    "/_authenticated/app/members/$id": {
+      id: "/_authenticated/app/members/$id";
+      path: "/members/$id";
+      fullPath: "/app/members/$id";
+      preLoaderRoute: typeof AuthenticatedAppMembersIdRouteImport;
+      parentRoute: typeof AuthenticatedAppRouteRoute;
+    };
+    "/_authenticated/app/members/analytics": {
+      id: "/_authenticated/app/members/analytics";
+      path: "/members/analytics";
+      fullPath: "/app/members/analytics";
+      preLoaderRoute: typeof AuthenticatedAppMembersAnalyticsRouteImport;
+      parentRoute: typeof AuthenticatedAppRouteRoute;
+    };
+    "/_authenticated/app/members/invites": {
+      id: "/_authenticated/app/members/invites";
+      path: "/members/invites";
+      fullPath: "/app/members/invites";
+      preLoaderRoute: typeof AuthenticatedAppMembersInvitesRouteImport;
+      parentRoute: typeof AuthenticatedAppRouteRoute;
+    };
+    "/_authenticated/app/profile/": {
+      id: "/_authenticated/app/profile/";
+      path: "/profile";
+      fullPath: "/app/profile/";
+      preLoaderRoute: typeof AuthenticatedAppProfileIndexRouteImport;
+      parentRoute: typeof AuthenticatedAppRouteRoute;
+    };
+    "/_authenticated/app/settings/": {
+      id: "/_authenticated/app/settings/";
+      path: "/settings";
+      fullPath: "/app/settings/";
+      preLoaderRoute: typeof AuthenticatedAppSettingsIndexRouteImport;
+      parentRoute: typeof AuthenticatedAppRouteRoute;
+    };
+    "/_authenticated/app/courses/$courseId/": {
+      id: "/_authenticated/app/courses/$courseId/";
+      path: "/";
+      fullPath: "/app/courses/$courseId/";
+      preLoaderRoute: typeof AuthenticatedAppCoursesCourseIdIndexRouteImport;
+      parentRoute: typeof AuthenticatedAppCoursesCourseIdRouteRoute;
+    };
+    "/_authenticated/app/courses/$courseId/$lessonId": {
+      id: "/_authenticated/app/courses/$courseId/$lessonId";
+      path: "/$lessonId";
+      fullPath: "/app/courses/$courseId/$lessonId";
+      preLoaderRoute: typeof AuthenticatedAppCoursesCourseIdLessonIdRouteImport;
+      parentRoute: typeof AuthenticatedAppCoursesCourseIdRouteRoute;
+    };
+    "/_authenticated/app/courses/_/$courseId/edit": {
+      id: "/_authenticated/app/courses/_/$courseId/edit";
+      path: "/courses/$courseId/edit";
+      fullPath: "/app/courses/$courseId/edit";
+      preLoaderRoute: typeof AuthenticatedAppCoursesCourseIdEditRouteImport;
+      parentRoute: typeof AuthenticatedAppRouteRoute;
+    };
   }
 }
 
 interface AuthenticatedAppCoursesCourseIdRouteRouteChildren {
-  AuthenticatedAppCoursesCourseIdLessonIdRoute: typeof AuthenticatedAppCoursesCourseIdLessonIdRoute
-  AuthenticatedAppCoursesCourseIdIndexRoute: typeof AuthenticatedAppCoursesCourseIdIndexRoute
+  AuthenticatedAppCoursesCourseIdLessonIdRoute: typeof AuthenticatedAppCoursesCourseIdLessonIdRoute;
+  AuthenticatedAppCoursesCourseIdIndexRoute: typeof AuthenticatedAppCoursesCourseIdIndexRoute;
 }
 
 const AuthenticatedAppCoursesCourseIdRouteRouteChildren: AuthenticatedAppCoursesCourseIdRouteRouteChildren =
@@ -495,27 +495,27 @@ const AuthenticatedAppCoursesCourseIdRouteRouteChildren: AuthenticatedAppCourses
       AuthenticatedAppCoursesCourseIdLessonIdRoute,
     AuthenticatedAppCoursesCourseIdIndexRoute:
       AuthenticatedAppCoursesCourseIdIndexRoute,
-  }
+  };
 
 const AuthenticatedAppCoursesCourseIdRouteRouteWithChildren =
   AuthenticatedAppCoursesCourseIdRouteRoute._addFileChildren(
     AuthenticatedAppCoursesCourseIdRouteRouteChildren,
-  )
+  );
 
 interface AuthenticatedAppRouteRouteChildren {
-  AuthenticatedAppIndexRoute: typeof AuthenticatedAppIndexRoute
-  AuthenticatedAppCoursesCourseIdRouteRoute: typeof AuthenticatedAppCoursesCourseIdRouteRouteWithChildren
-  AuthenticatedAppCoursesAnalyticsRoute: typeof AuthenticatedAppCoursesAnalyticsRoute
-  AuthenticatedAppFileManagerCertificatesRoute: typeof AuthenticatedAppFileManagerCertificatesRoute
-  AuthenticatedAppMembersIdRoute: typeof AuthenticatedAppMembersIdRoute
-  AuthenticatedAppMembersAnalyticsRoute: typeof AuthenticatedAppMembersAnalyticsRoute
-  AuthenticatedAppMembersInvitesRoute: typeof AuthenticatedAppMembersInvitesRoute
-  AuthenticatedAppCoursesIndexRoute: typeof AuthenticatedAppCoursesIndexRoute
-  AuthenticatedAppFileManagerIndexRoute: typeof AuthenticatedAppFileManagerIndexRoute
-  AuthenticatedAppMembersIndexRoute: typeof AuthenticatedAppMembersIndexRoute
-  AuthenticatedAppProfileIndexRoute: typeof AuthenticatedAppProfileIndexRoute
-  AuthenticatedAppSettingsIndexRoute: typeof AuthenticatedAppSettingsIndexRoute
-  AuthenticatedAppCoursesCourseIdEditRoute: typeof AuthenticatedAppCoursesCourseIdEditRoute
+  AuthenticatedAppIndexRoute: typeof AuthenticatedAppIndexRoute;
+  AuthenticatedAppCoursesCourseIdRouteRoute: typeof AuthenticatedAppCoursesCourseIdRouteRouteWithChildren;
+  AuthenticatedAppCoursesAnalyticsRoute: typeof AuthenticatedAppCoursesAnalyticsRoute;
+  AuthenticatedAppFileManagerCertificatesRoute: typeof AuthenticatedAppFileManagerCertificatesRoute;
+  AuthenticatedAppMembersIdRoute: typeof AuthenticatedAppMembersIdRoute;
+  AuthenticatedAppMembersAnalyticsRoute: typeof AuthenticatedAppMembersAnalyticsRoute;
+  AuthenticatedAppMembersInvitesRoute: typeof AuthenticatedAppMembersInvitesRoute;
+  AuthenticatedAppCoursesIndexRoute: typeof AuthenticatedAppCoursesIndexRoute;
+  AuthenticatedAppFileManagerIndexRoute: typeof AuthenticatedAppFileManagerIndexRoute;
+  AuthenticatedAppMembersIndexRoute: typeof AuthenticatedAppMembersIndexRoute;
+  AuthenticatedAppProfileIndexRoute: typeof AuthenticatedAppProfileIndexRoute;
+  AuthenticatedAppSettingsIndexRoute: typeof AuthenticatedAppSettingsIndexRoute;
+  AuthenticatedAppCoursesCourseIdEditRoute: typeof AuthenticatedAppCoursesCourseIdEditRoute;
 }
 
 const AuthenticatedAppRouteRouteChildren: AuthenticatedAppRouteRouteChildren = {
@@ -535,40 +535,40 @@ const AuthenticatedAppRouteRouteChildren: AuthenticatedAppRouteRouteChildren = {
   AuthenticatedAppSettingsIndexRoute: AuthenticatedAppSettingsIndexRoute,
   AuthenticatedAppCoursesCourseIdEditRoute:
     AuthenticatedAppCoursesCourseIdEditRoute,
-}
+};
 
 const AuthenticatedAppRouteRouteWithChildren =
   AuthenticatedAppRouteRoute._addFileChildren(
     AuthenticatedAppRouteRouteChildren,
-  )
+  );
 
 interface AuthenticatedExecuteRouteRouteChildren {
-  AuthenticatedExecutePlaygroundRoute: typeof AuthenticatedExecutePlaygroundRoute
+  AuthenticatedExecutePlaygroundRoute: typeof AuthenticatedExecutePlaygroundRoute;
 }
 
 const AuthenticatedExecuteRouteRouteChildren: AuthenticatedExecuteRouteRouteChildren =
   {
     AuthenticatedExecutePlaygroundRoute: AuthenticatedExecutePlaygroundRoute,
-  }
+  };
 
 const AuthenticatedExecuteRouteRouteWithChildren =
   AuthenticatedExecuteRouteRoute._addFileChildren(
     AuthenticatedExecuteRouteRouteChildren,
-  )
+  );
 
 interface AuthenticatedRouteChildren {
-  AuthenticatedAppRouteRoute: typeof AuthenticatedAppRouteRouteWithChildren
-  AuthenticatedExecuteRouteRoute: typeof AuthenticatedExecuteRouteRouteWithChildren
+  AuthenticatedAppRouteRoute: typeof AuthenticatedAppRouteRouteWithChildren;
+  AuthenticatedExecuteRouteRoute: typeof AuthenticatedExecuteRouteRouteWithChildren;
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedAppRouteRoute: AuthenticatedAppRouteRouteWithChildren,
   AuthenticatedExecuteRouteRoute: AuthenticatedExecuteRouteRouteWithChildren,
-}
+};
 
 const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(
   AuthenticatedRouteChildren,
-)
+);
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
@@ -576,16 +576,16 @@ const rootRouteChildren: RootRouteChildren = {
   AuthInvitationRoute: AuthInvitationRoute,
   AuthLoginRoute: AuthLoginRoute,
   AuthSignupRoute: AuthSignupRoute,
-}
+};
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
-  ._addFileTypes<FileRouteTypes>()
+  ._addFileTypes<FileRouteTypes>();
 
-import type { getRouter } from './router.tsx'
-import type { createStart } from '@tanstack/react-start'
-declare module '@tanstack/react-start' {
+import type { getRouter } from "./router.tsx";
+import type { createStart } from "@tanstack/react-start";
+declare module "@tanstack/react-start" {
   interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
+    ssr: true;
+    router: Awaited<ReturnType<typeof getRouter>>;
   }
 }

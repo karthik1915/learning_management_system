@@ -1,2 +1,2 @@
-export * from "./dto"
-export * from "./invites/index"
+export * from "./dto";
+export * from "./invites/index";

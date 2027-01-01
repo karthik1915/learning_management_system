@@ -4,12 +4,7 @@ export type CourseDeliveryMode = "SELF_PACED" | "INSTRUCTOR_LED";
 
 export type LessonStatus = "DRAFT" | "PUBLISHED";
 export type LessonBlockType =
-  | "TEXT"
-  | "VIDEO"
-  | "DOCUMENT"
-  | "LINK"
-  | "CODING"
-  | "QUIZ";
+  "TEXT" | "VIDEO" | "DOCUMENT" | "LINK" | "CODING" | "QUIZ";
 
 export type ResourceProvider = "YOUTUBE" | "VIMEO" | "EXTERNAL" | "UPLOAD";
 
@@ -188,36 +183,36 @@ export interface CourseLessonDetailResponse {
 }
 
 export type CourseEnrollmentParams = {
-  q?: string
-  status?: string
-  page?: string
-  limit?: string
-}
+  q?: string;
+  status?: string;
+  page?: string;
+  limit?: string;
+};
 
 export type EnrolledStudentItem = {
-  enrollmentId: string
-  membershipId: string
-  status: string
-  enrolledAt: string
-  dueDate: string | null
-  startedAt: string | null
-  lastAccessedAt: string | null
-  completedAt: string | null
-  progressPercent: number | null
-  completedLessons: number | null
-  totalLessons: number | null
-  displayName: string | null
-  admissionNo: string | null
-  avatarUrl: string | null
-  email: string
-}
+  enrollmentId: string;
+  membershipId: string;
+  status: string;
+  enrolledAt: string;
+  dueDate: string | null;
+  startedAt: string | null;
+  lastAccessedAt: string | null;
+  completedAt: string | null;
+  progressPercent: number | null;
+  completedLessons: number | null;
+  totalLessons: number | null;
+  displayName: string | null;
+  admissionNo: string | null;
+  avatarUrl: string | null;
+  email: string;
+};
 
 export type CourseEnrollmentsResponse = {
-  data: EnrolledStudentItem[]
+  data: EnrolledStudentItem[];
   meta: {
-    page: number
-    limit: number
-    total: number
-    totalPages: number
-  }
-}
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+  };
+};
