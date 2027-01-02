@@ -85,7 +85,6 @@ export class LessonsRepository {
       .select({
         id: lessonTable.id,
         title: lessonTable.title,
-        description: lessonTable.description,
         sortOrder: lessonTable.sortOrder,
         status: lessonTable.status,
         isPreview: lessonTable.isPreview,
@@ -198,22 +197,22 @@ export class LessonsRepository {
       );
   }
 
-  lessonProgress(tenantId: string, enrollmentId: string) {
+  // Get the progress details for the lesson
+  courseLessonsProgress(
+    tenantId: string,
+    enrollmentId: string,
+    lessonId?: string,
+  ) {
     return this.tx
-      .select({
-        lessonId: lessonProgressTable.lessonId,
-        status: lessonProgressTable.status,
-        progressPercent: lessonProgressTable.progressPercent,
-        completedBlocks: lessonProgressTable.completedBlocks,
-        requiredBlocks: lessonProgressTable.requiredBlocks,
-        timeSpentSeconds: lessonProgressTable.timeSpentSeconds,
-        completedAt: lessonProgressTable.completedAt,
-      })
+      .select()
       .from(lessonProgressTable)
       .where(
         and(
           eq(lessonProgressTable.tenantId, tenantId),
           eq(lessonProgressTable.enrollmentId, enrollmentId),
+          lessonId !== undefined
+            ? eq(lessonProgressTable.lessonId, lessonId)
+            : undefined,
         ),
       );
   }

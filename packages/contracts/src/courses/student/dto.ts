@@ -1,20 +1,49 @@
 import { z } from "zod";
-import { courseBaseItemSchema } from "../../courses/base";
+import { courseBaseItemSchema } from "../base";
 
-export const studentCourseListItemSchema = courseBaseItemSchema.extend({
-  enrollmentId: z.string().nullable().optional(),
-  enrollmentStatus: z.string().nullable().optional(),
-  progressPercentage: z.number().min(0).max(100).nullable().default(null),
-  completedLessons: z.number().int().nonnegative().optional(),
-  lastAccessedAt: z.string().nullable().optional(),
-  dueDate: z.string().nullable().optional(),
-  isLocked: z.boolean().optional(),
+export const studentEnrollmentStatusSchema = z.enum([
+  "ACTIVE",
+  "COMPLETED",
+  "DROPPED",
+]);
+export type StudentEnrollmentStatus = z.infer<
+  typeof studentEnrollmentStatusSchema
+>;
+
+export const studentCourseSummarySchema = courseBaseItemSchema
+  .pick({
+    id: true,
+    slug: true,
+    title: true,
+    status: true,
+  })
+  .extend({
+    description: z.string().nullable(),
+    thumbnailUrl: z.string().nullable(),
+    updatedAt: z.iso.datetime(),
+  });
+export type StudentCourseSummary = z.infer<typeof studentCourseSummarySchema>;
+
+export const studentCourseEnrollmentItemSchema = z.object({
+  enrollmentId: z.uuid(),
+  enrollmentStatus: studentEnrollmentStatusSchema,
+  enrolledAt: z.iso.datetime(),
+  dueDate: z.string().nullable(),
+  startedAt: z.iso.datetime().nullable(),
+  lastAccessedAt: z.iso.datetime().nullable(),
+  completedAt: z.iso.datetime().nullable(),
+  progressPercent: z.number().min(0).max(100),
+  completedLessons: z.number().int().min(0),
+  totalLessons: z.number().int().min(0),
+  course: studentCourseSummarySchema,
 });
-export type StudentCourseListItem = z.infer<typeof studentCourseListItemSchema>;
+export type StudentCourseEnrollmentItem = z.infer<
+  typeof studentCourseEnrollmentItemSchema
+>;
 
-export const studentCourseListResponseSchema = z.array(
-  studentCourseListItemSchema,
-);
-export type StudentCourseListResponse = z.infer<
-  typeof studentCourseListResponseSchema
+export const studentEnrolledCoursesResponseSchema = z.object({
+  courses: z.array(studentCourseEnrollmentItemSchema),
+});
+export type StudentEnrolledCoursesResponse = z.infer<
+  typeof studentEnrolledCoursesResponseSchema
 >;

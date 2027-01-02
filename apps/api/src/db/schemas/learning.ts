@@ -353,17 +353,28 @@ export const tCourseBlockProgress = learningSchema.table(
     enrollmentId: uuid("enrollment_id").notNull(),
     lessonId: uuid("lesson_id").notNull(),
     blockId: uuid("block_id").notNull(),
-    status: text("status").notNull().default("NOT_STARTED"),
+
+    // Discriminator for type-aware UI & service handlers (e.g. VIDEO | QUIZ | TEXT | CODE | FILE)
+    blockType: text("block_type").notNull(),
+
+    status: text("status").notNull().default("NOT_STARTED"), // NOT_STARTED | IN_PROGRESS | COMPLETED
     timeSpentSeconds: integer("time_spent_seconds").notNull().default(0),
-    lastPositionSeconds: integer("last_position_seconds"), // resume point for video
+    lastPositionSeconds: integer("last_position_seconds"), // resume point for video/audio
     attempts: integer("attempts").notNull().default(0),
-    score: numeric("score", { precision: 6, scale: 2, mode: "number" }), // quiz / coding result later
+
+    // Grading fields (primarily for QUIZ / CODING / graded blocks)
+    score: numeric("score", { precision: 6, scale: 2, mode: "number" }),
+    maxScore: numeric("max_score", { precision: 6, scale: 2, mode: "number" }),
+    passed: boolean("passed"), // null for non-graded blocks
+
     startedAt: timestamp("started_at", { withTimezone: true }),
     lastAccessedAt: timestamp("last_accessed_at", { withTimezone: true }),
     completedAt: timestamp("completed_at", { withTimezone: true }),
+
+    // Type-specific extras (submission refs, answers, checklist state, etc.)
     data: jsonb("data")
       .notNull()
-      .default(sql`'{}'::jsonb`), // type-specific extras (submission refs, answers ...)
+      .default(sql`'{}'::jsonb`),
     ...auditColumns(),
   },
   (t) => [
@@ -372,7 +383,6 @@ export const tCourseBlockProgress = learningSchema.table(
       columns: [t.tenantId, t.enrollmentId],
       foreignColumns: [tCourseEnrollment.tenantId, tCourseEnrollment.id],
     }),
-    // (tenant, block, lesson) must match a real block of that lesson
     foreignKey({
       name: "fk_t_course_block_progress_block",
       columns: [t.tenantId, t.blockId, t.lessonId],
@@ -388,9 +398,24 @@ export const tCourseBlockProgress = learningSchema.table(
       t.enrollmentId,
       t.lessonId,
     ),
+    index("ix_t_course_block_progress_type_status").on(
+      t.tenantId,
+      t.blockType,
+      t.status,
+    ),
     check(
       "ck_t_course_block_progress_status",
       sql`${t.status} in ('NOT_STARTED','IN_PROGRESS','COMPLETED')`,
+    ),
+    check("ck_t_course_block_progress_attempts", sql`${t.attempts} >= 0`),
+    check("ck_t_course_block_progress_time", sql`${t.timeSpentSeconds} >= 0`),
+    check(
+      "ck_t_course_block_progress_pos",
+      sql`${t.lastPositionSeconds} is null or ${t.lastPositionSeconds} >= 0`,
+    ),
+    check(
+      "ck_t_course_block_progress_score",
+      sql`${t.score} is null or ${t.score} >= 0`,
     ),
   ],
 );

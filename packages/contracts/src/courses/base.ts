@@ -10,6 +10,16 @@ export type CourseLevel = z.infer<typeof courseLevelSchema>;
 export const courseStatusSchema = z.enum(["DRAFT", "PUBLISHED", "ARCHIVED"]);
 export type CourseStatus = z.infer<typeof courseStatusSchema>;
 
+export const lessonStatusSchema = z.enum(["DRAFT", "PUBLISHED"]);
+export type LessonStatus = z.infer<typeof lessonStatusSchema>;
+
+export const progressStatusSchema = z.enum([
+  "NOT_STARTED",
+  "IN_PROGRESS",
+  "COMPLETED",
+]);
+export type ProgressStatus = z.infer<typeof progressStatusSchema>;
+
 export const courseDeliveryModeSchema = z.enum([
   "SELF_PACED",
   "COHORT",
@@ -17,14 +27,6 @@ export const courseDeliveryModeSchema = z.enum([
   "HYBRID",
 ]);
 export type CourseDeliveryMode = z.infer<typeof courseDeliveryModeSchema>;
-
-export const courseMetadataSchema = z
-  .object({
-    teaches: z.array(z.string()).optional(),
-    tags: z.array(z.string()).optional(),
-  })
-  .catchall(z.unknown());
-export type CourseMetadata = z.infer<typeof courseMetadataSchema>;
 
 export const courseBaseItemSchema = z.object({
   id: z.string(),
@@ -35,13 +37,35 @@ export const courseBaseItemSchema = z.object({
   status: courseStatusSchema,
   isSequentialUnlock: z.boolean(),
   estimatedMinutes: z.number().int().nonnegative().nullable(),
-  metadata: courseMetadataSchema.nullable().optional(),
   publishedAt: z.string().nullable(),
   createdAt: z.string(),
   updatedAt: z.string(),
   lessonCount: z.number().int().nonnegative(),
 });
 export type CourseBaseItem = z.infer<typeof courseBaseItemSchema>;
+
+export const lessonProgressSummarySchema = z.object({
+  status: z.union([progressStatusSchema, z.string()]),
+  progressPercent: z.number().min(0).max(100),
+  completedBlocks: z.number().int().min(0),
+  requiredBlocks: z.number().int().min(0),
+  timeSpentSeconds: z.number().int().min(0),
+  completedAt: z.iso.datetime().nullable(),
+});
+export type LessonProgressSummary = z.infer<typeof lessonProgressSummarySchema>;
+
+export const courseLessonBaseSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  description: z.string().nullable(),
+  sortOrder: z.number().int(),
+  status: z.union([lessonStatusSchema, z.string()]),
+  isPreview: z.boolean(),
+  estimatedMinutes: z.number().int().nullable(),
+  locked: z.boolean(),
+  progress: lessonProgressSummarySchema.nullable(),
+});
+export type CourseLessonBase = z.infer<typeof courseLessonBaseSchema>;
 
 export const paginationMetaSchema = z.object({
   page: z.number().int().positive(),

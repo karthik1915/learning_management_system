@@ -36,7 +36,7 @@ export class CourseEnrollmentService {
    * Lists active enrollments for a course after verifying tenant existence
    * and caller access. Returns `null` when the course cannot be accessed/found.
    */
-  async listByCourse(
+  async listEnrollmentsByCourse(
     viewer: CourseEnrollmentViewer,
     courseId: string,
     filter: EnrollmentListFilter = {},
@@ -54,7 +54,7 @@ export class CourseEnrollmentService {
     courseId: string,
     targetMembershipId: string,
   ): Promise<EnrollStudentResult> {
-    const existing = await this.enrollmentsRepo.findCurrent(
+    const existing = await this.enrollmentsRepo.findCurrentEnrollment(
       actor.tenantId,
       courseId,
       targetMembershipId,

@@ -14,6 +14,8 @@ import { patchLesson } from "./patch-lesson";
 import { getCourseEnrollmentsRoute } from "./get-course-enrollments";
 import { postEnrollStudent } from "./post-enroll-student";
 
+import { courseProgressRoutes } from "./progress";
+
 export const coursesRouter = new Elysia({ prefix: "/courses" })
   .use(session)
   .use(getCourseRoute)
@@ -28,6 +30,9 @@ export const coursesRouter = new Elysia({ prefix: "/courses" })
   // Lesson Routes
   .use(postAddLesson)
   .use(patchLesson)
+
+  // Progress Routes
+  .use(courseProgressRoutes)
 
   // Enrollment Routes
   .use(getCourseEnrollmentsRoute)

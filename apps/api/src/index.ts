@@ -10,6 +10,8 @@ import { openapiPlugin, TAGS } from "@/lib/openapi";
 import { auditRouter } from "@/modules/audit/audit.router";
 
 import { meRouter } from "@/modules/me/me.router";
+import { meRouter as meRouterNew } from "@/modules/me/routes";
+
 import { coursesRouter } from "@/modules/courses/routes";
 import { executeRouter } from "./modules/execute/routes";
 import { documentRouter } from "./modules/documents/routes";
@@ -27,6 +29,7 @@ import { observability } from "@/plugins/observability";
 
 const api = new Elysia({ prefix: "/api/v1" })
   .use(meRouter)
+  .use(meRouterNew)
   .use(quizRouter)
   .use(tenantRouter)
   .use(coursesRouter)

@@ -1,30 +1,33 @@
 import { useQuery } from "@tanstack/react-query";
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import {
-  CheckCircle2,
-  ChevronLeft,
-  ChevronRight,
-  Clock,
-  Edit,
-  Lock,
-} from "lucide-react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { CheckCircle2, ChevronLeft, Clock, Edit, Lock } from "lucide-react";
 
+import type { CourseLessonListItem } from "@lms/contracts";
 import { Badge } from "#/components/ui/badge.tsx";
-import { Button, buttonVariants } from "#/components/ui/button.tsx";
+import { buttonVariants } from "#/components/ui/button.tsx";
 import { Skeleton } from "#/components/ui/skeleton.tsx";
-import { courseQueries } from "#/queries/courses.ts";
+import { courses } from "#/queries/courses/index";
 import { RenderBlockContent } from "#/components/dashboard/courses/render-block-content";
+import CourseFooterActions from "./-components/footer-actions";
 
 export const Route = createFileRoute(
   "/_authenticated/app/courses/$courseId/$lessonId",
 )({
-  loader: async ({ context, params }) => {
-    await context.queryClient.query(
-      courseQueries.lesson(params.courseId, params.lessonId),
-    );
-  },
   component: LessonDetailPage,
 });
+
+function extractLessonsArray(raw: unknown): CourseLessonListItem[] {
+  if (Array.isArray(raw)) return raw as CourseLessonListItem[];
+  if (
+    raw &&
+    typeof raw === "object" &&
+    "lessons" in raw &&
+    Array.isArray((raw as { lessons?: unknown }).lessons)
+  ) {
+    return (raw as { lessons: CourseLessonListItem[] }).lessons;
+  }
+  return [];
+}
 
 function LessonDetailSkeleton() {
   return (
@@ -45,19 +48,24 @@ function LessonDetailSkeleton() {
 
 function LessonDetailPage() {
   const { courseId, lessonId } = Route.useParams();
-  const navigate = useNavigate();
 
-  const { data, status } = useQuery(courseQueries.lesson(courseId, lessonId));
-  const { data: lessonsData } = useQuery({
-    ...courseQueries.lessons(courseId),
-    enabled: Boolean(courseId),
+  // Client-side parallel queries; lessons list can reuse stale cache immediately
+  const lessonQuery = useQuery({
+    ...courses.lessons.detail(courseId, lessonId),
+    enabled: Boolean(courseId && lessonId),
   });
 
-  if (status === "pending") {
+  const lessonsListQuery = useQuery({
+    ...courses.lessons.list(courseId),
+    enabled: Boolean(courseId),
+    staleTime: 30_000,
+  });
+
+  if (lessonQuery.status === "pending") {
     return <LessonDetailSkeleton />;
   }
 
-  if (status === "error") {
+  if (lessonQuery.status === "error") {
     return (
       <div className="space-y-3 rounded-2xl border border-destructive/30 bg-card p-6">
         <p className="text-sm font-medium text-destructive">
@@ -75,14 +83,14 @@ function LessonDetailPage() {
     );
   }
 
-  const { lesson, viewer } = data;
+  const { lesson, viewer } = lessonQuery.data;
   const sortedBlocks = [...lesson.blocks].sort(
     (a, b) => a.sortOrder - b.sortOrder,
   );
 
-  const orderedLessons = lessonsData?.lessons
-    ? [...lessonsData.lessons].sort((a, b) => a.sortOrder - b.sortOrder)
-    : [];
+  const orderedLessons = extractLessonsArray(lessonsListQuery.data).sort(
+    (a, b) => a.sortOrder - b.sortOrder,
+  );
   const currentIndex = orderedLessons.findIndex((item) => item.id === lessonId);
   const prevLesson = currentIndex > 0 ? orderedLessons[currentIndex - 1] : null;
   const nextLesson =
@@ -90,28 +98,12 @@ function LessonDetailPage() {
       ? orderedLessons[currentIndex + 1]
       : null;
 
+  const sidebarLesson =
+    currentIndex >= 0 ? orderedLessons[currentIndex] : undefined;
+  const effectiveProgress = sidebarLesson?.progress ?? lesson.progress;
   const isCompleted =
-    lesson.progress?.status === "COMPLETED" ||
-    lesson.progress?.progressPercent === 100;
-
-  // TODO: Swap this handler for optimistic TanStack Query mutation + cache update
-  // when wiring the mark-complete endpoint.
-  const handleCompleteAndNavigate = async (targetLessonId: string | null) => {
-    // 1. Mark current lesson (`lesson.id`) completed (optimistic update goes here later)
-    // 2. Navigate to target lesson or back to course overview if at the end
-    if (targetLessonId) {
-      await navigate({
-        to: "/app/courses/$courseId/$lessonId",
-        params: { courseId, lessonId: targetLessonId },
-      });
-      return;
-    }
-
-    await navigate({
-      to: "/app/courses/$courseId",
-      params: { courseId },
-    });
-  };
+    effectiveProgress?.status === "COMPLETED" ||
+    effectiveProgress?.progressPercent === 100;
 
   return (
     <article className="space-y-2">
@@ -200,34 +192,17 @@ function LessonDetailPage() {
         )}
 
         {/* Always-Rendered Previous & Next Completion Actions */}
-        <nav
-          aria-label="Lesson progression"
-          className="mt-auto flex flex-wrap items-center justify-end gap-3 rounded-2xl border border-border bg-card p-4 sm:px-5"
-        >
-          <Button
-            type="button"
-            variant="outline"
-            disabled={!prevLesson}
-            onClick={() => {
-              if (!prevLesson) return;
-              void handleCompleteAndNavigate(prevLesson.id);
-            }}
-          >
-            <ChevronLeft className="mr-1.5 size-4" />
-            Previous
-          </Button>
-
-          <Button
-            type="button"
-            variant="default"
-            onClick={() => {
-              void handleCompleteAndNavigate(nextLesson ? nextLesson.id : null);
-            }}
-          >
-            <span>{nextLesson ? "Next" : "Finish Module"}</span>
-            <ChevronRight className="ml-1.5 size-4" />
-          </Button>
-        </nav>
+        <CourseFooterActions
+          key={lessonId}
+          courseId={courseId}
+          lessonId={lessonId}
+          previousLessonId={prevLesson?.id ?? null}
+          nextLessonId={nextLesson?.id ?? null}
+          isNextLocked={Boolean(nextLesson?.locked && !nextLesson.isPreview)}
+          isCompleted={isCompleted}
+          isLessonsLoading={lessonsListQuery.isPending}
+          startNext
+        />
       </div>
     </article>
   );

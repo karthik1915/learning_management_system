@@ -23,44 +23,46 @@ export const observability = () => {
       },
     });
 
-  return new Elysia({ name: "observability" })
-    .derive({ as: "global" }, ({ request, set }) => {
-      const requestId = request.headers.get("x-request-id") ?? randomUUID();
-      set.headers["x-request-id"] = requestId;
-      trace.getActiveSpan()?.setAttribute("http.request_id", requestId);
-      return { requestId, startedAt: performance.now() };
-    })
-    .onAfterResponse({ as: "global" }, (ctx) => {
-      const { request, route, set, requestId, startedAt } = ctx;
-      const code = typeof set.status === "number" ? set.status : 200;
-      const seconds = (performance.now() - startedAt) / 1000;
-      duration.record(seconds, {
-        "http.request.method": request.method,
-        "http.route": route,
-        "http.response.status_code": code,
-      });
-      const r = ctx as unknown as Resolved;
-      logger[code >= 500 ? "error" : code >= 400 ? "warn" : "info"](
-        {
-          request_id: requestId,
-          method: request.method,
-          route,
-          status: code,
-          duration_ms: Math.round(seconds * 1000),
-          tenant_id: r.tenantId,
-          user_id: r.user?.id,
-        },
-        "request completed",
-      );
-    })
-    .onError({ as: "global" }, ({ code, error, route, requestId }) => {
-      const expected =
-        code === "NOT_FOUND" || code === "VALIDATION" || code === "PARSE";
-      logger[expected ? "warn" : "error"](
-        { request_id: requestId, route, code, err: error },
-        "request failed",
-      );
-      if (!expected && error instanceof Error)
-        trace.getActiveSpan()?.recordException(error);
-    });
+  return (
+    new Elysia({ name: "observability" })
+      .derive({ as: "global" }, ({ request, set }) => {
+        const requestId = request.headers.get("x-request-id") ?? randomUUID();
+        set.headers["x-request-id"] = requestId;
+        trace.getActiveSpan()?.setAttribute("http.request_id", requestId);
+        return { requestId, startedAt: performance.now() };
+      })
+      // .onAfterResponse({ as: "global" }, (ctx) => {
+      //   const { request, route, set, requestId, startedAt } = ctx;
+      //   const code = typeof set.status === "number" ? set.status : 200;
+      //   const seconds = (performance.now() - startedAt) / 1000;
+      //   duration.record(seconds, {
+      //     "http.request.method": request.method,
+      //     "http.route": route,
+      //     "http.response.status_code": code,
+      //   });
+      //   const r = ctx as unknown as Resolved;
+      //   logger[code >= 500 ? "error" : code >= 400 ? "warn" : "info"](
+      //     {
+      //       request_id: requestId,
+      //       method: request.method,
+      //       route,
+      //       status: code,
+      //       duration_ms: Math.round(seconds * 1000),
+      //       tenant_id: r.tenantId,
+      //       user_id: r.user?.id,
+      //     },
+      //     "request completed",
+      //   );
+      // })
+      .onError({ as: "global" }, ({ code, error, route, requestId }) => {
+        const expected =
+          code === "NOT_FOUND" || code === "VALIDATION" || code === "PARSE";
+        logger[expected ? "warn" : "error"](
+          { request_id: requestId, route, code, err: error },
+          "request failed",
+        );
+        if (!expected && error instanceof Error)
+          trace.getActiveSpan()?.recordException(error);
+      })
+  );
 };

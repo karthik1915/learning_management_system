@@ -1,28 +1,34 @@
-import { Link } from "@tanstack/react-router";
-import { ArrowRight, Play } from "lucide-react";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { ArrowRight, Loader2, Play } from "lucide-react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 
-import { Badge } from "#/components/ui/badge";
+import type { StudentCourseEnrollmentItem } from "@lms/contracts";
 import { Button } from "#/components/ui/button";
 import { Progress } from "#/components/ui/progress";
-import { cn } from "#/lib/utils";
-import { CourseListItem } from "@lms/types/courses";
+import { courses } from "#/queries/courses/index";
 
-function toPlainSnippet(markdown: string | null, max = 90) {
-  if (!markdown) return "No description available yet.";
-  const plain = markdown
-    .replace(/[#*_`>-]/g, "")
-    .replace(/\s+/g, " ")
-    .trim();
-  return plain.length > max ? `${plain.slice(0, max).trim()}…` : plain;
-}
+export function CourseCard({
+  enrollment,
+}: {
+  enrollment: StudentCourseEnrollmentItem;
+}) {
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const course = enrollment.course;
+  const hasStarted = Boolean(enrollment.startedAt);
 
-export interface CourseCardProps {
-  course: CourseListItem;
-}
+  const startOptions = courses.student.start(course.id, queryClient);
 
-export function CourseCard({ course }: CourseCardProps) {
-  const isDraft = course.status === "DRAFT";
-  const progress = Math.max(0, Math.min(100, course.progressPercentage ?? 0));
+  const courseStartMutation = useMutation({
+    ...startOptions,
+    onSuccess: async (data, variables, onMutateResult, context) => {
+      await startOptions.onSuccess?.(data, variables, onMutateResult, context);
+      await navigate({
+        to: "/app/courses/$courseId",
+        params: { courseId: course.id },
+      });
+    },
+  });
 
   return (
     <div className="group flex h-full flex-col justify-between overflow-hidden rounded-xl border border-border bg-card transition-colors">
@@ -39,15 +45,6 @@ export function CourseCard({ course }: CourseCardProps) {
             No thumbnail
           </div>
         )}
-
-        <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5">
-          <Badge
-            variant={isDraft ? "outline" : "default"}
-            className={cn(isDraft && "bg-background/90 backdrop-blur")}
-          >
-            {isDraft ? "Draft" : "Enrolled"}
-          </Badge>
-        </div>
       </div>
 
       {/* Body */}
@@ -57,37 +54,57 @@ export function CourseCard({ course }: CourseCardProps) {
             {course.title}
           </h3>
           <p className="line-clamp-2 text-muted-foreground">
-            {toPlainSnippet(course.summary)}
+            {course.description}
           </p>
         </div>
 
         <div className="space-y-3">
           <div className="space-y-1.5">
             <div className="flex items-center justify-between text-sm text-muted-foreground">
-              <span>{course.lessonCount} lessons</span>
+              <span>{enrollment.totalLessons} lessons</span>
               <span className="font-medium text-foreground tabular-nums">
-                {progress}%
+                {enrollment.progressPercent}%
               </span>
             </div>
-            <Progress value={progress} className="h-1.5" />
+            <Progress value={enrollment.progressPercent} className="h-1.5" />
           </div>
 
-          <Button
-            variant={progress > 0 ? "default" : "outline"}
-            className="w-full justify-between"
-            render={
-              <Link
-                to={`/app/courses/$courseId`}
-                params={{ courseId: course.id }}
-              >
-                <span className="flex items-center gap-1.5">
+          {hasStarted ? (
+            <Button
+              variant={"default"}
+              className="w-full justify-between"
+              render={
+                <Link
+                  to="/app/courses/$courseId"
+                  params={{ courseId: course.id }}
+                >
+                  <span className="flex items-center gap-1.5">
+                    <Play className="size-3.5" />
+                    Continue learning
+                  </span>
+                  <ArrowRight className="size-3.5" />
+                </Link>
+              }
+            />
+          ) : (
+            <Button
+              type="button"
+              variant="outline"
+              className="w-full justify-between"
+              disabled={courseStartMutation.isPending}
+              onClick={() => courseStartMutation.mutate()}
+            >
+              <span className="flex items-center gap-1.5">
+                {courseStartMutation.isPending ? (
+                  <Loader2 className="size-3.5 animate-spin" />
+                ) : (
                   <Play className="size-3.5" />
-                  {progress > 0 ? "Continue learning" : "Start course"}
-                </span>
-                <ArrowRight className="size-3.5" />
-              </Link>
-            }
-          />
+                )}
+                {courseStartMutation.isPending ? "Starting..." : "Start course"}
+              </span>
+              <ArrowRight className="size-3.5" />
+            </Button>
+          )}
         </div>
       </div>
     </div>

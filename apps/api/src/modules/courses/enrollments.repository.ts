@@ -40,11 +40,15 @@ const tenantMemberProfileTable = tTenantMemberProfile;
 export class EnrollmentsRepository {
   constructor(private readonly tx: AppTx) {}
 
-  async findCurrent(tenantId: string, courseId: string, membershipId: string) {
+  async findCurrentEnrollment(
+    tenantId: string,
+    courseId: string,
+    membershipId: string,
+  ) {
     const [row] = await this.tx
       .select({
-        id: tCourseEnrollment.id,
-        status: tCourseEnrollment.status,
+        enrollmentId: tCourseEnrollment.id,
+        enrollmentStatus: tCourseEnrollment.status,
         enrolledAt: tCourseEnrollment.enrolledAt,
       })
       .from(tCourseEnrollment)

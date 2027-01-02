@@ -73,7 +73,10 @@ export class CourseLessonService {
     const rows = await this.lessonsRepo.listByCourse(viewer.tenantId, courseId);
 
     const progressList = enrollment
-      ? await this.lessonsRepo.lessonProgress(viewer.tenantId, enrollment.id)
+      ? await this.lessonsRepo.courseLessonsProgress(
+          viewer.tenantId,
+          enrollment.id,
+        )
       : [];
     const progressByLesson = new Map(progressList.map((p) => [p.lessonId, p]));
 
@@ -122,7 +125,7 @@ export class CourseLessonService {
 
     const enforceLocks = !manager && course.isSequentialUnlock;
     const lessonProgressList = enrollment
-      ? await this.lessonsRepo.lessonProgress(v.tenantId, enrollment.id)
+      ? await this.lessonsRepo.courseLessonsProgress(v.tenantId, enrollment.id)
       : [];
     const progressByLesson = new Map(
       lessonProgressList.map((p) => [p.lessonId, p]),
@@ -133,7 +136,6 @@ export class CourseLessonService {
       const orderedLessons = await this.lessonsRepo.listByCourse(
         v.tenantId,
         courseId,
-        true,
       );
       const lockedById = this.access.computeSequentialLocks(
         orderedLessons,
@@ -229,7 +231,6 @@ export class CourseLessonService {
       viewer.tenantId,
       input.courseId,
       input.lessonId,
-      false,
     );
     if (!lesson) return null;
 
@@ -297,7 +298,6 @@ export class CourseLessonService {
       viewer.tenantId,
       input.courseId,
       input.lessonId,
-      false,
     );
     if (!existing) return null;
 
@@ -323,7 +323,6 @@ export class CourseLessonService {
       viewer.tenantId,
       input.courseId,
       input.lessonId,
-      false,
     );
     if (!existingLesson) return null;
 

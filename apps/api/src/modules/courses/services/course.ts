@@ -53,14 +53,9 @@ export class CourseService {
 
   /** - Path: /me/courses
    *  - Returns: Course metadata & viewer state */
-  listStudentCourses(
-    tenantId: string,
-    studentId: string,
-    filters: CourseListFilter,
-  ) {
-    void tenantId;
-    void studentId;
-    void filters;
+  async listStudentCourses(tenantId: string, studentId: string) {
+    const courses = await this.repo.listActiveEnrollments(tenantId, studentId);
+    return courses;
   }
 
   /** - Path: /courses/:courseId
@@ -107,11 +102,5 @@ export class CourseService {
     });
 
     return updatedCourse[0];
-  }
-
-  async updateCourseMetadata(viewer: Viewer, courseId: string, input: unknown) {
-    void viewer;
-    void courseId;
-    void input;
   }
 }

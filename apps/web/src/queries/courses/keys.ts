@@ -20,6 +20,12 @@ export const courseKeys = {
   lessonSingle: () => [...courseKeys.all, "lesson"] as const,
   lesson: (courseId: string, lessonId: string) =>
     [...courseKeys.lessonSingle(), courseId, lessonId] as const,
+  startLesson: (courseId: string, lessonId: string) => [
+    ...courseKeys.all,
+    courseId,
+    lessonId,
+    "start",
+  ],
 
   enrollmentLists: () => [...courseKeys.all, "course-enrollments"] as const,
   enrollments: (courseId: string, params: QueryParams = {}) =>

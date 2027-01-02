@@ -119,7 +119,7 @@ function RouteComponent() {
           />
         ) : (
           <Empty className="flex aspect-video w-full flex-col items-center justify-center gap-2 text-muted-foreground">
-            <BookOpenIcon />
+            <GraduationCap className="size-8 opacity-40" />
             <span className="text-xs font-medium">No course cover image</span>
           </Empty>
         )}
@@ -138,8 +138,4 @@ function RouteComponent() {
       )}
     </section>
   );
-}
-
-function BookOpenIcon() {
-  return <GraduationCap className="size-8 opacity-40" />;
 }

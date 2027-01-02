@@ -1,11 +1,9 @@
 import { Elysia, t } from "elysia";
 import { doc } from "@/lib/openapi";
 import { session } from "@/plugins/session";
-import { can } from "@/lib/permissions";
 
 import { TenantRepository } from "@/modules/tenant/tenant.repository";
 import { publicService } from "@/modules/public/public.service";
-import { coursesService } from "../courses/courses.router";
 
 const navLinkSchema = t.Object({
   id: t.String(),
@@ -79,45 +77,5 @@ export const meRouter = new Elysia({ prefix: "/me" })
           sections: t.Array(navSectionSchema),
         }),
       },
-    },
-  )
-  .get(
-    "/courses",
-    ({ scope, tenantId, member, permissions }) =>
-      scope((tx) =>
-        coursesService(tx).myCourses({
-          tenantId,
-          membershipId: member.id,
-          permissions,
-        }),
-      ),
-    {
-      beforeHandle: can("courses.read"),
-      detail: doc("Courses", "List user's courses", {
-        description: "list of user enrolled courses",
-        permission: "courses.manage",
-      }),
-      query: t.Object({
-        q: t.Optional(t.String({ maxLength: 100 })),
-        status: t.Optional(
-          t.Union([
-            t.Literal("DRAFT"),
-            t.Literal("PUBLISHED"),
-            t.Literal("ARCHIVED"),
-          ]),
-        ),
-        sortBy: t.Optional(
-          t.Union([
-            t.Literal("title"),
-            t.Literal("status"),
-            t.Literal("createdAt"),
-            t.Literal("updatedAt"),
-            t.Literal("publishedAt"),
-          ]),
-        ),
-        order: t.Optional(t.Union([t.Literal("asc"), t.Literal("desc")])),
-        page: t.Optional(t.Numeric({ minimum: 1 })),
-        limit: t.Optional(t.Numeric({ minimum: 1, maximum: 100 })),
-      }),
     },
   );

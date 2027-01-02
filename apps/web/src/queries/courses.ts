@@ -11,6 +11,7 @@ import type {
   CourseEnrollmentsResponse,
 } from "@lms/types/courses";
 import { toast } from "#/components/ui/toast.tsx";
+import { CourseLessonListResponse } from "@lms/contracts";
 
 export type CourseListParams = Record<string, string | undefined>;
 
@@ -133,7 +134,7 @@ export const courseQueries = {
     queryOptions({
       queryKey: courseKeys.lessons(courseId),
       queryFn: () =>
-        clientFetch<CourseLessonsResponse>(
+        clientFetch<CourseLessonListResponse>(
           `/api/v1/courses/${courseId}/lessons`,
         ),
       enabled: Boolean(courseId),
